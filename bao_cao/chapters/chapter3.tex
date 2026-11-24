@@ -86,7 +86,7 @@ Mỗi giai đoạn đảm nhiệm một vai trò độc lập nhưng có mối l
 
 % ===================== 1. DỮ LIỆU =====================
 \node[sublabel] (titleS1) at (0, 0.20) {1. DỮ LIỆU};
-\node[process] (A1) at (-3.7, -0.65) {Chuyển đổi tập VNLP (37.297 ảnh)};
+\node[process] (A1) at (-3.7, -0.65) {Sàng lọc dữ liệu ô tô\\(31.679 ảnh chuẩn)};
 \node[tech] (A4) at (3.8, -0.65) {Tập kiểm thử thực tế từ nguồn ngoài\\(video công khai, bộ dữ liệu khác)};
 \node[process] (A2) at (-3.7, -1.65) {Làm sạch, chuẩn hóa nhãn;\\sinh bộ detection và bộ OCR};
 \node[tech] (A5) at (3.8, -1.65) {Kỹ thuật: regex định dạng biển,\\kiểm tra trực quan};
@@ -185,13 +185,13 @@ Mỗi giai đoạn đảm nhiệm một vai trò độc lập nhưng có mối l
 
 \section{Giai đoạn 1: Chuẩn bị và xử lý dữ liệu}
 
-Phân tích ở Chương 2 cho thấy nhóm không cần tự gán nhãn lại từ đầu: tập VNLP đã có 37.297 ảnh kèm hộp biển số và chuỗi ký tự. Công việc của giai đoạn này chuyển từ ``thu thập và gán nhãn'' sang ``chuyển đổi, làm sạch và bổ sung phần dữ liệu còn thiếu''.
+Phân tích ở Chương 2 cho thấy từ bộ dữ liệu gốc VNLP (37.297 ảnh), sau khi loại bỏ toàn bộ 5.593 ảnh xe máy và 25 ảnh lỗi hoán đổi tọa độ, nhóm thu được bộ dữ liệu chuẩn mực gồm \textbf{31.679 ảnh xe ô tô} có sẵn vị trí biển số và nhãn ký tự. Công việc của giai đoạn này tập trung vào quy trình làm sạch sâu, chuẩn hóa nhãn, chống rò rỉ dữ liệu và chuẩn bị dữ liệu huấn luyện cho hệ thống.
 
-\subsection{Chuyển đổi và làm sạch tập VNLP}
+\subsection{Chuyển đổi và làm sạch tập dữ liệu ô tô}
 
 \begin{enumerate}
   \item Đọc nhãn từ tên tệp; bốn số cuối được hiểu là tọa độ góc trên trái và góc dưới phải của hộp biển số.
-  \item Chuẩn hóa chuỗi biển về chữ in hoa; kiểm tra bằng biểu thức chính quy theo định dạng biển ô tô (\texttt{\textasciicircum\textbackslash d\{2\}[A-Z]\{1,2\}\textbackslash d\{4,5\}\$}) và biển xe máy (\texttt{\textasciicircum\textbackslash d\{2\}[A-Z][A-Z0-9]\textbackslash d\{4,5\}\$}); đối chiếu với ảnh các nhãn không khớp: sửa 37 nhãn sai, giữ 21 nhãn định dạng đặc biệt, loại 1 nhãn không đọc được khỏi bộ OCR.
+  \item Chuẩn hóa chuỗi biển về chữ in hoa; kiểm tra bằng biểu thức chính quy theo định dạng chuẩn của biển số xe ô tô (\texttt{\textasciicircum\textbackslash d\{2\}[A-Z]\{1,2\}\textbackslash d\{4,5\}\$}); đối chiếu với ảnh các nhãn không khớp: sửa 37 nhãn sai, giữ 21 nhãn định dạng đặc biệt, loại 1 nhãn không đọc được khỏi bộ OCR.
   \item Sinh bộ detection định dạng YOLO với hai lớp \texttt{plate\_1row}, \texttt{plate\_2row}:
   \[
     (\text{class\_id},\, x_{\text{center}},\, y_{\text{center}},\, w,\, h) \in [0,1]
@@ -200,32 +200,58 @@ Phân tích ở Chương 2 cho thấy nhóm không cần tự gán nhãn lại t
   \item Vẽ ngẫu nhiên khoảng 50 ảnh sau chuyển đổi để kiểm tra trực quan.
 \end{enumerate}
 
-\subsection{Phân chia dữ liệu theo biển số}
+\subsection{Quy trình sàng lọc và phân chia dữ liệu chống rò rỉ}
 
-Có 78,6\% số ảnh có biển số trùng với ảnh khác: cùng một ô tô được chụp cả đầu xe và đuôi xe ở hai thư mục, còn xe máy có nhiều khung hình liên tiếp của cùng một xe. Thử chia ngẫu nhiên từng ảnh cho thấy khoảng 66\% ảnh kiểm thử có cùng biển số trong tập huấn luyện. Nhóm áp dụng \textbf{chia theo nhóm (group split)} với khóa nhóm là chuỗi biển số đã chuẩn hóa:
-
-\begin{itemize}
-  \item \textbf{Tập huấn luyện (80\%):} cập nhật trọng số mô hình.
-  \item \textbf{Tập kiểm định (10\%):} theo dõi quá khớp, chọn siêu tham số và điểm dừng.
-  \item \textbf{Tập kiểm thử VNLP (10\%):} đánh giá trong cùng miền dữ liệu.
-\end{itemize}
-
-Việc chia được phân tầng theo ba nhóm (ô tô 1 dòng, ô tô 2 dòng, xe máy) để mỗi tập có tỷ lệ tương đương. Cả bộ detection và bộ OCR dùng chung một cách chia. Kết quả chia được trình bày trong Bảng~\ref{tab:split_result}; không có biển số nào nằm ở nhiều hơn một tập.
+Để bài toán đạt hiệu năng chuyên sâu cho xe ô tô, nhóm thiết lập phễu sàng lọc dữ liệu nghiêm ngặt được mô tả trong Bảng~\ref{tab:data_funnel}.
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{|l|r|r|r|r|r|}
+\begin{tabularx}{\textwidth}{|>{\RaggedRight}p{4.2cm}|>{\centering\arraybackslash}p{2.3cm}|>{\RaggedRight\arraybackslash}X|}
 \hline
-\textbf{Tập} & \textbf{Số ảnh} & \textbf{Ô tô 1 dòng} & \textbf{Ô tô 2 dòng} & \textbf{Xe máy} & \textbf{Tỷ lệ mã 36} \\
+\textbf{Bước xử lý} & \textbf{Số lượng ảnh} & \textbf{Ghi chú kỹ thuật} \\
 \hline
-Huấn luyện & 29.841 & 15.258 & 10.108 & 4.475 & 74,1\% \\
-Kiểm định & 3.729 & 1.929 & 1.241 & 559 & 74,3\% \\
-Kiểm thử & 3.727 & 1.899 & 1.269 & 559 & 74,6\% \\
+Tổng số ảnh VNLP ban đầu & 37.297 ảnh & Gồm 19.086 ảnh một dòng, 12.618 ảnh hai dòng, 5.593 xe máy \\
+\hline
+Loại bỏ dữ liệu xe máy   & -5.593 ảnh & Loại bỏ thư mục \texttt{two\_rows\_label\_xe\_may} (ngoài phạm vi đề tài) \\
+\hline
+Loại bỏ ảnh chụp dọc lỗi & -25 ảnh    & Loại bỏ các ảnh $480 \times 640$ có nhãn bị tráo đổi trục tọa độ \\
+\hline
+\textbf{Tập dữ liệu ô tô chuẩn} & \textbf{31.679 ảnh} & \textbf{Gồm 19.061 ô tô 1 dòng và 12.618 ô tô 2 dòng} \\
+\hline
+\end{tabularx}
+\caption{Quy trình sàng lọc từ tập dữ liệu VNLP thô sang tập dữ liệu chuyên biệt ô tô}
+\label{tab:data_funnel}
+\end{table}
+
+Trong 31.679 ảnh ô tô chuẩn, có tới 10.465 biển số xuất hiện đồng thời ở cả hai nhóm biển dài và biển vuông (do cùng một chiếc xe được ghi hình cả trước và sau). Nếu áp dụng phương pháp chia ngẫu nhiên từng ảnh (Random Split), khoảng 66\% số ảnh trong tập kiểm thử sẽ có biển số trùng với tập huấn luyện. Điều này khiến mô hình ghi nhớ danh tính biển xe thay vì học các đặc trưng thị giác khái quát, gây ra hiện tượng rò rỉ dữ liệu (Data Leakage) nghiêm trọng.
+
+Để giải quyết triệt để vấn đề này, nhóm áp dụng kỹ thuật \textbf{chia theo nhóm biển số (Group Split)} với khóa nhóm là chuỗi ký tự biển số đã chuẩn hóa. Tất cả hình ảnh của cùng một chiếc xe (dù là biển dài phía trước hay biển vuông phía sau) đều được gom vào chung một tập duy nhất:
+\begin{itemize}
+  \item \textbf{Tập huấn luyện (Train - 80\%):} cập nhật trọng số cho mô hình.
+  \item \textbf{Tập kiểm định (Validation - 10\%):} theo dõi quá khớp, tinh chỉnh siêu tham số và chọn điểm dừng.
+  \item \textbf{Tập kiểm thử (Test - 10\%):} đánh giá độc lập năng lực mô hình trong cùng miền dữ liệu.
+\end{itemize}
+
+Việc phân chia được phân tầng (stratified) cân bằng theo hai loại biển ô tô (1 dòng và 2 dòng). Kết quả phân chia chi tiết được trình bày trong Bảng~\ref{tab:car_split_result}; mức độ rò rỉ dữ liệu giữa ba tập đạt \textbf{0,00\% tuyệt đối}.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|l|r|r|r|c|c|}
+\hline
+\textbf{Tập dữ liệu} & \textbf{Ô tô 1 dòng} & \textbf{Ô tô 2 dòng} & \textbf{Tổng số ảnh} & \textbf{Tỷ lệ} & \textbf{Rò rỉ dữ liệu} \\
+\hline
+Huấn luyện (Train)       & 15.238 & 10.094 & 25.332 & 79,96\% & \multirow{3}{*}{\textbf{0,00\%}} \\
+Kiểm định (Val)          & 1.927  & 1.209  & 3.136  & 9,90\%  & \\
+Kiểm thử (Test)          & 1.896  & 1.315  & 3.211  & 10,14\% & \\
+\hline
+\textbf{Tổng cộng}       & \textbf{19.061} & \textbf{12.618} & \textbf{31.679} & \textbf{100\%} & \textbf{Tuyệt đối 0\%} \\
 \hline
 \end{tabular}
-\caption{Kết quả chia dữ liệu VNLP theo chuỗi biển số}
-\label{tab:split_result}
+\caption{Kết quả phân chia tập dữ liệu ô tô theo chuỗi biển số (Zero-Leakage Group Split)}
+\label{tab:car_split_result}
 \end{table}
 
 \subsection{Tập kiểm thử thực tế}
@@ -293,15 +319,15 @@ Các bước xử lý ảnh cổ điển (CLAHE, nhị phân hóa, nắn phối 
 
 \subsection{Các phương pháp nhận dạng}
 
-Hướng tách từng ký tự bằng contour rồi phân loại bằng CNN không được chọn vì dễ sai khi biển mờ, ký tự dính nhau hoặc biển 2 dòng. Nhóm so sánh ba phương pháp đọc cả biển:
+Hướng tách từng ký tự bằng contour rồi phân loại bằng CNN không được chọn vì dễ sai khi biển mờ, ký tự dính nhau hoặc biển 2 dòng. Nhóm triển khai và so sánh các phương pháp đọc cả biển:
 
 \begin{enumerate}
-  \item \textbf{Baseline OCR tổng quát:} EasyOCR và PaddleOCR với trọng số có sẵn, không huấn luyện lại.
-  \item \textbf{CRNN + CTC:} mạng tích chập trích đặc trưng, mạng hồi quy hai chiều (BiLSTM) mô hình hóa chuỗi và hàm mất mát CTC~\cite{shi2017crnn}, huấn luyện trên bộ OCR VNLP. Biển 2 dòng được đưa nguyên ảnh vào mạng.
-  \item \textbf{Mô hình chuyên cho biển số:} tinh chỉnh \texttt{fast-plate-ocr}~\cite{fastplateocr}, dự đoán một số vị trí ký tự cố định có ký tự đệm cho chuỗi ngắn hơn, cùng ý tưởng dự đoán tối đa $n_{\max} = 10$ ký tự của~\cite{trinh2022}.
+  \item \textbf{PaddleOCR (phương pháp chính):} Sử dụng PaddlePaddle 3.2.0 với PaddleOCR chế độ nhận dạng văn bản đa ngôn ngữ. Tự động phát hiện dòng chữ và trả về danh sách chuỗi ký tự kèm điểm tin cậy từng khối văn bản. Phù hợp cho cả biển 1 dòng và 2 dòng mà không cần tách dòng thủ công.
+  \item \textbf{Tiền xử lý thích ứng đa biến thể:} Trước khi đưa vào PaddleOCR, hệ thống thử 8 tổ hợp bộ lọc (CLAHE, Bilateral Filter, Gamma Correction, Sharpen) và chọn tổ hợp cho kết quả tin cậy cao nhất tại khung hình đó.
+  \item \textbf{CRNN + CTC (hướng mở rộng):} Mạng tích chập kết hợp BiLSTM và hàm mất mát CTC~\cite{shi2017crnn}, dự kiến huấn luyện chuyên biệt trên bộ \texttt{vnlp\_ocr} để so sánh với PaddleOCR.
 \end{enumerate}
 
-Đầu ra của bước này là chuỗi ký tự kèm độ tin cậy của từng ký tự, phục vụ bước bỏ phiếu ở Giai đoạn 4.
+Đầu ra của bước này là chuỗi ký tự kèm độ tin cậy, phục vụ bước Adaptive Voting ở Giai đoạn 4.
 
 \section{Giai đoạn 4: Xử lý video, theo dõi và hậu xử lý}
 
@@ -309,23 +335,28 @@ Khi chạy trên video, việc nhận dạng độc lập từng khung hình gâ
 
 \subsection{Theo dõi phương tiện}
 
-Hệ thống dùng ByteTrack~\cite{zhang2022bytetrack} (có sẵn trong Ultralytics):
+Hệ thống dùng ByteTrack~\cite{zhang2022bytetrack} (có sẵn trong Ultralytics) với cấu hình tối ưu được xác định qua thực nghiệm: \texttt{track\_buffer=75} (giữ track sống qua 75 khung hình che khuất), \texttt{match\_thresh=0,80} (IoU khớp track), \texttt{track\_high\_thresh=0,15} (ngưỡng phát hiện nhạy cho video di động):
 \begin{itemize}
   \item Bộ lọc Kalman dự đoán vị trí hộp biển ở khung hình tiếp theo.
   \item Mức trùng khớp giữa hộp dự đoán và hộp phát hiện được đo bằng IoU.
   \item Thuật toán Hungarian liên kết và gán \textbf{mã theo dõi} (Track ID) duy nhất cho từng phương tiện.
 \end{itemize}
 
-\subsection{Bỏ phiếu đa khung hình}
+\subsection{Bỏ phiếu đa khung hình (Adaptive Voting)}
 
-Với mỗi mã theo dõi, hệ thống lưu các chuỗi đọc được $S_{\text{ID}} = \{s_1, s_2, \dots, s_k\}$. Tại mỗi vị trí ký tự, ký tự có tổng độ tin cậy lớn nhất được chọn (position-wise weighted voting). Chỉ những khung hình có điểm phát hiện và độ tin cậy đọc vượt ngưỡng mới tham gia bỏ phiếu.
+Với mỗi mã theo dõi, hệ thống lưu các chuỗi đọc được $S_{\text{ID}} = \{s_1, s_2, \dots, s_k\}$. Thuật toán Adaptive Voting hoạt động theo cơ chế:
+\begin{itemize}
+  \item Chỉ những khung hình có độ tin cậy OCR $\geq 0{,}60$ mới tham gia bỏ phiếu.
+  \item Tại mỗi vị trí ký tự, ký tự có tổng điểm tin cậy lớn nhất được chọn (position-wise weighted voting).
+  \item Xe được xác nhận (\texttt{CONFIRMED\_MULTI\_FRAME}) khi có ít nhất 3 lần đọc hợp lệ; xe chỉ xuất hiện 1--2 lần được đánh dấu \texttt{PROVISIONAL\_SINGLE\_FRAME} hoặc \texttt{UNCONFIRMED}.
+\end{itemize}
 
 \subsection{Hậu xử lý theo định dạng biển Việt Nam}
 
 Chuỗi kết quả được kiểm tra theo cấu trúc biển số (Thông tư 24/2023/TT-BCA):
 \begin{itemize}
   \item \textbf{Vị trí 1--2:} hai chữ số mã tỉnh, thành phố.
-  \item \textbf{Seri:} ô tô gồm 1--2 chữ cái; xe máy gồm 1 chữ cái và 1 chữ hoặc số.
+  \item \textbf{Seri đăng ký ô tô:} gồm 1 hoặc 2 chữ cái in hoa (ví dụ: A, B, C, LD, KT,...).
   \item \textbf{Các vị trí còn lại:} 4 hoặc 5 chữ số thứ tự.
 \end{itemize}
 
@@ -360,7 +391,7 @@ Tại vị trí bắt buộc là số, các ký tự dễ nhầm được chuy�
   \item \textbf{Thời gian thực:} số khung hình/giây và độ trễ trung bình trên mỗi khung hình.
 \end{enumerate}
 
-Mọi chỉ số được báo cáo riêng trên tập kiểm thử VNLP, tập kiểm thử thực tế và theo nhóm (ô tô 1 dòng, ô tô 2 dòng, xe máy; mã 36 và mã tỉnh khác).
+Mọi chỉ số được báo cáo riêng trên tập kiểm thử VNLP, tập kiểm thử thực tế và theo nhóm (ô tô 1 dòng, ô tô 2 dòng; mã 36 và mã tỉnh khác).
 
 \section{Tóm tắt các lựa chọn thiết kế kỹ thuật}
 

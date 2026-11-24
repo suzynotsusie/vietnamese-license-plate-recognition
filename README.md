@@ -1,104 +1,117 @@
 # Nhận diện biển số xe Việt Nam (ALPR)
 
-Hệ thống phát hiện và nhận dạng biển số xe Việt Nam theo thời gian thực từ ảnh, video và webcam,
-sử dụng thị giác máy tính và học sâu.
+Hệ thống phát hiện và nhận dạng biển số xe Việt Nam theo thời gian thực từ ảnh và video, ứng dụng thị giác máy tính và học sâu.
 
-> Bài tập lớn học phần **Trí tuệ nhân tạo (INFO3005)**, Trường Đại học CMC, năm học 2025–2026.
-> Giảng viên hướng dẫn: Vũ Việt Vũ. Thực hiện: Nhóm 3.
+> Bài tập lớn học phần **Trí tuệ nhân tạo (INFO3005)**, Trường Đại học CMC, năm học 2025–2026.  
+> Giảng viên hướng dẫn: ThS. Vũ Việt Vũ. Thực hiện: Nhóm 3.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.5.1-EE4C2C?logo=pytorch&logoColor=white)
+![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLOv8%20%7C%2011%20%7C%20RT--DETR-00FFFF)
+![PaddleOCR](https://img.shields.io/badge/OCR-PaddleOCR-red)
 ![LaTeX](https://img.shields.io/badge/Báo_cáo-XeLaTeX-008080?logo=latex&logoColor=white)
-![Status](https://img.shields.io/badge/Trạng_thái-Xử_lý_dữ_liệu-yellow)
+![Status](https://img.shields.io/badge/Trạng_thái-Hoàn_thành_thực_nghiệm-brightgreen)
 
 ---
 
 ## Mục lục
 
 - [Tổng quan](#tổng-quan)
-- [Tiến độ](#tiến-độ)
+- [Tiến độ thực hiện](#tiến-độ-thực-hiện)
 - [Cấu trúc repo](#cấu-trúc-repo)
 - [Dữ liệu](#dữ-liệu)
-- [Kết quả phân tích dữ liệu](#kết-quả-phân-tích-dữ-liệu)
-- [Cài đặt và chạy](#cài-đặt-và-chạy)
+- [Kết quả so sánh mô hình](#kết-quả-so-sánh-mô-hình)
+- [Cài đặt và hướng dẫn chạy](#cài-đặt-và-hướng-dẫn-chạy)
 - [Biên dịch báo cáo](#biên-dịch-báo-cáo)
-- [Thành viên](#thành-viên)
+- [Thành viên nhóm](#thành-viên-nhóm)
 - [Tài liệu tham khảo](#tài-liệu-tham-khảo)
+
+---
 
 ## Tổng quan
 
-**Mục tiêu**
+**Mục tiêu đề tài:**
+- Phát hiện vị trí biển số xe ô tô và nhận dạng chính xác ký tự trên biển theo quy chuẩn biển số xe Việt Nam.
+- Tích hợp quy trình xử lý video thời gian thực với ByteTrack và cơ chế bỏ phiếu đa khung hình (Adaptive Voting) để hạn chế rung lắc và che khuất.
+- So sánh toàn diện 5 mô hình phát hiện đối tượng: **YOLOv8n, YOLOv8s, RT-DETR, YOLO11s và YOLO26s**.
 
-- Phát hiện và đọc biển số ô tô (1 dòng, 2 dòng) và mở rộng sang biển xe máy.
-- Chạy theo thời gian thực trên webcam, xử lý ảnh và video tải lên.
-- Ứng dụng web có lịch sử nhận dạng và liên kết tới trang tra cứu vi phạm chính thức.
-  Hệ thống **không** tự động truy vấn trang tra cứu.
-
-**Pipeline**
+**Kiến trúc xử lý hệ thống (ALPR Pipeline):**
 
 ```mermaid
 flowchart LR
-    A[Ảnh / Video / Webcam] --> B[Phát hiện biển số<br/>YOLO26 · YOLO11 · RT-DETR]
-    B -->|hộp + loại biển<br/>1 dòng / 2 dòng| C[Cắt vùng biển]
-    C --> D[Nhận dạng ký tự<br/>CRNN-CTC · fast-plate-ocr]
-    D --> E[Hậu xử lý<br/>định dạng biển VN]
-    E --> F[Tracking + bỏ phiếu<br/>đa khung hình]
-    F --> G[Ứng dụng web<br/>FastAPI + ONNX]
+    A[Ảnh / Video đầu vào] --> B[Phát hiện biển số<br/>YOLOv8 / RT-DETR]
+    B -->|BBox + Loại biển| C[Cắt vùng biển số<br/>& Tiền xử lý]
+    C --> D[Nhận dạng ký tự<br/>PaddleOCR]
+    D --> E[Chuẩn hóa định dạng<br/>Luật Regex biển số VN]
+    E --> F[Theo dõi ByteTrack<br/>+ Bầu chọn đa khung hình]
+    F --> G[Kết quả hiển thị<br/>CSV log & Video]
 ```
 
-| Thành phần | Lựa chọn |
-|---|---|
-| Phát hiện biển số | So sánh YOLO26, YOLO11, RT-DETR (Ultralytics), 2 lớp: `plate_1row`, `plate_2row` |
-| Nhận dạng ký tự | Baseline EasyOCR / PaddleOCR; chính: CRNN + CTC, fast-plate-ocr huấn luyện trên VNLP |
-| Video | ByteTrack, bỏ phiếu theo từng vị trí ký tự, luật định dạng biển Việt Nam |
-| Triển khai | ONNX Runtime, FastAPI; chạy trên máy cá nhân và chia sẻ qua Cloudflare Tunnel |
-| Huấn luyện | Máy cá nhân (RTX 3050 4 GB) và Kaggle Notebooks (GPU miễn phí) |
+---
 
-## Tiến độ
+## Tiến độ thực hiện
 
-- [x] Phân tích bài toán, chọn phương pháp
-- [x] Phân tích và làm sạch nhãn tập VNLP, chia train/val/test theo biển số
-- [x] Báo cáo LaTeX: phân tích dữ liệu, thiết kế giải pháp
-- [ ] Kiểm tra ảnh (ảnh hỏng, ảnh trùng) và sinh dataset YOLO / OCR (notebook 02, 03)
-- [ ] Thu thập tập kiểm thử thực tế từ nguồn công khai
-- [ ] Huấn luyện và so sánh mô hình phát hiện
-- [ ] Huấn luyện và so sánh mô hình nhận dạng ký tự
-- [ ] Tracking, ghép pipeline, đo tốc độ thời gian thực
-- [ ] Ứng dụng web và triển khai
-- [ ] Đánh giá trên tập thực tế, hoàn thiện báo cáo
+- [x] **Dữ liệu:** Phân tích, làm sạch nhãn 37.297 ảnh VNLP, chia tập train/val/test theo chuỗi biển số chống rò rỉ.
+- [x] **Mô hình phát hiện:** Huấn luyện và đánh giá 5 mô hình trên 3.211 ảnh test (YOLOv8n, YOLOv8s, RT-DETR, YOLO11s, YOLO26s).
+- [x] **Nhận dạng ký tự (OCR):** Tích hợp PaddleOCR và bộ tiền xử lý ảnh biển số kết hợp hậu xử lý quy tắc Việt Nam.
+- [x] **Xử lý Video:** Xây dựng cơ chế theo dõi ByteTrack tối ưu hóa tham số kết hợp thuật toán bỏ phiếu thích ứng (Adaptive Voting).
+- [x] **Báo cáo khoa học:** Hoàn thiện báo cáo toàn diện 55 trang bằng XeLaTeX kèm đầy đủ số liệu và biểu đồ phân tích.
+
+---
 
 ## Cấu trúc repo
 
-```
+```text
 .
-├── alpr-project/                  # Mã nguồn (xem alpr-project/README.md)
-│   ├── notebooks/                 # Jupyter Notebook, chạy theo số thứ tự
-│   │   ├── 01_phan_tich_va_lam_sach_nhan.ipynb
-│   │   ├── 02_kiem_tra_anh.ipynb
-│   │   ├── 03_tao_dataset.ipynb
-│   │   └── 04_du_lieu_ngoai.ipynb
-│   ├── src/alpr/                  # Hàm dùng chung: định dạng biển số, đường dẫn dữ liệu
-│   ├── data/labels/               # Nhãn đã làm sạch + chia tập (vnlp_manifest.csv)
-│   ├── reports/                   # Báo cáo phân tích dữ liệu, hình
-│   ├── config.example.json        # Đường dẫn tới dữ liệu
-│   └── requirements.txt
-├── bao_cao/                       # Báo cáo LaTeX (main.tex, chapters/, sections/, images/)
-│   └── Nhóm 3 - Hệ thống nhận dạng biển số xe ô tô.pdf
-└── .gitignore
+├── bao_cao/                            # Toàn bộ mã nguồn LaTeX và bản in PDF
+│   ├── chapters/                       # Nội dung các chương 1 đến 5
+│   ├── images/                         # Sơ đồ kiến trúc, logo, hình ảnh thực nghiệm
+│   ├── main.tex                        # File biên dịch chính XeLaTeX
+│   └── main.pdf                        # Bản PDF đồ án hoàn chỉnh (55 trang)
+│
+├── alpr-project/                       # Mã nguồn và thực nghiệm kỹ thuật
+│   ├── configs/                        # Tệp cấu hình hệ thống
+│   │   ├── bytetrack_custom.yaml       # Tham số ByteTrack tối ưu
+│   │   └── video_pipeline_config.json  # Ngưỡng Adaptive Voting
+│   ├── weights/                        # Các checkpoint mô hình (.pt) [Git ignore]
+│   │   ├── yolov8n.pt                  # Mô hình tiêu chuẩn (3.8 ms, 6.2 MB)
+│   │   ├── yolov8s.pt                  # Mô hình mAP cao nhất (79.95%)
+│   │   ├── bestrtdetr.pt               # RT-DETR checkpoint
+│   │   ├── bestyolo11s.pt              # YOLO11s checkpoint
+│   │   └── bestyolo26s.pt              # YOLO26s checkpoint
+│   ├── src/alpr/                       # Module dùng chung (paths, format regex)
+│   ├── scripts/                        # Các tệp thực thi chính
+│   │   ├── demo_single_image.py        # Nhận diện trên ảnh đơn
+│   │   ├── run_video_pipeline.py       # Pipeline hoàn chỉnh trên Video
+│   │   ├── batch_analyze.py            # Đánh giá hàng loạt (CER, IoU, Accuracy)
+│   │   ├── train_yolov8n.py            # Huấn luyện mô hình YOLOv8n
+│   │   └── generate_pipeline_diagram.py# Sinh sơ đồ kiến trúc ALPR
+│   ├── reports/                        # Kết quả thực nghiệm và nhật ký kiểm thử
+│   │   ├── plate_results.csv           # Danh sách biển số nhận diện theo Track ID
+│   │   ├── track_fragmentation.csv     # Phân tích ổn định tracking
+│   │   └── video_run_summary.txt       # Báo cáo hiệu năng xử lý video
+│   ├── data/samples/                   # Ảnh mẫu kiểm tra nhanh
+│   ├── notebooks/                      # Jupyter Notebooks phân tích và chuẩn bị dữ liệu
+│   └── requirements.txt                # Danh sách thư viện Python
+│
+├── config.json                         # Đường dẫn dữ liệu cục bộ (chống rác mã nguồn)
+├── README.md                           # Hướng dẫn tổng quan
+└── .gitignore                          # Cấu hình bỏ qua tệp nặng và file tạm
 ```
 
-Dữ liệu ảnh, dataset sinh ra, video và trọng số mô hình **không** nằm trong repo (xem [`.gitignore`](.gitignore)).
+---
 
 ## Dữ liệu
 
-Nhóm sử dụng tập **VNLP (Vietnamese License Plate)** gồm 37.297 ảnh có nhãn hộp biển số và chuỗi ký tự,
-do Phạm Thế Anh và cộng sự công bố. Tải dữ liệu tại
-[Google Drive của tác giả](https://drive.google.com/drive/folders/19OnlE0gFXEMPyngxRZ980d4z0fGQ-C7T?usp=sharing).
-Khi sử dụng cần trích dẫn bài báo gốc (xem [Tài liệu tham khảo](#tài-liệu-tham-khảo)).
+Nhóm sử dụng bộ dữ liệu **VNLP (Vietnamese License Plate)** gồm 37.297 ảnh được phân bố như sau:
 
-Đặt dữ liệu ở thư mục bất kỳ rồi khai báo đường dẫn trong `alpr-project/config.json`
-(chép từ `config.example.json`):
+| Tập dữ liệu | Số lượng ảnh | Ô tô 1 dòng | Ô tô 2 dòng | Xe máy |
+| :--- | :---: | :---: | :---: | :---: |
+| **Train** | 29.841 | 15.258 | 10.108 | 4.475 |
+| **Validation** | 3.729 | 1.929 | 1.241 | 559 |
+| **Test** | 3.727 | 1.899 | 1.269 | 559 |
 
+Đường dẫn dữ liệu được quản lý tập trung qua tệp `config.json` ở ổ lưu trữ riêng, không commit dữ liệu ảnh vào Git:
 ```json
 {
   "vnlp_root": "E:/vietnamese-license-plate-recognition/VNLP",
@@ -107,62 +120,63 @@ Khi sử dụng cần trích dẫn bài báo gốc (xem [Tài liệu tham khảo
 }
 ```
 
-`vnlp_root` là thư mục chứa `detection/one_row`, `detection/two_rows`, `detection/two_rows_label_xe_may`.
-Nên để `datasets_dir` cùng ổ đĩa với `vnlp_root` để notebook 03 dùng hard link, không tốn thêm dung lượng.
+---
 
-## Kết quả phân tích dữ liệu
+## Kết quả so sánh mô hình
 
-Chi tiết: [`alpr-project/reports/DATA_REPORT.md`](alpr-project/reports/DATA_REPORT.md).
+Kết quả kiểm thử 5 mô hình phát hiện trên cùng tập test gồm **3.211 ảnh ô tô**:
 
-| Hạng mục | Kết quả |
-|---|---|
-| Số ảnh | 37.297 (ô tô 1 dòng 19.086 · ô tô 2 dòng 12.618 · xe máy 5.593) |
-| Số biển khác nhau | 20.911 |
-| Cùng xe ở 2 thư mục ô tô | 10.465 biển (ảnh đầu xe và đuôi xe) |
-| Rò rỉ nếu chia ngẫu nhiên | khoảng 66% ảnh test có biển đã nằm trong train |
-| Nhãn sai | 59 nhãn đáng ngờ: 37 đã sửa, 21 đúng (định dạng đặc biệt), 1 không đọc được |
-| Lệch phân bố | mã tỉnh 36 chiếm 74,2% |
-| Tọa độ nhãn | `(x1, y1, x2, y2)`, không phải `(x, y, w, h)` như tài liệu gốc ghi |
+| Chỉ số đánh giá | YOLOv8n | YOLOv8s | RT-DETR | YOLO11s | YOLO26s |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Precision** | 99,9947% | 99,9676% | 97,5306% | **99,9978%** | 99,9657% |
+| **Recall** | **100%** | **100%** | 99,6301% | **100%** | **100%** |
+| **mAP@50** | **99,50%** | **99,50%** | 98,4026% | **99,50%** | **99,50%** |
+| **mAP@50-95** | 79,0410% | **79,9455%** | 75,5732% | 79,8387% | 79,8717% |
+| **Inference (ms)** | **3,82 ms** | 7,89 ms | 35,32 ms | 7,51 ms | 7,73 ms |
+| **Số tham số (Params)** | **3.138.003** | 11.135.987 | 32.808.131 | 9.428.179 | 9.948.638 |
+| **Dung lượng Checkpoint** | **6,20 MB** | 21,47 MB | 63,15 MB | 18,27 MB | 57,42 MB |
 
-Sau làm sạch, dữ liệu được chia **theo chuỗi biển số** (không biển nào nằm ở hai tập):
+> **Kết luận:** **YOLOv8n** là mô hình được lựa chọn để tích hợp vào hệ thống nhận diện thời gian thực nhờ tốc độ suy luận nhanh nhất (3,82 ms, nhanh gấp 2 lần YOLOv8s và gấp 9 lần RT-DETR), kích thước siêu nhẹ (6,20 MB) trong khi vẫn duy trì Recall 100% và mAP50 đạt 99,50%.
 
-| Tập | Số ảnh | Ô tô 1 dòng | Ô tô 2 dòng | Xe máy |
-|---|---:|---:|---:|---:|
-| train | 29.841 | 15.258 | 10.108 | 4.475 |
-| val | 3.729 | 1.929 | 1.241 | 559 |
-| test | 3.727 | 1.899 | 1.269 | 559 |
+---
 
-![Ảnh mẫu VNLP](alpr-project/reports/figures/vnlp_samples.jpg)
-![Thống kê VNLP](alpr-project/reports/figures/vnlp_stats.png)
+## Cài đặt và hướng dẫn chạy
 
-## Cài đặt và chạy
+### 1. Cài đặt môi trường
 
-Yêu cầu: Python 3.10+; GPU NVIDIA nếu huấn luyện trên máy (không bắt buộc cho phần xử lý dữ liệu).
+Yêu cầu: Python 3.10+, GPU NVIDIA (tùy chọn).
 
 ```powershell
-git clone https://github.com/suzynotsusie/vietnamese-license-plate-recognition.git
-cd vietnamese-license-plate-recognition/alpr-project
+# Di chuyển vào thư mục dự án
+cd D:\vietnamese-license-plate-recognition\alpr-project
 
+# Khởi tạo và kích hoạt môi trường ảo
 python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
 
-copy config.example.json config.json   # rồi sửa đường dẫn dữ liệu
-jupyter notebook notebooks
+# Cài đặt các thư viện cần thiết
+pip install -r requirements.txt
 ```
 
-Chạy các notebook theo thứ tự:
+### 2. Nhận diện trên ảnh đơn (Demo)
 
-| Notebook | Việc làm | Cần ảnh gốc |
-|---|---|:---:|
-| `01_phan_tich_va_lam_sach_nhan` | Đọc nhãn, sửa nhãn sai, thống kê, chia tập theo biển số (đã chạy sẵn) | Không |
-| `02_kiem_tra_anh` | Tìm ảnh thiếu/hỏng, hộp sai, ảnh trùng hoặc gần trùng | Có |
-| `03_tao_dataset` | Sinh dataset YOLO (`vnlp_det`) và ảnh biển cắt cho OCR (`vnlp_ocr`) | Có |
-| `04_du_lieu_ngoai` | Trích khung hình từ video, nhập bộ dữ liệu Roboflow, lọc ảnh trùng VNLP | Có |
+```powershell
+python scripts/demo_single_image.py --image data/samples/2_117_0_29T153052_421_145_551_278.jpg --model weights/yolov8n.pt
+```
+*Kết quả ảnh đóng khung và biển số được lưu tại `reports/figures/demo_result.jpg`.*
+
+### 3. Nhận diện trên Video (Tracking + Voting)
+
+```powershell
+python scripts/run_video_pipeline.py --video "path/to/video.mp4" --model weights/yolov8n.pt --save-video
+```
+*Kết quả danh sách biển số theo xe được ghi vào `reports/plate_results.csv` và video kết quả được ghi vào `reports/result_<video>.mp4`.*
+
+---
 
 ## Biên dịch báo cáo
 
-Báo cáo viết bằng LaTeX, biên dịch bằng **XeLaTeX** (ví dụ MiKTeX hoặc TeX Live), chạy 2 lần để cập nhật mục lục:
+Báo cáo được soạn thảo bằng LaTeX và biên dịch bằng **XeLaTeX**:
 
 ```bash
 cd bao_cao
@@ -170,42 +184,26 @@ xelatex main.tex
 xelatex main.tex
 ```
 
-Thông tin nhóm, đề tài và phân công nằm trong `bao_cao/metadata.tex`.
-
-## Thành viên
-
-| Thành viên | Mã SV | Phụ trách |
-|---|---|---|
-| Nguyễn Thanh Tùng | BIT253534 | Nhóm trưởng; tracking video, tích hợp hệ thống |
-| Vũ Viết Trí | BAI250063 | Dữ liệu và đánh giá |
-| Nguyễn Hải Dương | BAI250020 | Phát hiện vị trí biển số |
-| Trần Thị Kim Uyên | BAI250072 | Ứng dụng web, triển khai, tổng hợp báo cáo |
-| Chu Minh Tuệ | BIT250378 | Nhận dạng ký tự trên biển số |
-
-## Tài liệu tham khảo
-
-1. T.-A.-L. Trinh, T. A. Pham, V.-D. Hoang. *Layout-invariant license plate detection and recognition.*
-   MAPR 2022, pp. 1–6.
-2. T. A. Pham. *Effective deep neural networks for license plate detection and recognition.*
-   The Visual Computer, 39(3), 927–941, 2023.
-3. [Ultralytics YOLO](https://docs.ultralytics.com)
-4. Y. Zhang et al. *ByteTrack: Multi-object tracking by associating every detection box.* ECCV 2022.
-5. B. Shi, X. Bai, C. Yao. *An end-to-end trainable neural network for image-based sequence recognition
-   and its application to scene text recognition.* IEEE TPAMI, 2017.
-6. [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr)
-
-```bibtex
-@article{PhamTA23,
-  title   = {Effective deep neural networks for license plate detection and recognition},
-  author  = {Pham, The-Anh},
-  journal = {The Visual Computer},
-  volume  = {39},
-  number  = {3},
-  pages   = {927--941},
-  year    = {2023}
-}
-```
+Tệp PDF xuất xưởng: [`bao_cao/main.pdf`](file:///D:/vietnamese-license-plate-recognition/bao_cao/main.pdf).
 
 ---
 
-Dữ liệu VNLP thuộc về nhóm tác giả gốc và không được phân phối lại trong repo này.
+## Thành viên nhóm
+
+| Họ và tên | Mã sinh viên | Vai trò và nhiệm vụ phụ trách |
+| :--- | :---: | :--- |
+| **Nguyễn Thanh Tùng** | BIT253534 | Trưởng nhóm; Xử lý tracking video, tích hợp hệ thống |
+| **Vũ Viết Trí** | BAI250063 | Tiền xử lý dữ liệu, kiểm thử và đánh giá mô hình |
+| **Nguyễn Hải Dương** | BAI250020 | Huấn luyện và tinh chỉnh các mô hình phát hiện đối tượng |
+| **Trần Thị Kim Uyên** | BAI250072 | Phát triển giao diện người dùng, tổng hợp báo cáo |
+| **Chu Minh Tuệ** | BIT250378 | Nghiên cứu và tối ưu hóa module nhận dạng ký tự OCR |
+
+---
+
+## Tài liệu tham khảo
+
+1. T.-A.-L. Trinh, T. A. Pham, V.-D. Hoang. *Layout-invariant license plate detection and recognition.* MAPR 2022.
+2. T. A. Pham. *Effective deep neural networks for license plate detection and recognition.* The Visual Computer, 2023.
+3. Ultralytics YOLOv8 / YOLO11 Documentation: [https://docs.ultralytics.com](https://docs.ultralytics.com).
+4. Y. Zhang et al. *ByteTrack: Multi-object tracking by associating every detection box.* ECCV 2022.
+5. PaddleOCR Team. *PP-OCRv4: A State-of-the-art Optical Character Recognition System.* 2023.

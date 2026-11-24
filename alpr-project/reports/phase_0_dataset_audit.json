@@ -1,0 +1,28 @@
+{
+  "dataset_path": "E:\\LicensePlateAI\\dataset",
+  "splits": {
+    "train": {
+      "images_count": 25332,
+      "labels_count": 25332
+    },
+    "val": {
+      "images_count": 3136,
+      "labels_count": 3136
+    },
+    "test": {
+      "images_count": 3211,
+      "labels_count": 3211
+    }
+  },
+  "total_images": 31679,
+  "total_labels": 31679,
+  "invalid_bboxes": 0,
+  "empty_annotations": 0,
+  "multi_label_files": 0,
+  "resolutions": {
+    "640x480": 500
+  },
+  "class_counts": {
+    "0": 6347
+  }
+}

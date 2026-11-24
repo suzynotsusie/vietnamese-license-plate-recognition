@@ -33,7 +33,8 @@ def load_paths(verbose: bool = True) -> dict:
     paths["project_root"] = PROJECT_ROOT
     if verbose:
         for k, v in paths.items():
-            print(f"{k:13s}: {v}  {'(OK)' if v.exists() else '(CHƯA CÓ)'}")
+            status = "(OK)" if v.exists() else "(CHUA CO)"
+            print(f"{k:13s}: {v}  {status}")
     if not paths["vnlp_root"].exists():
         print("\nKhông tìm thấy dữ liệu VNLP. Tạo config.json (chép từ config.example.json) và sửa vnlp_root.")
     return paths

@@ -1,0 +1,31 @@
+LICENSE PLATE VIDEO PROCESSING - FINAL COMPLETE RUN SUMMARY
+Started: 2026-11-24T04:02:26
+Finished: 2026-11-24T04:36:35
+Input video: car_video8.mp4
+Output video: result_video6\run_01\result_car_video8.mp4
+Video dimensions: 576x1024
+Video FPS: 30.0
+YOLO imgsz (height,width): [1024, 576]
+YOLO device: cpu
+YOLO conf: 0.05
+Process every frame: True
+Total frames read: 1182
+Frames processed: 1182
+Detections without Track ID: 20
+Empty OCR results: 28
+Frame preprocessing source counts: {'gamma+clahe+bilateral+sharpen': 59, 'gamma+clahe+bilateral': 86, 'clahe+bilateral': 145, 'gamma+bilateral+sharpen': 5, 'bilateral': 758, 'bilateral+sharpen': 60, 'clahe+bilateral+sharpen': 25, 'gamma+bilateral': 44}
+OCR source counts: {'original': 946, 'clahe_denoise_resize2x_sharpen': 13}
+OCR preprocessing attempts: 87
+OCR preprocessing selected: 13
+Debug image groups: 52
+Processing seconds: 2031.142
+Average processed FPS: 0.5819
+
+Adaptive voting status counts:
+CONFIRMED_MULTI_FRAME: 13
+UNCONFIRMED: 5
+PROVISIONAL_SINGLE_FRAME: 6
+
+Important: Crop Quality is a heuristic score, not a probability.
+Important: same plate text on multiple Track IDs is diagnostic only; IDs are not auto-merged.
+Important: UNCONFIRMED/PROVISIONAL_SINGLE_FRAME must not be reported as confirmed results.

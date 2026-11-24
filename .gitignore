@@ -1,4 +1,8 @@
-# LaTeX build artifacts (PDF is intentionally NOT ignored)
+# ==============================================================================
+# GITIGNORE - DỰ ÁN NHẬN DIỆN BIỂN SỐ XE Ô TÔ (ALPR)
+# ==============================================================================
+
+# 1. LaTeX Build Artifacts (Bản PDF main.pdf được giữ lại để nộp/chia sẻ)
 *.aux
 *.log
 *.out
@@ -14,48 +18,74 @@
 *.snm
 *.vrb
 *.xdv
+texput.log
 
-# Python
+# 2. Python & Môi trường thực thi
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
 venv/
 env/
-.ipynb_checkpoints/
+ENV/
 .pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
 
-# IDE / OS
+# 3. IDE & Hệ điều hành
 .vscode/
 .idea/
+*.sublime-project
+*.sublime-workspace
 .DS_Store
 Thumbs.db
-texput.log
+desktop.ini
 
-# Jupyter
-*.ipynb_checkpoints
+# 4. Jupyter Notebooks Checkpoints
+.ipynb_checkpoints/
+*-checkpoint.ipynb
 
-# Dữ liệu: để ở ổ E:, không đưa lên Git
+# 5. Dữ liệu huấn luyện & Multimedia nặng (Lưu tại ổ E:, không đưa lên Git)
 VNLP/
 datasets/
-external/
+data/external/
+data/VNLP_detection/
+data/labels/
+alpr-project/data/external/
+alpr-project/data/VNLP_detection/
+alpr-project/data/labels/
 *.zip
+*.tar
+*.gz
+*.7z
+
+# File video nặng & kết quả render video
 *.mp4
 *.avi
 *.mov
 *.mkv
+*.webm
+result_video*/
+alpr-project/**/result_*.mp4
 
-# Mô hình / kết quả huấn luyện
+# Ảnh trung gian gỡ lỗi OCR
+debug_ocr_preprocess/
+**/debug_*
+
+# 6. Trọng số mô hình (Weights & Runs)
 runs/
 weights/
+alpr-project/weights/
 *.pt
 *.pth
 *.onnx
 *.engine
 *.tflite
+*.safetensors
 
-# Cấu hình riêng từng máy
-alpr-project/config.json
+# 7. File cấu hình môi trường cục bộ
 .env
-
-# Windows
-desktop.ini
+alpr-project/config.json

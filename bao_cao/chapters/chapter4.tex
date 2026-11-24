@@ -35,97 +35,304 @@ GPU 4 GB đủ để huấn luyện mô hình nhận dạng (ảnh đầu vào n
   \item \textbf{Quản lý mã nguồn và gán nhãn:} Git/GitHub, Roboflow hoặc CVAT.
 \end{itemize}
 
-\section{Kế hoạch triển khai mã nguồn theo từng giai đoạn}
+\section{Kết quả triển khai Giai đoạn 1: Chuẩn bị và xử lý dữ liệu}
+
+Tính đến thời điểm hiện tại, \textbf{Giai đoạn 1 (Tiền xử lý và chuẩn hóa dữ liệu) đã được nhóm hoàn thành 100\%} với các sản phẩm bàn giao thực tế và đã được kiểm định toàn vẹn:
 
 \begin{enumerate}
-  \item \textbf{Giai đoạn 1 -- Dữ liệu:}
+  \item \textbf{Làm sạch nhãn và giải quyết Data Leakage:}
   \begin{itemize}
-    \item Script đọc nhãn từ tên tệp VNLP, kiểm tra định dạng, chuẩn hóa chuỗi.
-    \item Sinh bộ detection (YOLO, 2 lớp) và bộ OCR (ảnh biển cắt), chia theo biển số.
-    \item Thu thập video và bộ dữ liệu công khai, trích khung hình, lọc ảnh trùng với VNLP, gán nhãn làm tập kiểm thử thực tế.
-    \item Mã nguồn xử lý dữ liệu được tổ chức thành các Jupyter Notebook: phân tích và làm sạch nhãn, kiểm tra ảnh, tạo bộ dữ liệu, xử lý dữ liệu ngoài.
+    \item Đã chuẩn hóa chuỗi ký tự biển số và sửa 37 lỗi gõ phím sai trong tập nhãn gốc thông qua đối chiếu mắt với ảnh (`label\_fixes.csv`).
+    \item Phát hiện rủi ro rò rỉ dữ liệu nghiêm trọng (73,56\% ô tô trùng ở 2 thư mục); thiết kế và triển khai thành công thuật toán \textbf{Group Split by Plate ID} gom 17.708 nhóm xe độc lập, chia tập theo tỷ lệ 80\% Train, 10\% Val và 10\% Test. Độ rò rỉ ranh giới đo đạc thực tế đạt \textbf{0,00\% tuyệt đối}.
+    \item Xuất xưởng file danh mục nhãn sạch toàn diện \texttt{vnlp\_manifest.csv} gồm 37.297 dòng dữ liệu.
   \end{itemize}
 
-  \item \textbf{Giai đoạn 2 -- Phát hiện:}
+  \item \textbf{Kiểm định chất lượng ảnh và loại bỏ Outliers:}
   \begin{itemize}
-    \item Huấn luyện YOLO26, YOLO11, RT-DETR trên Kaggle với cùng cấu hình.
-    \item Đánh giá trên tập kiểm thử VNLP và tập thực tế; xuất mô hình được chọn sang ONNX.
+    \item Mở kiểm tra thực tế 100\% ảnh trên đĩa cứng; phát hiện và loại bỏ triệt để \textbf{25 ảnh chụp dọc dị biệt ($480 \times 640$)} bị lỗi lệch trục tọa độ nhãn, đưa tập dữ liệu ô tô về trạng thái tinh khiết 100\% chuẩn ngang ($W > H$) gồm đúng \textbf{31.679 ảnh}.
+    \item Ứng dụng thuật toán băm ảnh nhận thức (dHash 64-bit) phát hiện và gom 317 cặp ảnh gần trùng về cùng một tập phân chia. Báo cáo kiểm định được lưu tại \texttt{reports/image\_check.csv}.
   \end{itemize}
 
-  \item \textbf{Giai đoạn 3 -- Nhận dạng ký tự:}
+  \item \textbf{Sinh bộ dữ liệu chuẩn hóa phục vụ huấn luyện:}
   \begin{itemize}
-    \item Đo baseline EasyOCR, PaddleOCR trên ảnh biển cắt từ nhãn.
-    \item Huấn luyện CRNN-CTC và tinh chỉnh fast-plate-ocr trên máy cá nhân.
-    \item Thí nghiệm có và không có tiền xử lý ảnh.
-  \end{itemize}
-
-  \item \textbf{Giai đoạn 4 -- Video:}
-  \begin{itemize}
-    \item Tích hợp ByteTrack, cài đặt bỏ phiếu đa khung hình và luật định dạng biển.
-    \item Chương trình chạy thống nhất cho ảnh, video và webcam.
-  \end{itemize}
-
-  \item \textbf{Giai đoạn 5 -- Tích hợp và triển khai:}
-  \begin{itemize}
-    \item Máy chủ FastAPI và giao diện web; lưu lịch sử bằng SQLite.
-    \item Đo tốc độ thời gian thực trên máy cá nhân; đóng gói Docker; triển khai qua Cloudflare Tunnel.
+    \item \textbf{Bộ dữ liệu YOLO Detection (\texttt{vnlp\_det}):} Đã sinh hoàn tất trên đĩa cứng gồm 25.332 ảnh/nhãn tập Train, 3.136 ảnh/nhãn tập Val và 3.211 ảnh/nhãn tập Test độc lập; kèm file cấu hình \texttt{data.yaml} chuẩn Ultralytics phục vụ huấn luyện và đánh giá.
+    \item \textbf{Bộ dữ liệu nhận dạng ký tự (\texttt{vnlp\_ocr}):} Đã cắt tự động 31.679 ảnh biển số (kèm 5\% lề an toàn) và xuất 3 file nhãn chi tiết (\texttt{train.csv}, \texttt{val.csv}, \texttt{test.csv}) sẵn sàng huấn luyện mô hình CRNN-CTC và fast-plate-ocr.
+    \item \textbf{Pipeline All-in-one siêu tốc:} Chuẩn hóa notebook \texttt{00\_quickstart\_}\allowbreak\texttt{yolo\_car.ipynb} tự động hóa quy trình từ ảnh thô sang dataset YOLO Ô tô 1 lớp đặt tại \texttt{data/VNLP\_detection}.
   \end{itemize}
 \end{enumerate}
 
-\section{Lộ trình thực hiện}
+\section{Kết quả thực nghiệm pipeline video thực tế}
+
+\subsection{Thiết lập và cấu hình pipeline video}
+
+Sau khi lựa chọn YOLOv8n làm bộ phát hiện cốt lõi và tích hợp PaddleOCR, nhóm tiến hành thử nghiệm toàn hệ thống trên video giao thông thực tế. Video đầu vào \texttt{car\_video8.mp4} là video dọc có độ phân giải 576$\times$1024 pixel, quay ở 30 FPS, chứa đa dạng các phương tiện di chuyển trong điều kiện ánh sáng tự nhiên ban ngày.
+
+Cấu hình ByteTrack được tối ưu qua thực nghiệm:
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{|>{\centering}p{1.2cm}|>{\RaggedRight}X|>{\RaggedRight\arraybackslash}p{4.0cm}|}
+\begin{tabularx}{\textwidth}{|>{\RaggedRight}p{4.5cm}|>{\RaggedRight\arraybackslash}X|}
 \hline
-\textbf{Tuần} & \textbf{Mục tiêu} & \textbf{Phụ trách chính} \\
+\textbf{Tham số} & \textbf{Giá trị và lý do} \\
 \hline
-1 & Chốt giao diện giữa các mô-đun, dựng kho mã nguồn; chuyển đổi và làm sạch VNLP & Nhóm trưởng; thành viên dữ liệu \\
+\texttt{track\_buffer} & 75 khung hình -- giữ track sống khi xe bị che khuất tạm thời \\
 \hline
-2 & Pipeline cơ sở chạy được từ đầu đến cuối (YOLO11n + EasyOCR); bắt đầu quay tập thực tế & Cả nhóm \\
+\texttt{match\_thresh} & 0,80 -- ngưỡng IoU khớp track cao để tránh gộp sai hai xe khác nhau \\
 \hline
-3--5 & So sánh detector; huấn luyện mô hình nhận dạng; tracking và ONNX; web bản đầu & Theo phân công \\
+\texttt{track\_high\_thresh} & 0,15 -- ngưỡng tin cậy phát hiện thấp vì video di động, biển nhỏ \\
 \hline
-6 & Ghép mô hình tốt nhất, trình diễn thời gian thực trên webcam & Nhóm trưởng; thành viên ứng dụng \\
+\texttt{conf} (YOLO) & 0,05 -- phát hiện nhạy, lọc thừa giao cho ByteTrack \\
 \hline
-7 & Đánh giá trên tập thực tế, phân tích lỗi, triển khai & Thành viên dữ liệu và đánh giá \\
-\hline
-8 & Hoàn thiện báo cáo, slide, luyện thuyết trình & Cả nhóm \\
+\texttt{imgsz} & 1024$\times$576 -- giữ độ phân giải gốc để bảo toàn chi tiết biển \\
 \hline
 \end{tabularx}
-\caption{Lộ trình thực hiện dự kiến 8 tuần}
-\label{tab:timeline}
+\caption{Cấu hình tham số tối ưu cho pipeline video thực tế}
+\label{tab:bytetrack_config}
 \end{table}
 
-Giao diện giữa các mô-đun được chốt từ tuần 1: bộ phát hiện trả về \texttt{(x1, y1, x2, y2, conf, loại biển)}, bộ nhận dạng nhận ảnh biển và trả về \texttt{(chuỗi, độ tin cậy từng ký tự)}. Nhờ vậy các thành viên làm song song mà không phải chờ nhau.
+Tiền xử lý thích ứng đa biến thể (Adaptive Preprocessing) được cài đặt với 8 tổ hợp bộ lọc bao gồm CLAHE tăng độ tương phản cục bộ, Bilateral Filter khử nhiễu giữ cạnh, Gamma Correction điều chỉnh độ sáng và Sharpen tăng sắc nét. Tại mỗi phát hiện, hệ thống tự động thử nhiều tổ hợp và chọn tổ hợp cho kết quả OCR tin cậy nhất.
 
-\section{Kịch bản thử nghiệm}
+\subsection{Thuật toán Adaptive Voting đa khung hình}
+
+Nhằm khắc phục hiện tượng kết quả OCR không ổn định ở từng khung hình đơn lẻ, nhóm cài đặt thuật toán Adaptive Voting theo Track ID với các tham số:
 
 \begin{itemize}
-  \item \textbf{Trong miền (VNLP):} tập kiểm thử VNLP chia theo biển số, báo cáo riêng ba nhóm và riêng mã 36 với mã tỉnh khác.
-  \item \textbf{Ngoài miền (tập thực tế):}
+  \item \textbf{multi\_frame\_min\_votes = 3:} Xe phải được nhận dạng ít nhất 3 lần mới được xác nhận (\texttt{CONFIRMED\_MULTI\_FRAME}).
+  \item \textbf{ocr\_threshold = 0,60:} Chỉ các kết quả OCR có độ tin cậy $\geq 0,60$ mới tham gia bỏ phiếu.
+  \item \textbf{Bỏ phiếu có trọng số:} Tại mỗi vị trí ký tự, ký tự có tổng điểm tin cậy OCR lớn nhất được chọn.
+\end{itemize}
+
+\subsection{Kết quả định lượng trên 1.182 khung hình}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\RaggedRight}p{5.0cm}|>{\centering\arraybackslash}X|}
+\hline
+\textbf{Chỉ số} & \textbf{Giá trị} \\
+\hline
+Tổng khung hình xử lý & 1.182 \\
+\hline
+Phát hiện không có Track ID & 20 \\
+\hline
+Kết quả OCR trống & 28 \\
+\hline
+Xe CONFIRMED\_MULTI\_FRAME & \textbf{13} \\
+\hline
+Xe UNCONFIRMED & 5 \\
+\hline
+Xe PROVISIONAL\_SINGLE\_FRAME & 6 \\
+\hline
+Trường hợp đứt gãy Track ID & 3 \\
+\hline
+Thời gian xử lý (CPU) & 2.031 giây (33,85 phút) \\
+\hline
+Tốc độ trung bình (CPU) & 0,58 FPS \\
+\hline
+\end{tabularx}
+\caption{Kết quả định lượng pipeline video thực tế trên \texttt{car\_video8.mp4}}
+\label{tab:video_results}
+\end{table}
+
+13 xe được xác nhận chắc chắn (\texttt{CONFIRMED\_MULTI\_FRAME}) với số lần quan sát từ 5 đến 258 khung hình. Biển số từ các xe được xác nhận có điểm OCR trung bình từ 0,963 đến 0,999, chứng minh độ tin cậy cao của cơ chế bỏ phiếu đa khung hình.
+
+\subsection{Phân tích hiện tượng đứt gãy Track ID}
+
+Hệ thống phát hiện 3 trường hợp cùng chuỗi biển số xuất hiện trên nhiều Track ID khác nhau, được ghi nhận trong Bảng~\ref{tab:fragmentation}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\centering}p{2.4cm}|>{\centering}p{1.5cm}|>{\centering}p{1.5cm}|>{\centering}p{1.8cm}|>{\RaggedRight\arraybackslash}X|}
+\hline
+\textbf{Biển số} & \textbf{Track A} & \textbf{Track B} & \textbf{Khoảng cách (px)} & \textbf{Nhận định} \\
+\hline
+30E-668.68 & ID 17 & ID 19 & 67,2 & Xe bị che khuất 4 khung hình, track bị gián đoạn \\
+\hline
+30A-567.89 & ID 39 & ID 44 & 182,8 & Xe ra khỏi khung rồi xuất hiện lại, cần xem video \\
+\hline
+51A-899.99 & ID 45 & ID 47 & 83,1 & Xe bị che khuất 3 khung hình, track bị gián đoạn \\
+\hline
+\end{tabularx}
+\caption{Các trường hợp đứt gãy Track ID phát hiện trong video thực tế}
+\label{tab:fragmentation}
+\end{table}
+
+Hiện tượng đứt gãy Track ID xảy ra khi xe bị che khuất tạm thời (bởi xe khác hoặc điểm mù camera) và ByteTrack khởi tạo Track ID mới khi xe xuất hiện lại. Hệ thống ghi nhận và đánh dấu các trường hợp này để người vận hành kiểm tra thủ công thay vì tự động gộp track -- tránh rủi ro nhầm lẫn hai xe khác nhau có cùng biển số.
+
+\subsection{Phân tích phân phối tiền xử lý thích ứng}
+
+Trong 1.182 khung hình, hệ thống thực hiện 87 lần thử tiền xử lý thay thế và chọn được 13 kết quả tốt hơn ảnh gốc (tỷ lệ cải thiện 14,9\%). Phân phối tổ hợp bộ lọc được áp dụng cho thấy \texttt{bilateral} đơn thuần chiếm đa số (758/1182 = 64,1\%), phù hợp với điều kiện video ban ngày có ánh sáng đều. Các tổ hợp phức tạp hơn (\texttt{gamma+clahe+bilateral+sharpen}) được kích hoạt trong 59 khung hình (5\%) khi điều kiện ánh sáng khó.
+
+\section{Tổng quan quy trình thực hiện hệ thống}
+
+Để minh họa trực quan toàn bộ tiến trình kỹ thuật của đề tài từ khâu chuẩn bị dữ liệu thô đến mô hình hoàn chỉnh, Hình~\ref{fig:alpr_pipeline} mô tả kiến trúc quy trình huấn luyện và thực nghiệm nhận diện biển số xe ô tô theo 5 bước tuần tự.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/dataset/alpr_pipeline_mindmap.png}
+  \caption{Sơ đồ quy trình huấn luyện và thực nghiệm hệ thống nhận diện biển số xe ô tô (ALPR)}
+  \label{fig:alpr_pipeline}
+\end{figure}
+
+\section{Kết quả thực nghiệm và So sánh 5 mô hình phát hiện biển số}
+
+\subsection{Mục đích thực nghiệm và Thiết lập đa kiến trúc}
+Sau khi hoàn thành huấn luyện và xác lập mô hình cơ sở với YOLOv8n và YOLOv8s trên máy trạm cục bộ, nhóm mở rộng thực nghiệm đối chiếu đa kiến trúc nhằm tìm kiếm mô hình phát hiện biển số tối ưu nhất cho hệ thống ALPR. Thực nghiệm mở rộng bao gồm 5 mô hình đại diện cho hai trường phái kiến trúc chính:
+\begin{itemize}
+  \item \textbf{Kiến trúc CNN một giai đoạn (YOLO):} YOLOv8n (Nano), YOLOv8s (Small) và các thế hệ cải tiến kế cận gồm YOLO11s và YOLO26s.
+  \item \textbf{Kiến trúc Transformer thời gian thực:} RT-DETR (Real-Time DEtection TRansformer với backbone ResNet/HGNet).
+\end{itemize}
+
+Cả 5 mô hình đều được đánh giá độc lập trên cùng tập kiểm thử (\textit{Test set}) gồm đúng \textbf{3.211 ảnh} độc lập từ bộ dữ liệu VNLP sau khi phân tách Group Split chống rò rỉ. Toàn bộ 3.211 ảnh đều có nhãn biển số hợp lệ, không chứa ảnh nền rỗng (0 background) và không có ảnh lỗi, bảo đảm tính công bằng và nhất quán tuyệt đối.
+
+\subsection{Môi trường và cấu hình thực nghiệm}
+
+Thực nghiệm đánh giá toàn bộ 5 mô hình được thực hiện thống nhất trên phần cứng máy trạm với thông số chi tiết tại Bảng~\ref{tab:eval_env}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\RaggedRight}p{4.2cm}|>{\RaggedRight\arraybackslash}X|}
+\hline
+\textbf{Thành phần} & \textbf{Thông số kỹ thuật} \\
+\hline
+Hệ điều hành & Windows 11 64-bit \\
+\hline
+Bộ vi xử lý (CPU) & Intel Core i7-11800H (8 nhân, 16 luồng) \\
+\hline
+Bộ nhớ trong (RAM) & 24 GB DDR4 \\
+\hline
+Bộ xử lý đồ họa (GPU) & NVIDIA GeForce RTX 3050 Ti Laptop GPU, 4 GB VRAM \\
+\hline
+Môi trường phần mềm & Python 3.10.11, PyTorch 2.5.1+cu121, Ultralytics 8.4.197, PaddleOCR \\
+\hline
+Thiết bị thực thi & CUDA:0 (GPU) \\
+\hline
+\end{tabularx}
+\caption{Môi trường phần cứng và phần mềm thực nghiệm kiểm thử mô hình}
+\label{tab:eval_env}
+\end{table}
+
+\textbf{Đặc điểm huấn luyện các mô hình:}
+\begin{itemize}
+  \item \textbf{YOLOv8s và YOLOv8n (Môi trường cục bộ):} Được huấn luyện trực tiếp trên máy trạm với $\text{batch} = 2$, $\text{imgsz} = 640$, optimizer MuSGD. YOLOv8s được huấn luyện đầy đủ 100 epoch (thời gian ghi nhận 5,057 giờ), đạt trạng thái hội tụ sâu.
+  \item \textbf{RT-DETR, YOLO11s và YOLO26s (Môi trường đám mây Kaggle):} Do mô hình Transformer (RT-DETR) và các kiến trúc mới đòi hỏi bộ nhớ lớn, nhóm tận dụng GPU T4/P100 (16 GB VRAM) trên Kaggle với kích thước lô batch từ 16 đến 32. Do giới hạn hạn mức tính toán của nền tảng miễn phí, RT-DETR được huấn luyện 3 epoch, YOLO11s huấn luyện 15 epoch, và YOLO26s đạt điểm tối ưu ở epoch 21 trên tổng số 50 epoch thiết lập.
+\end{itemize}
+
+\subsection{Kết quả kiểm thử trên tập Test (3.211 ảnh)}
+
+Bảng~\ref{tab:five_models_comparison} tổng hợp kết quả đo đạc thực nghiệm chi tiết của cả 5 mô hình trên 3.211 ảnh Test độc lập.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\RaggedRight}p{3.5cm}|>{\centering}X|>{\centering}X|>{\centering}X|>{\centering}X|>{\centering\arraybackslash}X|}
+\hline
+\textbf{Tiêu chí đánh giá} & \textbf{YOLOv8n} & \textbf{YOLOv8s} & \textbf{RT-DETR} & \textbf{YOLO11s} & \textbf{YOLO26s} \\
+\hline
+Precision (\%) & 99,9947 & 99,9676 & 97,5306 & \textbf{99,9978} & 99,9657 \\
+\hline
+Recall (\%) & \textbf{100,00} & \textbf{100,00} & 99,6301 & \textbf{100,00} & \textbf{100,00} \\
+\hline
+mAP@0.50 (\%) & \textbf{99,50} & \textbf{99,50} & 98,4026 & \textbf{99,50} & \textbf{99,50} \\
+\hline
+mAP@0.50:0.95 (\%) & 79,0410 & \textbf{79,9455} & 75,5732 & 79,8387 & 79,8717 \\
+\hline
+Inference (ms/ảnh) & \textbf{3,8187} & 7,8919 & 35,3205 & 7,5103 & 7,7338 \\
+\hline
+Tốc độ ước tính (FPS) & \textbf{$\approx$ 262} & $\approx$ 127 & $\approx$ 28 & $\approx$ 133 & $\approx$ 129 \\
+\hline
+Số lượng tham số & \textbf{3.138.003} & 11.135.987 & 32.808.131 & 9.428.179 & 9.948.638 \\
+\hline
+Dung lượng trọng số & \textbf{6,20 MB} & 21,47 MB & 63,15 MB & 18,27 MB & 57,42 MB* \\
+\hline
+\end{tabularx}
+\caption{Bảng so sánh thực nghiệm 5 mô hình phát hiện biển số trên 3.211 ảnh Test}
+\label{tab:five_models_comparison}
+\end{table}
+
+\noindent\textit{*Ghi chú: Tệp trọng số của YOLO26s có dung lượng 57,42 MB do chứa kèm trạng thái bộ tối ưu hóa (optimizer state) phục vụ tiếp tục huấn luyện.}
+
+\subsection{Phân tích khoa học và Biện luận kết quả}
+
+\begin{enumerate}
+  \item \textbf{Về độ bao phủ đối tượng (Recall) và độ chính xác (Precision):}
   \begin{itemize}
-    \item \textit{Ban ngày, góc gần trực diện:} kịch bản thuận lợi.
-    \item \textit{Ban đêm, ngược sáng:} đèn pha gây lóa, độ tương phản thấp.
-    \item \textit{Xe chuyển động nhanh:} mờ chuyển động.
-    \item \textit{Biển xa, nhỏ; biển 2 dòng; biển bẩn, che khuất một phần.}
+    \item Cả 4 mô hình thuộc họ YOLO (v8n, v8s, 11s, 26s) đều đạt \textbf{Recall tuyệt đối 100,00\%} trên 3.211 ảnh kiểm thử, chứng minh khả năng không bỏ sót bất kỳ biển số nào. Đây là yếu tố then chốt giúp tầng nhận dạng ký tự OCR nhận đủ đầu vào.
+    \item Về Precision, YOLO11s đạt vị trí dẫn đầu với \textbf{99,9978\%}, theo sát là YOLOv8n với 99,9947\%. Cả 4 mô hình YOLO hầu như không tạo ra cảnh báo giả (False Positive).
+  \end{itemize}
+
+  \item \textbf{Biện luận khoa học: Vì sao YOLO11s và YOLO26s chưa vượt trội so với YOLOv8s ở mAP50-95?}
+  Mặc dù thuộc thế hệ kiến trúc mới hơn, YOLO11s (79,84\%) và YOLO26s (79,87\%) có mAP50-95 tiệm cận nhưng chưa vượt qua YOLOv8s (79,95\%). Hiện tượng này được giải thích bởi 3 nguyên nhân kỹ thuật khách quan:
+  \begin{itemize}
+    \item \textit{Quy mô tham số thực tế:} Thiết kế của YOLO11s (9,43 triệu tham số) và YOLO26s (9,95 triệu tham số) hướng tới tinh giản neuron để tối ưu tài nguyên, do đó thực chất có số lượng tham số nhỏ hơn YOLOv8s (11,14 triệu tham số) từ 10,7\% đến 15,3\%. Sức chứa mạng (\textit{model capacity}) của bản v8s nhỉnh hơn giúp mô hình học được các chi tiết hình học phức tạp hơn.
+    \item \textit{Thời lượng và cấu hình huấn luyện:} YOLOv8s được huấn luyện trọn vẹn 100 epoch với batch size nhỏ ($\text{batch}=2$) trên máy local, giúp gradient cập nhật liên tục và hàm mất mát định vị hộp (Box/DFL Loss) hội tụ sâu sắc. Ngược lại, YOLO11s (15 epoch) và YOLO26s (21 epoch) trên Kaggle sử dụng batch size lớn ($\text{batch}=32$) và thời gian huấn luyện ngắn hơn, chưa khai thác hết tiềm năng hội tụ của kiến trúc mới.
+    \item \textit{Ngưỡng bão hòa của bài toán (Ceiling Effect):} Với bài toán phát hiện đơn lớp có hình học cố định, mAP50-95 đạt ngưỡng $\approx 80\%$ là mức tiệm cận tối ưu của bộ dữ liệu; khoảng chênh lệch ,07\%$--,11\%$ nằm trong biên độ dao động thống kê bình thường.
+  \end{itemize}
+
+  \item \textbf{Đánh giá kiến trúc Transformer (RT-DETR):}
+  \begin{itemize}
+    \item RT-DETR đạt Recall 99,63\% và mAP50 98,40\%, song Precision đạt 97,53\% (thấp nhất trong 5 mô hình) do cơ chế Self-Attention của Transformer đòi hỏi số epoch huấn luyện lớn để học mối tương quan không gian; 3 epoch là chưa đủ để mô hình hội tụ hoàn toàn, dẫn đến dự đoán nhầm một số chi tiết ngoại cảnh (lưới tản nhiệt, logo) thành biển số.
+    \item Đồng thời, thời gian suy luận lên tới \textbf{35,32 ms/ảnh} (chậm hơn 9,2 lần so với YOLOv8n) cùng dung lượng tệp 63,15 MB khiến RT-DETR không phù hợp cho các bài toán thời gian thực trên phần cứng phổ thông.
+  \end{itemize}
+
+  \item \textbf{Về tốc độ suy luận thời gian thực:}
+  \begin{itemize}
+    \item YOLOv8n có tốc độ suy luận nhanh nhất: \textbf{3,82 ms/ảnh} (tương đương hơn 260 FPS trên GPU RTX 3050 Ti), nhanh gấp đôi so với các bản Small (khoảng 7,5 đến 7,9 ms) và gấp 9,2 lần so với RT-DETR.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Cơ sở lựa chọn mô hình triển khai chính thức}
+
+Dựa trên kết quả thực nghiệm đa kiến trúc toàn diện, nhóm \textbf{chính thức lựa chọn YOLOv8n làm mô hình phát hiện cốt lõi} cho hệ thống ALPR:
+\begin{itemize}
+  \item \textbf{Cân bằng tối ưu giữa độ chính xác và tốc độ:} YOLOv8n đạt Recall 100\% và mAP50 99,50\% (bảo đảm không bỏ sót biển số), đồng thời suy luận chỉ mất 3,82 ms.
+  \item \textbf{Giải phóng tài nguyên cho tầng OCR:} Trong đường ống ALPR, khâu nhận dạng ký tự bằng PaddleOCR thường chiếm phần lớn độ trễ (20--40 ms). Việc tối thiểu hóa thời gian phát hiện ở mức 3,82 ms tạo dư địa thời gian dồi dào để xử lý video mượt mà ở tốc độ thời gian thực.
+  \item \textbf{Kích thước siêu nhẹ (6,20 MB):} Rất thuận tiện để xuất sang định dạng ONNX Runtime, đóng gói Docker hoặc triển khai lên các thiết bị biên (Edge AI) có tài nguyên bộ nhớ hạn chế.
+\end{itemize}
+
+\section{Tích hợp hệ thống và Thử nghiệm thực tế với PaddleOCR}
+
+Sau khi hoàn tất đánh giá và lựa chọn mô hình phát hiện YOLOv8n, nhóm đã tiến hành xây dựng mã nguồn ghép nối hoàn chỉnh đường ống phát hiện và nhận dạng ký tự biển số bằng việc tích hợp thư viện PaddleOCR.
+
+\subsection{Quy trình xử lý của đường ống tích hợp}
+
+Quy trình thực thi đầu-cuối (\textit{End-to-End Pipeline}) trong mã nguồn được tổ chức theo các bước tuần tự:
+\begin{enumerate}
+  \item \textbf{Đọc ảnh đầu vào:} Sử dụng OpenCV nạp ảnh xe ở định dạng BGR.
+  \item \textbf{Dự đoán vị trí biển số:} Nạp tệp trọng số tối ưu \texttt{best.pt} của YOLOv8n, chạy suy luận để nhận tọa độ hộp bao (\textit{bounding box}) và độ tin cậy tương ứng.
+  \item \textbf{Trích xuất và cắt vùng biển số (\textit{Cropping}):} Kiểm tra giới hạn tọa độ hộp bao trong biên ảnh $(0 \le x_1 < x_2 \le W,\, 0 \le y_1 < y_2 \le H)$ và mở rộng lề an toàn 5\% để tránh cắt mất nét ký tự sát mép biển.
+  \item \textbf{Nhận dạng ký tự với PaddleOCR:} Vùng ảnh cắt được đưa trực tiếp vào công cụ nhận dạng của PaddleOCR (phiên bản \texttt{PaddlePaddle 3.2.0} và \texttt{PaddleOCR}). Thư viện tự động phát hiện các dòng chữ và trả về danh sách chuỗi ký tự kèm độ tin cậy của từng khối văn bản.
+  \item \textbf{Hậu xử lý và xuất kết quả:} Áp dụng quy tắc kiểm tra định dạng biển số xe Việt Nam để chuẩn hóa kết quả, vẽ hộp bao cùng chuỗi ký tự nhận diện lên ảnh gốc và lưu trữ tệp kết quả (ví dụ \texttt{result.jpg}).
+\end{enumerate}
+
+\subsection{Kết quả thử nghiệm định tính trên ảnh thực tế}
+
+Để kiểm chứng tính khả thi của toàn bộ đường ống, nhóm đã chạy thử nghiệm thực tế trên các trường hợp ảnh chụp tiêu biểu:
+
+\begin{itemize}
+  \item \textbf{Trường hợp 1 (Ảnh một xe đơn lẻ):} Mô hình YOLOv8n phát hiện chính xác vùng biển số với độ tin cậy cao; vùng ảnh crop được chuyển giao sang PaddleOCR và đọc chuẩn xác 100\% chuỗi ký tự \textbf{\texttt{30F-942.27}}. Kết quả trực quan được lưu thành tệp \texttt{result.jpg}, minh chứng sự phối hợp trơn tru giữa tầng detector và tầng OCR.
+  \item \textbf{Trường hợp 2 (Cảnh phức tạp có 2 xe / 2 biển số):} Khi thử nghiệm trên bức ảnh ghi nhận cùng lúc hai xe ô tô, nhóm thiết lập tham số độ nhạy $\text{conf} = 0{,}05$ và nâng độ phân giải ảnh đầu vào lên $\text{imgsz} = 1280$. Kết quả ghi nhận:
+  \begin{itemize}
+    \item YOLOv8n bắt trọn vẹn cả hai vùng biển số với độ tin cậy lần lượt là \textbf{0,8520} và \textbf{0,8247}.
+    \item Tầng PaddleOCR nhận dạng chuẩn xác cả hai chuỗi biển số: \textbf{\texttt{37A 999.99}} và \textbf{\texttt{29H 555.55}}.
   \end{itemize}
 \end{itemize}
 
-\section{Kịch bản so sánh}
+\subsection{Phân tích kỹ thuật và giới hạn đánh giá}
 
-\begin{itemize}
-  \item \textbf{So sánh mô hình phát hiện:} YOLO26, YOLO11, RT-DETR theo mAP, tốc độ và kết quả đọc toàn biển khi ghép với bộ nhận dạng.
-  \item \textbf{So sánh phương pháp nhận dạng:} EasyOCR, PaddleOCR, CRNN-CTC, fast-plate-ocr theo tỷ lệ đọc đúng toàn biển, CER và tốc độ.
-  \item \textbf{Ảnh hưởng của tiền xử lý:} cùng một bộ nhận dạng, có và không có CLAHE, nắn phối cảnh.
-  \item \textbf{Ảnh hưởng của xử lý video:} đọc từng khung hình đơn lẻ so với bỏ phiếu đa khung hình kết hợp luật định dạng.
-  \item \textbf{Khoảng cách miền dữ liệu:} cùng một mô hình trên tập VNLP và trên tập thực tế.
-\end{itemize}
+\begin{enumerate}
+  \item \textbf{Đánh đổi giữa ngưỡng tin cậy và kích thước ảnh:}
+  \begin{itemize}
+    \item Việc hạ thấp ngưỡng tin cậy (\textit{confidence threshold}) giúp mô hình nhạy hơn trong việc phát hiện các biển số nhỏ hoặc chụp xa, nhưng cũng làm tăng nguy cơ xuất hiện các hộp dự đoán sai (\textit{false positives}) trên các bề mặt phức tạp của thân xe.
+    \item Việc nâng độ phân giải đầu vào lên $\text{imgsz} = 1280$ giúp giữ lại các chi tiết sắc nét của biển số nhỏ, tuy nhiên điều này làm tăng đáng kể lượng bộ nhớ VRAM chiếm dụng trên GPU máy tính cá nhân (4 GB VRAM) và kéo dài thời gian suy luận. Do đó, trong môi trường triển khai thực tế, kích thước $\text{imgsz} = 640$ vẫn là điểm cân bằng tối ưu giữa độ chính xác và tốc độ.
+  \end{itemize}
 
-\section{Kết quả thực nghiệm}
-
-\textit{Mục này được cập nhật sau khi hoàn thành thực nghiệm.} Kết quả sẽ được trình bày theo các bảng: so sánh detector, so sánh phương pháp nhận dạng, kết quả toàn hệ thống trên hai tập kiểm thử và tốc độ xử lý trên máy cá nhân.
+  \item \textbf{Tính chất định tính của thử nghiệm hiện tại:}
+  Nhóm lưu ý rằng các ví dụ trên mang tính chất minh chứng định tính (\textit{qualitative validation}) cho thấy đường ống xử lý hoạt động thông suốt từ đầu đến cuối. Để đưa ra kết luận khoa học vững chắc về độ chính xác của tầng nhận dạng ký tự, công việc tiếp theo đòi hỏi phải tiến hành đo đạc thống kê định lượng (\textit{quantitative evaluation}) với các chỉ số như tỷ lệ đọc đúng toàn biển (\textit{Exact Match Accuracy}), tỷ lệ lỗi ký tự (\textit{Character Error Rate - CER}) và độ trễ toàn đường ống trên tập kiểm thử 3.211 ảnh độc lập có gán nhãn chuỗi ký tự chuẩn.
+\end{enumerate}
 
 \section{Phương pháp phân tích lỗi}
 

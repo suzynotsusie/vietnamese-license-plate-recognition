@@ -1,61 +1,78 @@
-# ALPR Việt Nam: project nhận diện biển số
+# ALPR Việt Nam: Dự án Nhận diện Biển số Xe Ô tô
 
-Project và dữ liệu nằm ở **hai ổ khác nhau**. Dữ liệu không chép sang ổ D.
+Hệ thống nhận diện biển số xe thông minh ứng dụng học sâu (Deep Learning) 2 giai đoạn:
+1. **Phát hiện vị trí biển số (Plate Detection):** YOLOv8 (kèm đối sánh YOLO11, YOLO26, RT-DETR)
+2. **Theo dõi đa khung hình (Tracking):** ByteTrack với tham số tinh chỉnh
+3. **Bầu chọn thích ứng (Adaptive Multi-frame Voting):** Tối ưu độ chính xác và giảm thiểu rung nhiễu
+4. **Nhận dạng ký tự (Text Recognition / OCR):** PaddleOCR kết hợp chuẩn hóa định dạng biển số Việt Nam
 
+---
+
+## Cấu trúc dự án
+
+Project và tập dữ liệu lớn nằm ở hai ổ khác nhau (Code tại `D:`, Dataset tại `E:`):
+
+```text
+D:\vietnamese-license-plate-recognition\
+├── bao_cao\                                # Báo cáo LaTeX học thuật (main.tex, main.pdf)
+└── alpr-project\                           # Mã nguồn chính của dự án
+    ├── configs\                            # Cấu hình ByteTrack, Adaptive Voting, Dataset
+    │   ├── bytetrack_custom.yaml
+    │   └── video_pipeline_config.json
+    ├── weights\                            # Các checkpoint mô hình (.pt) - được Git ignore
+    │   ├── yolov8n.pt                      # Mô hình chuẩn (nhẹ nhất: 6.2MB, 3.8ms)
+    │   ├── yolov8s.pt                      # Mô hình độ chính xác cao (mAP50-95: 79.95%)
+    │   ├── bestrtdetr.pt                   # Transformer detector
+    │   ├── bestyolo11s.pt                  # Thế hệ YOLO11
+    │   └── bestyolo26s.pt                  # Thế hệ YOLO26
+    ├── src\alpr\                           # Thư viện dùng chung (core package)
+    │   ├── paths.py                        # Quản lý đường dẫn tập trung
+    │   └── plate_format.py                 # Chuẩn hóa & regex biển số xe Việt Nam
+    ├── scripts\                            # Các script chạy thực thi
+    │   ├── demo_single_image.py            # Nhận diện biển số trên ảnh đơn
+    │   ├── run_video_pipeline.py           # Pipeline hoàn chỉnh trên Video (Tracking + Voting)
+    │   ├── batch_analyze.py                # Đánh giá hàng loạt trên tập test (CER, IoU, Accuracy)
+    │   ├── train_yolov8n.py                # Huấn luyện YOLOv8n
+    │   └── train_yolov8s.py                # Huấn luyện YOLOv8s
+    ├── reports\                            # Báo cáo thực nghiệm, bảng đối sánh, CSV logs
+    │   ├── plate_results.csv               # Kết quả biển số nhận diện theo Track ID
+    │   ├── track_fragmentation.csv         # Phân tích đứt gãy tracking
+    │   ├── video_run_summary.txt           # Tổng kết hiệu năng chạy video
+    │   └── figures\                        # Hình ảnh minh họa kết quả
+    ├── data\samples\                       # Ảnh mẫu test nhanh
+    ├── notebooks\                          # 00 đến 04: phân tích & tiền xử lý dataset VNLP
+    └── requirements.txt                    # Danh sách thư viện Python
 ```
-D:\vietnamese-license-plate-recognition\        <- repo Git
-├── bao_cao\                                    # báo cáo LaTeX
-└── alpr-project\                               # project này
-    ├── notebooks\
-    │   ├── 01_phan_tich_va_lam_sach_nhan.ipynb # ĐÃ CHẠY SẴN: phân tích, sửa nhãn, chia tập
-    │   ├── 02_kiem_tra_anh.ipynb               # ảnh thiếu/hỏng, ảnh trùng (cần ảnh gốc)
-    │   ├── 03_tao_dataset.ipynb                # sinh dataset YOLO + ảnh biển cắt cho OCR
-    │   └── 04_du_lieu_ngoai.ipynb              # video -> khung hình, nhập Roboflow, lọc trùng VNLP
-    ├── src\alpr\
-    │   ├── plate_format.py     # chuẩn hóa + kiểm tra định dạng biển VN
-    │   └── paths.py            # đọc đường dẫn dữ liệu từ config
-    ├── data\labels\
-    │   ├── vnlp_manifest.csv   # nhãn ĐÃ LÀM SẠCH + tập train/val/test cho 37.297 ảnh
-    │   └── label_fixes.csv     # 59 nhãn đã xem lại bằng mắt
-    ├── data\external\README.md # ghi nguồn, giấy phép dữ liệu ngoài
-    ├── reports\                # DATA_REPORT.md, thống kê, hình
-    ├── config.example.json     # đường dẫn dữ liệu mặc định
-    └── config.json             # (tự tạo nếu đường dẫn khác, không đưa lên Git)
 
-E:\vietnamese-license-plate-recognition\        <- dữ liệu (không đưa lên Git)
-├── VNLP\                       # dữ liệu gốc
-├── datasets\                   # sinh ra bởi notebook 03 (vnlp_det, vnlp_ocr, external)
-└── external\                   # video, bộ dữ liệu tải về (notebook 04)
-```
+---
 
-Đọc **[reports/DATA_REPORT.md](reports/DATA_REPORT.md)** để xem kết quả phân tích và hướng giải quyết.
-
-## Cài đặt
+## Cài đặt môi trường
 
 ```powershell
 cd D:\vietnamese-license-plate-recognition\alpr-project
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-jupyter notebook notebooks
 ```
-Hoặc mở thư mục bằng VS Code và chọn kernel `.venv`.
 
-**Đường dẫn dữ liệu:** mặc định đọc từ `config.example.json` (ổ E như trên). Máy nào để dữ liệu chỗ khác
-thì chép `config.example.json` thành `config.json` rồi sửa, hoặc đặt biến môi trường `VNLP_ROOT`,
-`DATASETS_DIR`, `EXTERNAL_DIR`. `datasets_dir` nên cùng ổ với `vnlp_root` để notebook 03 dùng được
-hard link (không tốn thêm dung lượng).
+---
 
-## Thứ tự chạy
+## Hướng dẫn chạy
 
-1. `01`: đã chạy sẵn. Chỉ chạy lại nếu sửa `data/labels/label_fixes.csv`.
-2. `02`: chạy một lần, mất vài phút. Xem tóm tắt cuối notebook.
-3. `03`: sinh `vnlp_det` (YOLO, 2 lớp) và `vnlp_ocr` trong `datasets_dir`.
-4. `04`: khi có dữ liệu ngoài.
+### 1. Nhận diện trên một ảnh đơn
+```powershell
+python scripts/demo_single_image.py --image data/samples/2_117_0_29T153052_421_145_551_278.jpg --model weights/yolov8n.pt
+```
 
-## Quy ước
+### 2. Chạy Pipeline Video hoàn chỉnh (YOLO + ByteTrack + PaddleOCR + Voting)
+```powershell
+python scripts/run_video_pipeline.py --video "E:/LicensePlateAI/car_video8.mp4" --model weights/yolov8n.pt --save-video
+```
+Kết quả được xuất ra:
+- `reports/plate_results.csv`: Danh sách biển số và trạng thái (CONFIRMED / PROVISIONAL).
+- `reports/result_<video_name>.mp4`: Video trực quan hóa có bounding box và biển số hiển thị.
 
-- Chuỗi biển ở dạng gọn: in hoa, không dấu gạch, không dấu chấm (`30A-123.45` thành `30A12345`).
-- Tọa độ trong tên tệp VNLP là **(x1, y1, x2, y2)**, không phải (x, y, w, h) như readme gốc ghi.
-- Lớp detection: `0 = plate_1row`, `1 = plate_2row`.
-- Train/val/test chia **theo chuỗi biển**: một biển chỉ nằm trong một tập.
+### 3. Đánh giá hàng loạt (Batch Evaluation) trên tập test
+```powershell
+python scripts/batch_analyze.py --model weights/yolov8n.pt --dataset "E:/vietnamese-license-plate-recognition/datasets/vnlp_det"
+```

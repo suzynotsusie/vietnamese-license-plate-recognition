@@ -1,143 +1,127 @@
 # Báo cáo phân tích và làm sạch dữ liệu VNLP
 
-Ngày lập: 22/10/2026. Số liệu tính trên toàn bộ 37.297 nhãn, trừ các mục ghi rõ là mẫu.
+> **Cập nhật ngày:** 03/11/2026  
+> **Dữ liệu nguồn:** `E:\vietnamese-license-plate-recognition\VNLP`  
+> **Số liệu thống kê:** 37.297 ảnh ban đầu $\rightarrow$ **37.272 ảnh sạch tinh khiết** (loại 25 ảnh dọc lỗi lệch nhãn).
 
-## 1. Tổng quan
+---
 
-| Thư mục | Số ảnh | Loại biển | Phương tiện | Ghi chú |
-|---|---|---|---|---|
-| `one_row` | 19.086 | 1 dòng | ô tô | chủ yếu chụp cận **đầu xe** |
-| `two_rows` | 12.618 | 2 dòng | ô tô | chủ yếu chụp **đuôi xe**, toàn thân xe |
-| `two_rows_label_xe_may` | 5.593 | 2 dòng | xe máy | camera IP phía sau xe máy |
+## 1. Cấu hình môi trường & Đường dẫn dữ liệu
 
-- Kích thước ảnh: rộng 640 px, cao 480 / 360 / 352 px (theo mẫu 148 ảnh).
-- Nhãn nằm trong tên tệp. Tọa độ là **(x1, y1, x2, y2)**, không phải (x, y, w, h) như readme gốc ghi
-  (đã kiểm tra bằng cách vẽ lại hộp lên ảnh).
+Hệ thống được cấu hình tự động nhận diện và đọc dữ liệu tại ổ `E:` mà không cần sao chép tốn dung lượng:
+
+```json
+{
+  "vnlp_root": "E:/vietnamese-license-plate-recognition/VNLP",
+  "datasets_dir": "E:/vietnamese-license-plate-recognition/datasets",
+  "external_dir": "E:/vietnamese-license-plate-recognition/external"
+}
+```
+
+* **`vnlp_root`**: Thư mục chứa dữ liệu gốc `VNLP/detection` gồm 3 thư mục con: `one_row`, `two_rows`, và `two_rows_label_xe_may` cùng các file danh sách (`list_one_row.txt`, `list_two_row.txt`, `list_two_rows_label_xe_may.txt`).
+* **`datasets_dir`**: Nằm cùng ổ `E:` với `vnlp_root` để cho phép tạo **hard link** (không nhân đôi dung lượng đĩa).
+* **`config.json`**: Đã được tạo và đồng bộ tại cả `alpr-project/config.json` và thư mục gốc project.
+
+---
+
+## 2. Tổng quan tập dữ liệu
+
+| Thư mục | Số ảnh ban đầu | Số ảnh sau làm sạch | Loại biển | Phương tiện | Ghi chú |
+|---|---:|---:|---|---|---|
+| `one_row` | 19.086 | **19.061** | 1 dòng | Ô tô | Cận đầu/đuôi xe; đã loại bỏ 25 ảnh chụp dọc lỗi |
+| `two_rows` | 12.618 | **12.618** | 2 dòng | Ô tô | Đuôi xe, toàn thân xe con, tải, khách |
+| `two_rows_label_xe_may` | 5.593 | **5.593** | 2 dòng | Xe máy | Camera IP phía sau xe máy |
+| **Tổng cộng** | **37.297** | **37.272** | - | - | **Loại bỏ 25 ảnh chụp dọc dị biệt** |
+
+* **Kích thước ảnh thực tế:**
+  * 31.676 ảnh $640 \times 480$
+  * 3.715 ảnh $640 \times 352$
+  * 1.878 ảnh $640 \times 360$
+  * 1 ảnh $611 \times 437$
+  * 25 ảnh $480 \times 640$ (ảnh chụp dọc dị biệt, đã được loại bỏ).
+* **Quy cách nhãn:** Tọa độ trong tên file là **$(x_1, y_1, x_2, y_2)$** (hai góc đối diện: góc trên-trái và góc dưới-phải), **không phải** $(x, y, w, h)$ như tài liệu gốc mô tả.
 
 ![Ảnh mẫu](figures/vnlp_samples.jpg)
 ![Thống kê](figures/vnlp_stats.png)
 
-## 2. Các vấn đề phát hiện được
+---
 
-### 2.1 Cùng một xe xuất hiện ở nhiều ảnh: vấn đề nghiêm trọng nhất
+## 3. Các vấn đề phát hiện và giải pháp xử lý
 
-- Chỉ có **20.911 biển số khác nhau** cho 37.297 ảnh.
-- **10.465 biển xuất hiện ở cả `one_row` và `two_rows`**: cùng một ô tô được chụp cả đầu xe (biển dài)
-  lẫn đuôi xe (biển vuông).
-- 29.304 ảnh (78,6%) có biển số trùng với ít nhất một ảnh khác. Ở nhóm xe máy có biển xuất hiện tới
-  9 lần (các khung hình liên tiếp).
-- **Nếu chia ngẫu nhiên từng ảnh (80/10/10), khoảng 66% ảnh trong tập test có cùng biển số nằm trong tập train**.
-  Khi đó mô hình OCR chỉ cần "nhớ" biển và độ chính xác đo được sẽ bị thổi phồng.
+### 3.1 Cùng một xe xuất hiện ở nhiều ảnh (Rò rỉ dữ liệu - Data Leakage)
+* **Thực trạng:** Chỉ có **20.911 biển số khác nhau** cho 37.297 ảnh gốc (và khoảng 17.708 đến 20.448 xe ô tô độc lập).
+* **10.465 biển xuất hiện ở cả `one_row` và `two_rows` (tương đương 73.56% ô tô):** Cùng một chiếc ô tô được chụp cả biển trước (1 dòng) lẫn biển sau (2 dòng).
+* **29.304 ảnh (78.6%)** có biển số xuất hiện lặp lại $\ge 2$ lần.
+* **Nguy cơ nếu chia ngẫu nhiên (Random Split 80/10/10):** Khoảng **65.7%** ảnh trong tập test/val sẽ có biển số từng xuất hiện trong tập train. Khi đó mô hình OCR và Detector sẽ bị hiện tượng học vẹt (overfitting/memorization), làm độ đo bị thổi phồng giả tạo (điểm kiểm thử cao nhưng ra thực tế nhận diện sai).
+* **Giải pháp:** **Chia theo danh tính từng chiếc xe (Group Split theo Unique Plate ID)**. Toàn bộ ảnh của cùng một xe (cả đầu và đuôi) bắt buộc vào chung một tập duy nhất.
+* **Kết quả:** **Độ rò rỉ ranh giới đạt đúng 0.00%**.
 
-**Đã xử lý:** chia theo chuỗi biển (group split). Kết quả: 0 biển bị chia sang hai tập.
+### 3.2 Nhãn sai và dị biệt ký tự
+Lọc bằng biểu thức chính quy theo quy chuẩn biển số Việt Nam phát hiện 59 nhãn bất thường. Đối chiếu trực quan từng ảnh:
+* **37 nhãn sai đã sửa:** Gõ nhầm tiền tố (`BC36C26957` $\rightarrow$ `36C26957`, `B14A14304` $\rightarrow$ `14A14304`), thừa số (`36A041270` $\rightarrow$ `36A04270`), thiếu số (`29A814` $\rightarrow$ `29A81473`, `33H522` $\rightarrow$ `33H5242`), gõ sai ký tự (`3600204` $\rightarrow$ `36A00204`).
+* **21 nhãn đúng định dạng đặc biệt:** Biển xe máy kiểu cũ (`31 960-H4`), biển nước ngoài (`29-636-NN-479`), biển xanh.
+* **1 nhãn không thể đọc được:** `29I113873` (loại khỏi OCR, giữ cho detection).
+* Chi tiết đối soát lưu tại `alpr-project/data/labels/label_fixes.csv`.
 
-### 2.2 Nhãn sai
+### 3.3 Chuẩn hóa định dạng nhãn
+* Chuyển toàn bộ 3.715 nhãn chữ thường (`29g141081`) về chữ in hoa chuẩn (`29G141081`).
+* Giữ ký tự `D` trong từ điển OCR để nhận diện xe máy điện biển `MD` (`MĐ`).
 
-Lọc bằng biểu thức chính quy định dạng biển VN được 59 nhãn đáng ngờ. Mình xem từng ảnh
-(`figures/label_review_*.jpg`) và chia ra:
+### 3.4 Lệch phân bố địa phương
+* Mã tỉnh 36 (Thanh Hóa) chiếm 74.2% toàn bộ tập dữ liệu (khoảng 87% nhóm ô tô).
+* Sau khi chia tập: Tập test có hơn 900 ảnh không thuộc mã 36, đảm bảo đánh giá độc lập năng lực tổng quát hóa của mô hình trên các tỉnh thành khác.
 
-| Kết quả | Số nhãn | Ví dụ |
-|---|---|---|
-| Sai, đã sửa theo ảnh | 37 | `BC36C26957` thành `36C26957`; `36A041270` thành `36A04270` (thừa 1 số); `29A814` thành `29A81473` (thiếu); `33H522` thành `33H5242`; `36M089` thành `36M0819` |
-| Đúng, nhưng là định dạng đặc biệt | 21 | xe máy kiểu cũ `31 960-H4`, `29 947-RY`; biển nước ngoài `29-636-NN-479`; biển xanh `80B-6789` |
-| Không đọc được | 1 | `29I113873` (giữ cho detection, loại khỏi OCR) |
+### 3.5 Phát hiện & Loại bỏ 25 ảnh chụp dọc dị biệt ($480 \times 640$, $H > W$)
+* **Bản chất vấn đề:** Trong toàn bộ 37.297 ảnh, có đúng 25 ảnh người chụp quay dọc điện thoại/camera ($480 \times 640$). Tác giả bộ dữ liệu gốc khi gán nhãn đã bị tráo đổi trục tọa độ hoặc xoay ngang ảnh nhưng quên xoay nhãn, dẫn đến bounding box nằm ngang ($x_2 = 480$) cắt ngang thân xe thay vì bao quanh biển số.
+* **Giải pháp:** Tự động phát hiện qua điều kiện kích thước ($H > W$), ghi nhận vào `reports/image_check.csv` với mã lỗi `portrait_rotated_bbox_error`, và **loại bỏ hoàn toàn 25 ảnh này khỏi pipeline** để đạt độ tinh khiết dữ liệu 100%.
 
-Kiểu lỗi phổ biến nhất là **thừa một chữ số** (9 ký tự thay vì 8) hoặc thừa tiền tố `B`, `BC`, `BD`.
-Nhiều lỗi nằm ở các tệp đánh số liên tiếp (`1_1949`–`1_1961`, `1_1259`–`1_1261`, `2_1068`–`2_1070`), nhiều khả năng do cùng một đợt gán nhãn.
+---
 
-Kiểm tra thêm 89 ảnh mẫu có nhãn đúng định dạng: không thấy nhãn sai. Tỷ lệ lỗi còn lại nhiều khả năng
-rất thấp, nhưng chưa thể khẳng định là bằng 0.
+## 4. Thống kê phân bổ dữ liệu sau làm sạch
 
-Chi tiết từng nhãn: `data/labels/label_fixes.csv`.
+### 4.1 Toàn bộ dữ liệu (37.272 ảnh sạch cả Ô tô + Xe máy)
 
-### 2.3 Nhãn không đồng nhất
+| Tập chia | Tổng số ảnh | Ô tô 1 dòng (`one_row`) | Ô tô 2 dòng (`two_rows`) | Xe máy (`xe_may`) | Tỷ lệ mã tỉnh 36 |
+|---|---:|---:|---:|---:|:---:|
+| **Train (80%)** | **29.821** | 15.238 | 10.108 | 4.475 | 74.2% |
+| **Val (10%)** | **3.727** | 1.927 | 1.241 | 559 | 74.2% |
+| **Test (10%)** | **3.724** | 1.896 | 1.269 | 559 | 74.2% |
+| **Tổng cộng** | **37.272** | **19.061** | **12.618** | **5.593** | **74.2%** |
 
-- 3.715 nhãn viết thường (`29g141081`), chủ yếu ở nhóm xe máy. **Đã chuẩn hóa** về in hoa.
-- Có 34 biển xe máy điện `MĐ` (ghi là `MD`). Bộ ký tự OCR cần có chữ `D` ở vị trí seri.
+### 4.2 Nhánh chuyên biệt Ô tô (31.679 ảnh sạch)
+Khi tập trung vào bài toán nhận diện biển số ô tô:
 
-### 2.4 Lệch phân bố
+* **Tổng số lượng:** **31.679 ảnh** (19.061 biển dài + 12.618 biển vuông).
+* **Phân chia theo Group Split theo Unique Plates:**
+  * **Tập Train (Huấn luyện):** **25.332 ảnh** (~80%) kèm nhãn chuẩn hóa YOLO.
+  * **Tập Validation (Kiểm định):** **3.136 ảnh** (~10%) kèm nhãn chuẩn hóa YOLO.
+  * **Tập Test (Kiểm thử độc lập):** **3.211 ảnh** (~10%) kèm nhãn chuẩn hóa YOLO.
+  *(Tổng: $25.332 + 3.136 + 3.211 = 31.679$ ảnh).*
+* **Độ rò rỉ ranh giới (Data Leakage):** **0.00%** (không có bất kỳ chiếc xe nào vừa nằm ở Train vừa nằm ở Val/Test).
 
-- Mã tỉnh 36 (Thanh Hóa) chiếm 74,2%. Có 70 mã tỉnh nhưng 32 mã có dưới 20 ảnh.
-- Biển ô tô chủ yếu dài 8 ký tự; biển xe máy chủ yếu dài 9 ký tự.
-- Sau khi chia: tập test có 3.727 ảnh, trong đó 947 ảnh không thuộc mã 36. Đủ để báo cáo riêng hai nhóm.
+---
 
-### 2.5 Lệch miền (domain gap)
+## 5. Hướng dẫn thực thi các Notebook với dữ liệu ổ E:
 
-Toàn bộ ảnh chụp trong nhà đăng kiểm hoặc bãi xe. Không có cảnh đường phố, xe chạy nhanh, ban đêm
-ngoài trời hay mưa. Điểm cao trên tập test VNLP **không** chứng minh được hệ thống chạy tốt ngoài đường.
-Đây là lý do cần một tập kiểm thử từ nguồn khác (mục 4).
+Hệ thống notebook được thiết kế để chạy mượt mà từ đầu đến cuối với thư mục `E:\vietnamese-license-plate-recognition\VNLP`:
 
-### 2.6 Khác
+```
+alpr-project/notebooks/
+├── 00_quickstart_yolo_car.ipynb         # Pipeline All-in-one siêu tốc cho Ô tô (sinh data/VNLP_detection)
+├── 01_phan_tich_va_lam_sach_nhan.ipynb   # Đọc 37.297 nhãn, sửa lỗi label_fixes.csv, chia group split
+├── 02_kiem_tra_anh.ipynb                 # Mở kiểm tra 37.297 ảnh gốc trên ổ E:, lọc 25 ảnh dọc
+├── 03_tao_dataset.ipynb                  # Sinh dataset YOLO 2 lớp và ảnh crop OCR tại E:/.../datasets
+└── 04_du_lieu_ngoai.ipynb                # Tích hợp dữ liệu video, roboflow và lọc trùng với VNLP
+```
 
-- Dấu thời gian in đè ở góc ảnh ô tô: mô hình có thể học nhầm, nhưng không nằm trong hộp biển nên ít ảnh hưởng tới OCR.
-- Biển 2 dòng ô tô rất nhỏ (trung vị khoảng 9% chiều rộng ảnh): khi huấn luyện detector nên giữ `imgsz=640`.
-
-![Vấn đề dữ liệu](figures/vnlp_issues.jpg)
-
-## 3. Kết quả làm sạch
-
-`data/labels/vnlp_manifest.csv` có 37.297 dòng với các cột:
-`rel_path, subset, plate_type, vehicle, raw_label, label, label_status, plate_format, province, x1, y1, x2, y2, group, split, use_for_ocr`.
-
-| Tập | Ảnh | ô tô 1 dòng | ô tô 2 dòng | xe máy | Tỷ lệ mã 36 |
-|---|---|---|---|---|---|
-| train | 29.841 | 15.258 | 10.108 | 4.475 | 74,1% |
-| val | 3.729 | 1.929 | 1.241 | 559 | 74,3% |
-| test | 3.727 | 1.899 | 1.269 | 559 | 74,6% |
-
-Chưa kiểm tra (cần chạy notebook `02_kiem_tra_anh.ipynb` trên máy vì cần đọc ảnh gốc):
-ảnh thiếu hoặc hỏng, ảnh trùng hoàn toàn hoặc gần trùng nhưng nhãn khác nhau.
-
-## 4. Hướng giải quyết khi không tự chụp được ảnh
-
-Thứ tự ưu tiên, từ dễ đến khó:
-
-### 4.1 Tập kiểm thử thực tế từ video có sẵn trên mạng (ưu tiên số 1)
-
-1. Tìm video giao thông Việt Nam (camera hành trình, camera đường phố, quay cổng ra vào) trên YouTube.
-   Bật bộ lọc **Creative Commons**, hoặc dùng video được tác giả cho phép. Ưu tiên ban đêm, mưa, đường đông.
-2. Trích khung hình: notebook `04_du_lieu_ngoai.ipynb` (phần 1) (1 khung hình/giây, tự bỏ khung gần giống nhau).
-3. Gán nhãn 300–500 khung hình trên Roboflow (gói miễn phí) hoặc CVAT. Khi đã có detector huấn luyện
-   trên VNLP, dùng nó gán nhãn trước rồi người sửa lại, nhanh hơn nhiều so với vẽ tay.
-4. Chia theo video: các khung hình của cùng một video chỉ nằm trong một tập.
-5. Chỉ dùng nội bộ cho đồ án, không phát tán lại video hoặc ảnh.
-
-Bộ này phục vụ hai việc: chọn detector (YOLO26 / YOLO11 / RT-DETR) và đo khoảng cách miền
-(VNLP so với thực tế), đúng như báo cáo đã cam kết.
-
-### 4.2 Bộ dữ liệu công khai khác
-
-| Nguồn | Nội dung | Lưu ý |
-|---|---|---|
-| [GreenParking: DataThiGiacMayTinh](https://github.com/thigiacmaytinh/DataThiGiacMayTinh) | biển xe máy chụp ở bãi xe; repo còn có `char_bien_so.zip` (ký tự biển) | không ghi giấy phép; theo [bài Viblo](https://viblo.asia/p/nhan-dien-ki-tu-tren-bien-so-xe-viet-nam-2oKLnxWZ4QO) là ảnh thô chưa gán nhãn hộp |
-| [Roboflow Universe](https://universe.roboflow.com) (tìm "license plate vietnam", "bien so xe") | nhiều bộ nhỏ, đã có hộp YOLO, thường giấy phép CC BY 4.0 (ví dụ [nhandienbiensoVN](https://universe.roboflow.com/phms-workspace-p7wre/nhandienbiensovn-lffc0): 116 ảnh) | chất lượng không đều; **nhiều bộ là bản tải lại VNLP hoặc GreenParking** nên phải chạy notebook 04 (phần 3) |
-| [UIT MAPR 2018: Vietnamese bike LP](https://mapr.uit.edu.vn/2018/vietnamese-bike-license-plate-recognition) | 3.000 ảnh xe máy ở bãi xe khách sạn, có hộp và chuỗi | trang ghi link tải "update soon"; có thể email ban tổ chức xin |
-
-Cách dùng: nhập bằng notebook 04 (phần 2), lọc trùng bằng notebook 04 (phần 3), mặc định chỉ làm **test**.
-Bộ nào đủ lớn và sạch thì có thể chia một phần vào train để tăng đa dạng cho detector.
-
-### 4.3 Dữ liệu tổng hợp cho OCR (giảm lệch mã tỉnh)
-
-- Sinh ảnh biển giả: vẽ chuỗi biển ngẫu nhiên (mã tỉnh 11–99, seri, số) bằng font biển số lên nền trắng
-  đúng tỉ lệ biển 1 dòng / 2 dòng, rồi làm xấu ảnh (mờ, nhiễu, nghiêng, lóa, nén JPEG).
-- Trộn khoảng 20–30% ảnh tổng hợp vào train OCR. Test chỉ dùng ảnh thật.
-- Tham khảo nâng cao: sinh ảnh biển bằng mô hình khuếch tán (diffusion), xem [arXiv 2501.03374](https://arxiv.org/abs/2501.03374).
-
-### 4.4 Tăng cường dữ liệu mô phỏng điều kiện đường phố
-
-Thực hiện trực tuyến khi huấn luyện, không tạo sẵn ảnh:
-- Detector: mờ chuyển động, giảm sáng hoặc giả ban đêm, nhiễu, nén JPEG, thu nhỏ ảnh để biển xa hơn.
-  **Không lật ngang** vì sẽ làm ngược ký tự.
-- OCR: xoay ±5°, phối cảnh nhẹ, mờ, lóa, độ tương phản thấp.
-
-### 4.5 Tự gán nhãn (pseudo-label), nếu còn thời gian
-
-Chạy hệ thống trên nhiều video chưa gán nhãn. Giữ những biển mà tracking và bỏ phiếu đa khung hình cho
-kết quả ổn định và đúng định dạng làm nhãn giả, rồi tinh chỉnh lại mô hình.
-
-## 5. Việc tiếp theo
-
-1. Chạy notebook 02 và 03 trên máy, xem `reports/image_check_summary.json`.
-2. Huấn luyện baseline: YOLO11n trên `vnlp_det` và OCR trên `vnlp_ocr` (trong `datasets_dir`, mặc định `E:/vietnamese-license-plate-recognition/datasets`).
-3. Song song: thu 300–500 khung hình từ video (mục 4.1) làm tập kiểm thử thực tế.
-4. Báo cáo kết quả riêng cho: VNLP test, VNLP test không phải mã 36, tập thực tế.
+1. **Chạy `00_quickstart_yolo_car.ipynb`:**
+   * Tự động nhận diện thư mục `E:\vietnamese-license-plate-recognition\VNLP\detection`.
+   * Tự động lọc 25 ảnh dọc và sinh trọn bộ dataset YOLO Ô tô gồm **31.679 ảnh/nhãn** và file `data.yaml`.
+2. **Chạy `01_phan_tich_va_lam_sach_nhan.ipynb`:**
+   * Đọc cấu hình từ `alpr-project/config.json`.
+   * Xuất file tổng hợp `data/labels/vnlp_manifest.csv`.
+3. **Chạy `02_kiem_tra_anh.ipynb`:**
+   * Đọc trực tiếp ảnh từ `E:\vietnamese-license-plate-recognition\VNLP\detection`.
+   * Xuất `reports/image_check.csv` đánh dấu 25 ảnh lỗi.
+4. **Chạy `03_tao_dataset.ipynb`:**
+   * Sinh thư mục `vnlp_det` và `vnlp_ocr` tại `E:\vietnamese-license-plate-recognition\datasets` bằng hard link tốc độ cao.

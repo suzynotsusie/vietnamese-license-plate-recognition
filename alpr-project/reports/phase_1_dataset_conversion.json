@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-11-10T14:28:56.458182",
+  "source_dir": "E:\\LicensePlateAI\\dataset",
+  "dest_dir": "E:\\LicensePlateAI\\dataset_2class",
+  "total_images_processed": 31679,
+  "class_distribution": {
+    "0_car_plate_long": 19061,
+    "1_car_plate_square": 12618
+  },
+  "splits": {
+    "train": {
+      "total": 25332,
+      "class_0_long": 15260,
+      "class_1_square": 10072,
+      "errors": 0
+    },
+    "val": {
+      "total": 3136,
+      "class_0_long": 1873,
+      "class_1_square": 1263,
+      "errors": 0
+    },
+    "test": {
+      "total": 3211,
+      "class_0_long": 1928,
+      "class_1_square": 1283,
+      "errors": 0
+    }
+  },
+  "errors": []
+}

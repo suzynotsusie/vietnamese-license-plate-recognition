@@ -1,0 +1,9 @@
+{
+  "checked": 37297,
+  "issues": {
+    "ok": 37272,
+    "portrait_rotated_bbox_error": 25
+  },
+  "duplicate_pairs": 1953,
+  "moved_to_same_split": 317
+}

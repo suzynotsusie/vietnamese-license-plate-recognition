@@ -2,7 +2,7 @@
 
 \section{Phát biểu bài toán}
 
-Bài toán nhận dạng biển số xe được xác định là bài toán thị giác máy tính, trong đó hệ thống tiếp nhận ảnh tĩnh, tệp video hoặc luồng camera trực tiếp có chứa phương tiện và tự động trích xuất thông tin biển số. Trọng tâm của đề tài là biển số xe ô tô (biển 1 dòng và biển 2 dòng); biển số xe máy được đưa vào như phần mở rộng do tập dữ liệu sử dụng đã có sẵn nhóm ảnh này.
+Bài toán nhận dạng biển số xe được xác định là bài toán thị giác máy tính, trong đó hệ thống tiếp nhận ảnh tĩnh, tệp video hoặc luồng camera trực tiếp có chứa phương tiện và tự động trích xuất thông tin biển số. Phạm vi nghiên cứu của đề tài tập trung chuyên biệt và toàn diện vào biển số xe ô tô Việt Nam (bao gồm cả biển 1 dòng dạng dài và biển 2 dòng dạng vuông). Toàn bộ dữ liệu xe máy trong các nguồn thu thập ban đầu được loại bỏ nhằm đảm bảo mô hình đạt hiệu năng và độ chính xác cao nhất cho phương tiện ô tô.
 
 \noindent\textbf{Về bản chất, bài toán gồm hai nhiệm vụ liên tiếp.}
 \nopagebreak
@@ -27,31 +27,31 @@ Khi đầu vào là video, hai nhiệm vụ trên được bổ sung bước the
 
 \subsection{Nguồn gốc và cấu trúc}
 
-Nhóm sử dụng tập dữ liệu \textbf{VNLP (Vietnamese License Plate)} do nhóm tác giả Phạm Thế Anh và cộng sự công bố~\cite{pham2023,trinh2022}. Theo mô tả của tác giả, phần lớn ảnh được chụp tại một trung tâm đăng kiểm phương tiện ở Việt Nam. Bộ dữ liệu gồm 37.297 ảnh, chia thành ba thư mục:
+Nhóm sử dụng tập dữ liệu \textbf{VNLP (Vietnamese License Plate)} do nhóm tác giả Phạm Thế Anh và cộng sự công bố~\cite{pham2023,trinh2022}. Theo mô tả của tác giả, phần lớn ảnh được chụp tại một trung tâm đăng kiểm phương tiện ở Việt Nam. Bộ dữ liệu gốc gồm 37.297 ảnh, phân bố trong ba thư mục ban đầu:
 
 \begin{table}[H]
 \centering
 \small
 \begin{tabularx}{\textwidth}{|>{\RaggedRight}p{3.4cm}|>{\centering\arraybackslash}p{1.7cm}|>{\centering\arraybackslash}p{2.0cm}|>{\RaggedRight\arraybackslash}X|}
 \hline
-\textbf{Thư mục} & \textbf{Số ảnh} & \textbf{Số biển khác nhau} & \textbf{Đặc điểm} \\
+\textbf{Thư mục} & \textbf{Số ảnh} & \textbf{Số biển khác nhau} & \textbf{Đặc điểm \& Xử lý} \\
 \hline
-\texttt{one\_row} (ô tô 1 dòng) & 19.086 & 16.521 & Ảnh chụp cận đầu/đuôi xe, biển chiếm phần lớn khung hình \\
+\texttt{one\_row} (ô tô 1 dòng) & 19.086 & 16.521 & Ảnh chụp cận đầu/đuôi xe, biển chiếm phần lớn khung hình. Đề tài giữ lại và sàng lọc lỗi. \\
 \hline
-\texttt{two\_rows} (ô tô 2 dòng) & 12.618 & 11.648 & Ảnh toàn thân xe con, xe tải, xe khách; biển nhỏ trong khung hình \\
+\texttt{two\_rows} (ô tô 2 dòng) & 12.618 & 11.648 & Ảnh toàn thân xe con, xe tải, xe khách; biển nhỏ trong khung hình. Đề tài giữ lại. \\
 \hline
-\texttt{two\_rows\_label\_} \texttt{xe\_may} (xe máy) & 5.593 & 3.227 & Ảnh từ camera IP đặt thấp phía sau xe máy, nhiều khung hình liên tiếp của cùng một xe \\
+\texttt{two\_rows\_label\_} \texttt{xe\_may} (xe máy) & 5.593 & 3.227 & Ảnh xe máy từ camera thấp; \textbf{Nhóm loại bỏ hoàn toàn} để chuyên biệt hóa bài toán ô tô. \\
 \hline
-\textbf{Tổng} & \textbf{37.297} & \textbf{20.911} & 10.465 biển có mặt ở cả \texttt{one\_row} và \texttt{two\_rows} \\
+\textbf{Tổng dữ liệu gốc} & \textbf{37.297} & \textbf{20.911} & 10.465 biển ô tô có mặt ở cả \texttt{one\_row} và \texttt{two\_rows} \\
 \hline
 \end{tabularx}
-\caption{Cấu trúc tập dữ liệu VNLP (thống kê từ danh sách tệp của bộ dữ liệu)}
+\caption{Cấu trúc tập dữ liệu VNLP gốc và định hướng sàng lọc của đề tài}
 \label{tab:vnlp_structure}
 \end{table}
 
-Hình~\ref{fig:vnlp_samples} minh họa ảnh đại diện của ba nhóm, trong đó khung đỏ là hộp biển số được vẽ lại từ nhãn gốc.
+Hình~\ref{fig:vnlp_samples} minh họa ảnh đại diện của các nhóm dữ liệu gốc, trong đó khung đỏ là hộp biển số được vẽ lại từ nhãn gốc.
 
-Tổng số biển khác nhau của cả bộ (20.911) nhỏ hơn nhiều so với tổng của ba thư mục cộng lại. Nguyên nhân là \textbf{10.465 biển xuất hiện ở cả hai thư mục ô tô}: cùng một xe được chụp đầu xe (biển dài, thư mục \texttt{one\_row}) và đuôi xe (biển vuông, thư mục \texttt{two\_rows}). Đặc điểm này ảnh hưởng trực tiếp đến cách chia dữ liệu (Mục~\ref{sec:vnlp_issues}).
+Để đảm bảo tính chuyên sâu và chính xác cho bài toán nhận diện biển số xe ô tô, nhóm chỉ giữ lại 31.704 ảnh ô tô từ hai thư mục \texttt{one\_row} và \texttt{two\_rows}, đồng thời loại bỏ toàn bộ 5.593 ảnh xe máy. Đáng chú ý, trong tập dữ liệu ô tô, có tới \textbf{10.465 biển xuất hiện ở cả hai thư mục}: cùng một xe được chụp đầu xe (biển dài, thư mục \texttt{one\_row}) và đuôi xe (biển vuông, thư mục \texttt{two\_rows}). Đặc điểm này ảnh hưởng trực tiếp đến cách chia dữ liệu nhằm chống rò rỉ (Mục~\ref{sec:vnlp_issues}).
 
 \begin{figure}[H]
 \centering
@@ -72,7 +72,7 @@ VNLP không có tệp nhãn riêng; toàn bộ thông tin nhãn được mã hó
 
 Tài liệu đi kèm bộ dữ liệu ghi bốn số cuối là ``góc trên trái và chiều rộng, chiều cao''. Khi vẽ lại nhãn lên ảnh (Hình~\ref{fig:vnlp_samples}), nhóm xác nhận bốn số này thực chất là \textbf{tọa độ hai góc} $(x_{\min}, y_{\min}, x_{\max}, y_{\max})$: cách hiểu theo chiều rộng, chiều cao làm hộp vượt ra ngoài ảnh rộng 640 điểm ảnh. Đây là chi tiết bắt buộc phải xử lý đúng khi chuyển sang định dạng YOLO.
 
-Trong mẫu 93 ảnh được kiểm tra, mọi ảnh có chiều rộng 640 điểm ảnh, chiều cao 480, 360 hoặc 352 điểm ảnh.
+Khi rà soát toàn bộ 37.297 ảnh của tập dữ liệu, đa số ảnh có chiều rộng lớn hơn chiều cao ($W > H$, gồm 31.676 ảnh $640 \times 480$, 3.715 ảnh $640 \times 352$, 1.878 ảnh $640 \times 360$ và 1 ảnh $611 \times 437$). Đặc biệt, nhóm phát hiện có đúng 25 ảnh chụp dọc dị biệt ($480 \times 640$, $H > W$) nằm ở thư mục \texttt{one\_row} bị lỗi nghiêm trọng về tọa độ nhãn (chi tiết tại Mục~\ref{sec:vnlp_issues}).
 
 \subsection{Thống kê phân bố}
 
@@ -88,9 +88,9 @@ Hình~\ref{fig:vnlp_stats} tổng hợp các thống kê chính, tính trên to�
 Từ Hình~\ref{fig:vnlp_stats} có thể rút ra:
 
 \begin{itemize}
-  \item \textbf{Mất cân bằng vùng miền:} biển mã 36 (Thanh Hóa) chiếm 74,2\% toàn bộ dữ liệu và khoảng 87\% ở hai nhóm ô tô; nhóm xe máy chủ yếu là mã 29 (Hà Nội). Các mã tỉnh khác rất ít mẫu.
-  \item \textbf{Độ dài chuỗi khác nhau theo nhóm:} biển ô tô chủ yếu dài 8 ký tự (khoảng 86\%) hoặc 7 ký tự (biển cũ 4 số); biển xe máy chủ yếu dài 9 ký tự do seri gồm chữ và số (ví dụ \texttt{29G1-410.81}).
-  \item \textbf{Kích thước biển chênh lệch rất lớn:} ở nhóm 1 dòng biển chiếm trung vị 63\% chiều rộng ảnh, trong khi ở nhóm 2 dòng ô tô chỉ chiếm khoảng 9\% (cao khoảng 64 điểm ảnh, có ảnh chỉ khoảng 30 điểm ảnh).
+  \item \textbf{Mất cân bằng vùng miền:} ở dữ liệu ô tô, biển mã 36 (Thanh Hóa) chiếm khoảng 87\% dữ liệu; các mã tỉnh thành khác chiếm tỷ trọng rất nhỏ.
+  \item \textbf{Đặc điểm chuỗi ký tự biển ô tô:} chuỗi ký tự trên biển số ô tô chủ yếu dài 8 ký tự (khoảng 86\% theo định dạng 5 số hiện hành) hoặc 7 ký tự (biển cũ 4 số), với cấu trúc seri 1--2 chữ cái. Cấu trúc này khác biệt căn bản với biển xe máy (thường có 9 ký tự và có chữ số ở seri, ví dụ \texttt{29G1}), củng cố tính đúng đắn khi tách biệt hoàn toàn dữ liệu ô tô để tối ưu hóa không gian nhận dạng OCR.
+  \item \textbf{Kích thước biển chênh lệch rất lớn:} ở nhóm 1 dòng, biển chiếm trung vị 63\% chiều rộng ảnh, trong khi ở nhóm 2 dòng ô tô chỉ chiếm khoảng 9\% (chiều cao chỉ khoảng 64 điểm ảnh, có ảnh chỉ khoảng 30 điểm ảnh).
 \end{itemize}
 
 \subsection{Các vấn đề của tập dữ liệu}
@@ -116,15 +116,17 @@ Khi rà soát nhãn và ảnh, nhóm phát hiện các vấn đề được minh
 \hline
 2. Mất cân bằng mã tỉnh & 74,2\% biển mã 36 & Mô hình OCR thiên vị ký tự ``3'', ``6'' ở hai vị trí đầu, đọc kém biển tỉnh khác \\
 \hline
-3. Trùng lặp biển số & 29.304 ảnh (78,6\%) có biển số trùng với ít nhất một ảnh khác: cùng một ô tô chụp cả đầu và đuôi xe ở hai thư mục (10.465 biển); xe máy có biển xuất hiện tới 9 lần (khung hình liên tiếp) & Nếu chia ngẫu nhiên từng ảnh theo tỷ lệ 80/10/10, khoảng 66\% ảnh kiểm thử có cùng biển số trong tập huấn luyện; kết quả bị thổi phồng \\
+3. Trùng lặp biển số & Trong tập dữ liệu gốc, cùng một ô tô được chụp cả đầu xe (\texttt{one\_row}) và đuôi xe (\texttt{two\_rows}) dẫn đến 10.465 biển số bị lặp lại giữa hai thư mục; ngoài ra nhiều xe được ghi lại qua các khung hình liên tiếp & Nếu chia ngẫu nhiên từng ảnh theo tỷ lệ 80/10/10, khoảng 66\% ảnh kiểm thử sẽ có biển số trùng với tập huấn luyện, dẫn đến rò rỉ dữ liệu (data leakage) nghiêm trọng và làm sai lệch kết quả đánh giá \\
 \hline
 4. Nhãn sai & 59 nhãn không khớp định dạng biển Việt Nam; đối chiếu từng ảnh: 37 nhãn sai (thừa chữ số như \texttt{36A041270}, thừa tiền tố như \texttt{BC36C26957}, thiếu ký tự như \texttt{29A814}, \texttt{33H522}), 21 nhãn đúng nhưng là định dạng đặc biệt, 1 nhãn không đọc được & Gây nhiễu khi huấn luyện OCR, làm sai lệch độ đo \\
 \hline
-5. Nhãn không đồng nhất & 3.715 nhãn dùng chữ thường (\texttt{29g141081}), chủ yếu ở nhóm xe máy & Nếu không chuẩn hóa, mô hình phải học hai lớp cho cùng một chữ cái \\
+5. Nhãn không đồng nhất & Tồn tại các nhãn bị gõ chữ thường lẫn lộn với chữ in hoa trong tập dữ liệu ban đầu & Nếu không chuẩn hóa đồng nhất về chữ in hoa, mô hình OCR sẽ bị phân mảnh không gian nhãn và phải học hai lớp riêng cho cùng một ký tự \\
 \hline
 6. Tài liệu ghi sai định dạng tọa độ & Ghi $(x, y, w, h)$ nhưng thực tế là $(x_{\min}, y_{\min}, x_{\max}, y_{\max})$ & Chuyển đổi sai sẽ làm hỏng toàn bộ nhãn detection \\
 \hline
-7. Biển rất nhỏ, ảnh nhiễu & Biển 2 dòng ô tô chỉ chiếm khoảng 9\% chiều rộng ảnh; ảnh xe máy bị lóa đèn hậu, mờ; dấu thời gian in đè trên ảnh & Thách thức cho detector và OCR, nhưng cũng là dữ liệu khó có ích cho huấn luyện \\
+7. Biển rất nhỏ, ảnh nhiễu & Biển 2 dòng ô tô chỉ chiếm khoảng 9\% chiều rộng ảnh; một số ảnh bị chói lóa ánh đèn xe, nhòe mờ hoặc có dấu thời gian của camera in đè lên biển & Thách thức lớn cho detector và OCR, đòi hỏi các kỹ thuật tăng cường dữ liệu và mô hình phát hiện có độ nhạy cao \\
+\hline
+8. Ảnh chụp dọc dị biệt ($H > W$) & Đúng 25 ảnh trong \texttt{one\_row} có kích thước $480 \times 640$ do người chụp xoay dọc máy; tác giả gốc bị tráo đổi trục tọa độ hoặc gán nhãn ngang khiến hộp bao cắt ngang thân xe & Đưa nhãn sai lệch nghiêm trọng vào mô hình phát hiện và cắt sai hoàn toàn vùng biển số ở OCR \\
 \hline
 \end{tabularx}
 \caption{Tổng hợp các vấn đề của tập dữ liệu VNLP}
@@ -146,15 +148,17 @@ Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như
 \hline
 2 & Báo cáo độ chính xác riêng cho nhóm biển mã 36 và nhóm mã tỉnh khác. Khi huấn luyện OCR, cân nhắc lấy mẫu lại (oversampling) các biển ngoài mã 36 và tạo thêm ảnh biển tổng hợp với mã tỉnh ngẫu nhiên. \\
 \hline
-3 & \textbf{Chia train/val/test theo chuỗi biển số} (group split): mọi ảnh của cùng một biển (kể cả ảnh đầu xe và đuôi xe của cùng một ô tô) chỉ nằm trong một tập. Tỷ lệ 80/10/10, phân tầng theo ba nhóm dữ liệu. \\
+3 & \textbf{Chia train/val/test theo chuỗi biển số ô tô} (Group Split): mọi ảnh của cùng một xe (kể cả ảnh đầu xe và đuôi xe) chỉ nằm trong đúng một tập duy nhất. Tỷ lệ 80/10/10, phân tầng theo hai loại biển 1 dòng và 2 dòng. \\
 \hline
-4 & Kiểm tra mọi nhãn bằng biểu thức chính quy theo định dạng biển (ô tô, xe máy, xe máy điện, xe máy kiểu cũ, biển nước ngoài); đối chiếu từng nhãn không khớp với ảnh. Đã sửa 37 nhãn sai (Hình~\ref{fig:vnlp_label_fixes}); nhãn không đọc được bị loại khỏi tập OCR nhưng vẫn giữ cho detection. Kiểm tra thêm 89 ảnh mẫu có nhãn đúng định dạng: không phát hiện nhãn sai. \\
+4 & Kiểm tra mọi nhãn bằng biểu thức chính quy theo định dạng chuẩn của biển ô tô Việt Nam (\texttt{\textasciicircum\textbackslash d\{2\}[A-Z]\{1,2\}\textbackslash d\{4,5\}\$}); đối chiếu từng nhãn không khớp với ảnh. Đã sửa 37 nhãn sai (Hình~\ref{fig:vnlp_label_fixes}); nhãn không đọc được bị loại khỏi tập OCR nhưng vẫn giữ cho detection. Kiểm tra thêm 89 ảnh mẫu có nhãn đúng định dạng: không phát hiện nhãn sai. \\
 \hline
 5 & Chuẩn hóa toàn bộ nhãn về chữ in hoa, bộ ký tự gồm 10 chữ số và các chữ cái dùng trên biển Việt Nam. \\
 \hline
 6 & Viết script chuyển đổi đọc tọa độ theo định dạng hai góc, vẽ ngẫu nhiên 50 ảnh để kiểm tra trực quan trước khi huấn luyện. \\
 \hline
 7 & Giữ lại ảnh khó; huấn luyện detector ở kích thước 640 để không mất biển nhỏ. Tăng cường dữ liệu trực tuyến trong lúc huấn luyện (mờ chuyển động, đổi sáng, nhiễu, xoay nhẹ) thay vì tạo sẵn ảnh tăng cường. \\
+\hline
+8 & Tự động phát hiện qua điều kiện $H > W$ bằng kiểm tra kích thước ảnh, đối soát và loại bỏ hoàn toàn 25 ảnh chụp dọc ngoại lai khỏi cả tập phát hiện và nhận dạng ký tự để bảo toàn độ tinh khiết của dữ liệu. \\
 \hline
 \end{tabularx}
 \caption{Hướng xử lý tương ứng với từng vấn đề dữ liệu}
@@ -168,7 +172,7 @@ Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như
 \label{fig:vnlp_label_fixes}
 \end{figure}
 
-Sau xử lý, từ VNLP sinh ra hai bộ dữ liệu dùng chung một cách chia:
+Sau khi xử lý làm sạch, loại bỏ 25 ảnh chụp dọc dị biệt và sàng lọc tách bỏ hoàn toàn 5.593 ảnh xe máy, tập dữ liệu chuẩn mực phục vụ huấn luyện và đánh giá của đề tài gồm đúng \textbf{31.679 ảnh xe ô tô} (19.061 ảnh biển 1 dòng và 12.618 ảnh biển 2 dòng, tương ứng với 17.708 nhóm phương tiện độc lập). Dữ liệu được phân chia theo danh tính từng chiếc xe (Zero-Leakage Group Split) để đảm bảo 0\% rò rỉ dữ liệu giữa các tập, từ đó sinh ra hai bộ dữ liệu dùng chung một cách chia:
 \begin{enumerate}
   \item \textbf{Bộ detection:} ảnh gốc kèm tệp nhãn YOLO \texttt{(class, x\_center, y\_center, w, h)} chuẩn hóa về $[0, 1]$, gồm 2 lớp: \texttt{plate\_1row} và \texttt{plate\_2row}.
   \item \textbf{Bộ nhận dạng ký tự:} ảnh biển số được cắt theo hộp nhãn (thêm lề 3--5\%) kèm chuỗi ký tự đã chuẩn hóa.

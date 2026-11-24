@@ -1,0 +1,89 @@
+{
+  "configuration": {
+    "script_version": "FINAL_COMPLETE",
+    "video_path": "car_video8.mp4",
+    "yolo_model_path": "runs\\detect\\runs\\yolov8n\\weights\\best.pt",
+    "device": "cpu",
+    "video_width": 576,
+    "video_height": 1024,
+    "video_fps": 30.0,
+    "reported_total_frames": 1182,
+    "process_every_frame": true,
+    "process_fps_target_if_sampling": 10,
+    "frame_interval": 1,
+    "yolo_imgsz": [
+      1024,
+      576
+    ],
+    "yolo_confidence": 0.05,
+    "yolo_max_detections": 20,
+    "full_frame_preprocessing_enabled": true,
+    "crop_padding_x_ratio": 0.03,
+    "crop_padding_y_ratio": 0.06,
+    "ocr_confidence_threshold": 0.6,
+    "adaptive_voting_thresholds": {
+      "multi_frame_min_votes": 3,
+      "two_frame": {
+        "ocr": 0.85,
+        "crop_quality": 0.55,
+        "yolo_confidence": 0.35
+      },
+      "single_frame_confirmed": {
+        "ocr": 0.95,
+        "crop_quality": 0.75,
+        "yolo_confidence": 0.5
+      },
+      "single_frame_provisional": {
+        "ocr": 0.95,
+        "crop_quality": 0.85,
+        "yolo_confidence": 0.05,
+        "requires_variant_agreement": true
+      }
+    },
+    "bytetrack": {
+      "track_high_thresh": 0.15,
+      "track_low_thresh": 0.05,
+      "new_track_thresh": 0.15,
+      "track_buffer": 75,
+      "match_thresh": 0.8
+    },
+    "output_video": "result_video6\\run_01\\result_car_video8.mp4",
+    "started_at": "2026-11-24T04:02:26",
+    "finished_at": "2026-11-24T04:36:35"
+  },
+  "summary": {
+    "started_at": "2026-11-24T04:02:26",
+    "finished_at": "2026-11-24T04:36:35",
+    "output_video": "result_video6\\run_01\\result_car_video8.mp4",
+    "total_frames_read": 1182,
+    "processed_frames": 1182,
+    "detections_without_track_id": 20,
+    "ocr_empty_results": 28,
+    "frame_preprocess_counts": {
+      "gamma+clahe+bilateral+sharpen": 59,
+      "gamma+clahe+bilateral": 86,
+      "clahe+bilateral": 145,
+      "gamma+bilateral+sharpen": 5,
+      "bilateral": 758,
+      "bilateral+sharpen": 60,
+      "clahe+bilateral+sharpen": 25,
+      "gamma+bilateral": 44
+    },
+    "ocr_source_counts": {
+      "original": 946,
+      "clahe_denoise_resize2x_sharpen": 13
+    },
+    "ocr_preprocess_attempts": 87,
+    "ocr_preprocess_selected": 13,
+    "debug_groups_saved": 52,
+    "processing_seconds": 2031.142,
+    "average_processed_fps": 0.5819,
+    "status_counts": {
+      "CONFIRMED_MULTI_FRAME": 13,
+      "UNCONFIRMED": 5,
+      "PROVISIONAL_SINGLE_FRAME": 6
+    },
+    "runtime_error": null,
+    "stopped_early": false
+  }
+}
