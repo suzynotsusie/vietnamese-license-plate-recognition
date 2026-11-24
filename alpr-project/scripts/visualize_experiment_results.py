@@ -5,7 +5,7 @@ from pathlib import Path
 
 # Configure Times New Roman typography for academic presentation
 plt.rcParams['font.family'] = 'Times New Roman'
-plt.rcParams['font.size'] = 11.5
+plt.rcParams['font.size'] = 12.0
 plt.rcParams['mathtext.fontset'] = 'stix'
 
 def generate_visualizations():
@@ -16,7 +16,7 @@ def generate_visualizations():
     dataset_img_dir.mkdir(parents=True, exist_ok=True)
 
     # =========================================================================
-    # 1. SO SÁNH 5 MÔ HÌNH: ĐÁNH ĐỔI TỐC ĐỘ (FPS) VS mAP50-95 (HIGH CONTRAST COLOR + MONO SAFE)
+    # 1. SO SÁNH 5 MÔ HÌNH: ĐÁNH ĐỔI TỐC ĐỘ (FPS) VS mAP50-95 (LARGE FORMAT)
     # =========================================================================
     models_data = {
         'Model': ['YOLOv8n', 'YOLOv8s', 'RT-DETR', 'YOLO11s', 'YOLO26s'],
@@ -31,28 +31,29 @@ def generate_visualizations():
     }
     df_m = pd.DataFrame(models_data)
 
-    fig, ax = plt.subplots(figsize=(9.6, 5.8), dpi=300)
+    # Large canvas: 10.5 x 7.2 inches at 300 DPI (Generous height & width)
+    fig, ax = plt.subplots(figsize=(10.5, 7.2), dpi=300)
     fig.patch.set_facecolor('#FFFFFF')
 
     # Shaded optimal real-time zone (>200 FPS)
-    ax.axvspan(1.5, 6.0, facecolor='#EAF8F0', edgecolor='#27AE60', linestyle='--', linewidth=1.4, alpha=0.9,
+    ax.axvspan(1.5, 6.0, facecolor='#EAF8F0', edgecolor='#27AE60', linestyle='--', linewidth=1.5, alpha=0.9,
               label='Vùng tối ưu thời gian thực (>200 FPS, <5 ms/ảnh)')
 
-    # Carefully calibrated offsets so text never collides and arrows are distinct
+    # Carefully calibrated offsets so large font boxes never collide
     text_offsets = {
-        'YOLOv8n': (1.8, -0.65),
-        'YOLOv8s': (2.4, 0.55),
-        'YOLO11s': (-7.5, 0.55),
-        'YOLO26s': (2.4, -0.65),
-        'RT-DETR': (-7.8, 0.85)
+        'YOLOv8n': (2.2, -0.75),
+        'YOLOv8s': (2.6, 0.60),
+        'YOLO11s': (-8.2, 0.60),
+        'YOLO26s': (2.6, -0.75),
+        'RT-DETR': (-8.5, 0.95)
     }
 
-    # Use slight visual separation for the tight cluster (11s, 26s, v8s) so all 3 geometric shapes are distinct
+    # Distinct geometric coordinates for tight cluster
     visual_coords = {
         'YOLOv8n': (3.82, 79.04),
-        'YOLO11s': (7.30, 79.80),    # slight visual shift left for clear distinct geometry
-        'YOLO26s': (7.73, 79.65),    # slight visual shift down for triangle peak visibility
-        'YOLOv8s': (8.15, 80.05),    # slight visual shift right-up for square visibility
+        'YOLO11s': (7.25, 79.80),
+        'YOLO26s': (7.73, 79.62),
+        'YOLOv8s': (8.20, 80.08),
         'RT-DETR': (35.32, 75.57)
     }
 
@@ -62,46 +63,47 @@ def generate_visualizations():
         m_name = row['Model']
         vx, vy = visual_coords[m_name]
         
-        # Marker sizes: distinct, crisp, elegant
-        m_size = 150 if m_name == 'YOLOv8n' else (170 if m_name == 'RT-DETR' else 125)
+        # Large crisp markers
+        m_size = 210 if m_name == 'YOLOv8n' else (240 if m_name == 'RT-DETR' else 175)
         ax.scatter(vx, vy, s=m_size,
-                   marker=row['Marker'], color=row['Color'], edgecolors='#000000', linewidth=1.6,
+                   marker=row['Marker'], color=row['Color'], edgecolors='#000000', linewidth=1.8,
                    zorder=6+i, label=f"{row['Model']} ({row['Size_MB']} MB)")
 
         dx, dy = text_offsets[m_name]
         
         # Highlight selected model YOLOv8n with a badge
         is_selected = (m_name == 'YOLOv8n')
-        bbox_style = dict(boxstyle='round,pad=0.38',
+        bbox_style = dict(boxstyle='round,pad=0.42',
                           facecolor='#FFFFFF' if not is_selected else '#FEF9E7',
                           edgecolor=row['Color'] if not is_selected else '#D35400',
-                          lw=1.3 if not is_selected else 2.0)
+                          lw=1.4 if not is_selected else 2.2)
         
         prefix = "[ĐƯỢC CHỌN] " if is_selected else ""
         ax.annotate(f"{prefix}{m_name}\n({row['FPS']:.0f} FPS | {row['Size_MB']} MB)",
                     xy=(vx, vy),
                     xytext=(vx + dx, vy + dy),
-                    fontsize=10.2, fontweight='bold', color='#000000',
+                    fontsize=11.5, fontweight='bold', color='#000000',
                     bbox=bbox_style,
-                    arrowprops=dict(arrowstyle="->", color=row['Color'], lw=1.6),
+                    arrowprops=dict(arrowstyle="->", color=row['Color'], lw=1.8),
                     zorder=12)
 
     ax.set_title('ĐÁNH ĐỔI HIỆU NĂNG 5 MÔ HÌNH PHÁT HIỆN BIỂN SỐ\n(Thời gian suy luận vs Độ khớp hộp bao mAP50-95)',
-                 fontsize=13.2, fontweight='bold', pad=14, color='#000000')
+                 fontsize=14.5, fontweight='bold', pad=15, color='#000000')
     ax.set_xlabel('Thời gian suy luận trên GPU RTX 3050 Ti (ms / ảnh)  → Càng nhỏ suy luận càng nhanh',
-                  fontsize=11.2, fontweight='bold')
+                  fontsize=12.5, fontweight='bold')
     ax.set_ylabel('mAP@0.50:0.95 (%)  → Càng cao định vị hộp càng chuẩn xác',
-                  fontsize=11.2, fontweight='bold')
+                  fontsize=12.5, fontweight='bold')
+    ax.tick_params(axis='both', which='major', labelsize=11.8)
     ax.grid(True, linestyle=':', color='#AAAAAA', alpha=0.7)
-    ax.set_ylim(74.5, 81.3)
-    ax.set_xlim(1.0, 39.5)
+    ax.set_ylim(74.4, 81.4)
+    ax.set_xlim(0.8, 39.8)
 
     for spine in ax.spines.values():
         spine.set_color('#000000')
-        spine.set_linewidth(1.2)
+        spine.set_linewidth(1.3)
 
-    # Place legend neatly in the upper-right corner where space is completely free
-    ax.legend(loc='upper right', frameon=True, facecolor='#FFFFFF', edgecolor='#333333', fontsize=9.8)
+    # Prominent Legend in upper-right
+    ax.legend(loc='upper right', frameon=True, facecolor='#FFFFFF', edgecolor='#333333', fontsize=11.0)
 
     plt.tight_layout()
     scatter_path = figures_dir / "model_tradeoff_scatter_bw.png"
@@ -112,7 +114,7 @@ def generate_visualizations():
     print(f"Generated: {scatter_path} and {scatter_pdf}")
 
     # =========================================================================
-    # 2. TIMELINE THEO DÕI VIDEO & ĐỨT GÃY TRACK ID (GANTT WITH BALANCED COLORS)
+    # 2. TIMELINE THEO DÕI VIDEO & ĐỨT GÃY TRACK ID (LARGE FORMAT GANTT)
     # =========================================================================
     plate_res_path = reports_dir / "plate_results.csv"
     frag_path = reports_dir / "track_fragmentation.csv"
@@ -121,7 +123,8 @@ def generate_visualizations():
         df_p = pd.read_csv(plate_res_path)
         df_conf = df_p[df_p['status'] == 'CONFIRMED_MULTI_FRAME'].copy().reset_index(drop=True)
 
-        fig, ax = plt.subplots(figsize=(11.0, 6.4), dpi=300)
+        # Large canvas: 12.0 x 7.8 inches at 300 DPI
+        fig, ax = plt.subplots(figsize=(12.0, 7.8), dpi=300)
         fig.patch.set_facecolor('#FFFFFF')
 
         y_positions = range(len(df_conf))
@@ -141,17 +144,18 @@ def generate_visualizations():
             tid = row['track_id']
             bar_color = frag_track_colors.get(tid, default_bar_color)
 
-            ax.barh(idx, duration, left=f_start, height=0.55,
-                    color=bar_color, edgecolor='#000000', linewidth=1.2, alpha=0.9, zorder=3)
+            # Thicker bars: height=0.68
+            ax.barh(idx, duration, left=f_start, height=0.68,
+                    color=bar_color, edgecolor='#000000', linewidth=1.3, alpha=0.9, zorder=3)
             
-            # Text annotation with generous font and breathing room
-            ax.text(f_end + 15, idx, f"{row['observations']} frames (OCR: {row['ocr_average']*100:.1f}%)",
-                    va='center', fontsize=9.6, fontweight='bold', color='#000000')
+            # Text annotation with generous font (11.2pt bold)
+            ax.text(f_end + 16, idx, f"{row['observations']} frames (OCR: {row['ocr_average']*100:.1f}%)",
+                    va='center', fontsize=11.2, fontweight='bold', color='#000000')
 
         # Highlight track fragmentation pairs from CSV
         if frag_path.exists():
             df_frag = pd.read_csv(frag_path)
-            box_x_offsets = [-165, -180, -170]
+            box_x_offsets = [-185, -200, -190]
             box_border_colors = ['#E67E22', '#C0392B', '#8E44AD']
 
             for f_i, f_row in df_frag.iterrows():
@@ -169,27 +173,28 @@ def generate_visualizations():
 
                     # Connect with dashed line
                     ax.annotate('', xy=(f_gap_end, y_b), xytext=(f_gap_start, y_a),
-                                arrowprops=dict(arrowstyle="<->", color=b_color, lw=2.0, ls='--'), zorder=5)
+                                arrowprops=dict(arrowstyle="<->", color=b_color, lw=2.2, ls='--'), zorder=5)
 
                     box_x = min(f_gap_start, f_gap_end) + box_x_offsets[f_i]
                     box_y = (y_a + y_b) / 2
                     ax.text(box_x, box_y, f"Đứt gãy {f_row['frame_gap']} frames\n(cùng biển: {f_row['plate_text']})",
-                            fontsize=9.2, fontweight='bold', color='#000000', ha='center', va='center',
-                            bbox=dict(boxstyle='square,pad=0.35', facecolor='#FEF9E7', edgecolor=b_color, lw=1.4),
+                            fontsize=10.8, fontweight='bold', color='#000000', ha='center', va='center',
+                            bbox=dict(boxstyle='square,pad=0.38', facecolor='#FEF9E7', edgecolor=b_color, lw=1.5),
                             zorder=6)
 
         ax.set_yticks(y_positions)
-        ax.set_yticklabels(labels, fontsize=10.2, fontweight='bold', color='#000000')
-        ax.set_xlabel('Số thứ tự khung hình trong Video (0 đến 1.182 frames)', fontsize=11.2, fontweight='bold')
+        ax.set_yticklabels(labels, fontsize=12.2, fontweight='bold', color='#000000')
+        ax.set_xlabel('Số thứ tự khung hình trong Video (0 đến 1.182 frames)', fontsize=12.5, fontweight='bold')
         ax.set_title('BIỂU ĐỒ THEO DÕI PHƯƠNG TIỆN LIÊN TỤC THEO THỜI GIAN (BYTE TRACKING TIMELINE)\nMinh họa vòng đời Track ID và 3 trường hợp đứt gãy do phương tiện bị che khuất tạm thời',
-                     fontsize=12.2, fontweight='bold', pad=14, color='#000000')
-        ax.set_xlim(0, 1440)
+                     fontsize=13.8, fontweight='bold', pad=15, color='#000000')
+        ax.tick_params(axis='x', which='major', labelsize=11.5)
+        ax.set_xlim(0, 1460)
         ax.grid(True, axis='x', linestyle=':', color='#AAAAAA', alpha=0.7)
         ax.invert_yaxis()
 
         for spine in ax.spines.values():
             spine.set_color('#000000')
-            spine.set_linewidth(1.2)
+            spine.set_linewidth(1.3)
 
         plt.tight_layout()
         timeline_path = figures_dir / "video_tracking_timeline_bw.png"
@@ -200,7 +205,7 @@ def generate_visualizations():
         print(f"Generated: {timeline_path} and {timeline_pdf}")
 
     # =========================================================================
-    # 3. PHÂN PHỐI TIỀN XỬ LÝ THÍCH ỨNG (ELEGANT COLOR GRADIENT, NO JET BLACK)
+    # 3. PHÂN PHỐI TIỀN XỬ LÝ THÍCH ỨNG
     # =========================================================================
     preprocess_counts = [
         ('Bilateral Filter đơn thuần', 758, 64.1),
@@ -216,39 +221,40 @@ def generate_visualizations():
     p_frames = [p[1] for p in reversed(preprocess_counts)]
     p_pcts = [p[2] for p in reversed(preprocess_counts)]
 
-    fig, ax = plt.subplots(figsize=(9.6, 5.0), dpi=300)
+    fig, ax = plt.subplots(figsize=(10.5, 5.4), dpi=300)
     fig.patch.set_facecolor('#FFFFFF')
 
     bar_colors = [
-        '#D4E6F1',  # Lightest
+        '#D4E6F1',
         '#A9CCE3',
         '#7FB3D5',
         '#5499C7',
         '#2980B9',
         '#2471A3',
         '#1F618D',
-        '#1B4F72'   # Deep Navy for dominant bar
+        '#1B4F72'
     ]
     y_pos = np.arange(len(p_labels))
 
-    bars = ax.barh(y_pos, p_frames, height=0.62, color=bar_colors, edgecolor='#000000', linewidth=1.2, zorder=3)
+    bars = ax.barh(y_pos, p_frames, height=0.64, color=bar_colors, edgecolor='#000000', linewidth=1.3, zorder=3)
 
     for bar, frm, pct in zip(bars, p_frames, p_pcts):
         w = bar.get_width()
-        ax.text(w + 14, bar.get_y() + bar.get_height()/2, f"{frm} frames ({pct:.1f}%)",
-                va='center', fontsize=10.2, fontweight='bold', color='#000000')
+        ax.text(w + 15, bar.get_y() + bar.get_height()/2, f"{frm} frames ({pct:.1f}%)",
+                va='center', fontsize=11.2, fontweight='bold', color='#000000')
 
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(p_labels, fontsize=10.2, fontweight='bold', color='#000000')
-    ax.set_xlabel('Số lượng khung hình được áp dụng (trên tổng số 1.182 frames)', fontsize=11.0, fontweight='bold')
+    ax.set_yticklabels(p_labels, fontsize=11.2, fontweight='bold', color='#000000')
+    ax.set_xlabel('Số lượng khung hình được áp dụng (trên tổng số 1.182 frames)', fontsize=12.0, fontweight='bold')
     ax.set_title('PHÂN PHỐI TỔ HỢP BỘ LỌC TIỀN XỬ LÝ THÍCH ỨNG (ADAPTIVE PREPROCESSING)\nĐược hệ thống tự động lựa chọn để tối ưu độ tin cậy nhận dạng OCR',
-                 fontsize=12.2, fontweight='bold', pad=14, color='#000000')
-    ax.set_xlim(0, 1020)
+                 fontsize=13.5, fontweight='bold', pad=15, color='#000000')
+    ax.tick_params(axis='x', which='major', labelsize=11.5)
+    ax.set_xlim(0, 1030)
     ax.grid(True, axis='x', linestyle=':', color='#AAAAAA', alpha=0.7)
 
     for spine in ax.spines.values():
         spine.set_color('#000000')
-        spine.set_linewidth(1.2)
+        spine.set_linewidth(1.3)
 
     plt.tight_layout()
     bar_path = figures_dir / "adaptive_preprocess_bars_bw.png"
