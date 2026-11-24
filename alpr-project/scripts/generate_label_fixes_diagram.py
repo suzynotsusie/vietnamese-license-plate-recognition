@@ -21,12 +21,16 @@ def generate_super_legible_diagram():
     ncols = 6
     nrows = 7
 
-    # Figure dimensions: width 15 inches, height 13.5 inches at 300 DPI
-    fig, axes = plt.subplots(nrows, ncols, figsize=(15.0, 13.5), dpi=300)
+    # Figure dimensions: width 15 inches, height 13.8 inches at 300 DPI
+    fig, axes = plt.subplots(nrows, ncols, figsize=(15.0, 13.8), dpi=300)
     fig.patch.set_facecolor('#FFFFFF')
 
     # Spacing
-    plt.subplots_adjust(left=0.015, right=0.985, top=0.975, bottom=0.015, wspace=0.12, hspace=0.42)
+    plt.subplots_adjust(left=0.015, right=0.985, top=0.975, bottom=0.015, wspace=0.12, hspace=0.45)
+
+    c_border = '#2B5B84'        # Steel Blue Border (Consistent with Fig 3.1 & 4.1)
+    c_fill_hdr = '#EBF3FA'      # Light Pastel Blue Header Box
+    c_cell_bg = '#F8F9FA'       # Soft Off-white Background for empty margins
 
     for idx in range(nrows * ncols):
         r = idx // ncols
@@ -39,6 +43,8 @@ def generate_super_legible_diagram():
             img_p = vnlp_root / rp
             if not img_p.exists():
                 img_p = vnlp_root / 'detection' / rp
+
+            ax.set_facecolor(c_cell_bg)
 
             img = cv2.imread(str(img_p))
             if img is not None:
@@ -53,20 +59,21 @@ def generate_super_legible_diagram():
             else:
                 ax.text(0.5, 0.5, "Image Missing", ha='center', va='center')
 
-            # Clean black border around crop image
+            # Clean border around crop image
             for spine in ax.spines.values():
-                spine.set_edgecolor('#000000')
+                spine.set_edgecolor(c_border)
                 spine.set_linewidth(1.2)
             ax.set_xticks([])
             ax.set_yticks([])
 
-            # Extra Large Bold Title (Font 15.0pt bold)
+            # Extra Large Bold Title (Font 14.5pt bold with pastel blue badge)
             raw_lbl = str(row['raw_label']).strip()
             fix_lbl = str(row['fixed_label']).strip()
 
             title_text = f"Gốc: {raw_lbl}\n→ Sửa: {fix_lbl}"
-            ax.set_title(title_text, fontsize=15.0, fontweight='bold', pad=6.0, linespacing=1.25,
-                         bbox=dict(boxstyle='square,pad=0.28', facecolor='#F2F2F2', edgecolor='#999999', lw=0.8))
+            ax.set_title(title_text, fontsize=14.5, fontweight='bold', pad=7.0, linespacing=1.25,
+                         color='#0B2545',
+                         bbox=dict(boxstyle='round,pad=0.3', facecolor=c_fill_hdr, edgecolor=c_border, lw=1.0))
         else:
             ax.axis('off')
 
@@ -74,7 +81,7 @@ def generate_super_legible_diagram():
     plt.savefig(str(output_png), dpi=300, facecolor='#FFFFFF', edgecolor='none')
     plt.savefig(str(output_pdf), format='pdf')
     plt.close()
-    print("Generated super legible fixes diagram!")
+    print("Generated super legible fixes diagram successfully!")
 
 if __name__ == '__main__':
     generate_super_legible_diagram()
