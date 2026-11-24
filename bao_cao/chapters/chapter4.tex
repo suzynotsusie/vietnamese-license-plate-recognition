@@ -62,12 +62,14 @@ Tính đến thời điểm hiện tại, \textbf{Giai đoạn 1 (Tiền xử l�
 
 Để minh họa trực quan toàn bộ tiến trình kỹ thuật của đề tài từ khâu chuẩn bị dữ liệu thô đến mô hình hoàn chỉnh, Hình~\ref{fig:alpr_pipeline} mô tả kiến trúc quy trình huấn luyện và thực nghiệm nhận diện biển số xe ô tô theo 5 bước tuần tự.
 
-\begin{figure}[H]
+\begin{landscape}
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{images/dataset/alpr_pipeline_mindmap.pdf}
+  \includegraphics[width=0.98\linewidth,height=0.88\textheight,keepaspectratio]{images/dataset/alpr_pipeline_mindmap.pdf}
   \caption{Sơ đồ quy trình huấn luyện và thực nghiệm hệ thống nhận diện biển số xe ô tô (ALPR)}
   \label{fig:alpr_pipeline}
 \end{figure}
+\end{landscape}
 
 \section{Kết quả thực nghiệm và So sánh 5 mô hình phát hiện biển số}
 
@@ -153,7 +155,7 @@ Dung lượng trọng số & \textbf{6,20 MB} & 21,47 MB & 63,15 MB & 18,27 MB &
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{images/dataset/model_tradeoff_scatter_bw.pdf}
+  \includegraphics[width=0.98\textwidth]{images/dataset/model_tradeoff_scatter_bw.pdf}
   \caption{Đánh đổi hiệu năng giữa tốc độ suy luận (ms/ảnh, FPS) và độ khớp hộp bao (mAP50-95) của 5 mô hình phát hiện biển số}
   \label{fig:model_tradeoff}
 \end{figure}
@@ -352,7 +354,7 @@ Trong 1.182 khung hình, hệ thống thực hiện 87 lần thử tiền xử l
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{images/dataset/adaptive_preprocess_bars_bw.pdf}
+  \includegraphics[width=0.98\textwidth]{images/dataset/adaptive_preprocess_bars_bw.pdf}
   \caption{Phân phối tổ hợp bộ lọc tiền xử lý thích ứng (Adaptive Preprocessing) được hệ thống tự động kích hoạt trên 1.182 khung hình}
   \label{fig:adaptive_preprocess_dist}
 \end{figure}

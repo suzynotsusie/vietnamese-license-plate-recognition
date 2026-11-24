@@ -3,13 +3,13 @@ import matplotlib.patches as patches
 from matplotlib.patches import Rectangle
 from pathlib import Path
 
-# Configure Times New Roman
+# Configure Times New Roman typography for academic presentation
 plt.rcParams['font.family'] = 'Times New Roman'
 plt.rcParams['mathtext.fontset'] = 'stix'
 
 def create_stages_diagram():
-    # Vertical proportion: 8.8 x 12.2 inches at 300 DPI (A4 academic proportion)
-    fig = plt.figure(figsize=(8.8, 12.2), dpi=300)
+    # Vertical proportion: 9.2 x 12.8 inches at 300 DPI (Generous large format for full A4 page)
+    fig = plt.figure(figsize=(9.2, 12.8), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 144)
@@ -23,19 +23,19 @@ def create_stages_diagram():
     c_gray_dark = '#333333'
     c_border = '#2B5B84'        # Steel Blue Border
     c_border_sub = '#BDC3C7'    # Subtle Gray Border
-    c_fill_header = '#EBF3FA'   # Light Pastel Blue Header (Converts to 10% gray in B&W)
+    c_fill_header = '#EBF3FA'   # Light Pastel Blue Header
     c_fill_sub_hdr = '#EAECEE'  # Light Gray Sub-header
     c_fill_body = '#F8F9FA'     # Off-white Body
     c_arrow = '#1B4F72'         # Deep Navy Arrow
 
     # ==========================================
-    # MAIN HEADER
+    # MAIN HEADER (Prominent & Clear)
     # ==========================================
     ax.text(50, 140.8, 'SƠ ĐỒ QUY TRÌNH CHI TIẾT 5 GIAI ĐOẠN CỦA HỆ THỐNG ALPR',
-            ha='center', va='center', fontsize=13.5, fontweight='bold', color=c_black)
-    ax.text(50, 138.3, 'Quy trình kỹ thuật: Dữ liệu sạch  →  Phát hiện biển số  →  Nhận dạng OCR  →  Xử lý video  →  Tích hợp',
-            ha='center', va='center', fontsize=10.2, fontstyle='italic', color=c_gray_dark)
-    ax.plot([3.5, 96.5], [136.5, 136.5], color=c_border, lw=1.5)
+            ha='center', va='center', fontsize=14.5, fontweight='bold', color=c_black)
+    ax.text(50, 138.2, 'Quy trình kỹ thuật: Dữ liệu sạch  →  Phát hiện biển số  →  Nhận dạng OCR  →  Xử lý video  →  Tích hợp',
+            ha='center', va='center', fontsize=11.0, fontstyle='italic', color=c_gray_dark)
+    ax.plot([3.5, 96.5], [136.2, 136.2], color=c_border, lw=1.6)
 
     # Coordinates
     stage_w = 93.0
@@ -138,16 +138,16 @@ def create_stages_diagram():
         y_box = current_y
 
         # Main stage container
-        ax.add_patch(Rectangle((stage_x, y_box), stage_w, stage_h, facecolor=c_white, edgecolor=c_border, lw=1.4))
+        ax.add_patch(Rectangle((stage_x, y_box), stage_w, stage_h, facecolor=c_white, edgecolor=c_border, lw=1.5))
 
         # Stage Header Box
         ax.add_patch(Rectangle((stage_x, y_box + stage_h - header_h), stage_w, header_h,
-                               facecolor=c_fill_header, edgecolor=c_border, lw=1.0))
+                               facecolor=c_fill_header, edgecolor=c_border, lw=1.1))
         
-        # Stage Badge + Title
+        # Stage Badge + Title (Font 12.2pt bold)
         full_title = f"{stg['badge']}: {stg['title']}"
         ax.text(stage_x + stage_w/2, y_box + stage_h - header_h/2, full_title,
-                ha='center', va='center', fontsize=11.2, fontweight='bold', color=c_text_dark)
+                ha='center', va='center', fontsize=12.2, fontweight='bold', color=c_text_dark)
 
         # Internal 2 Columns
         col_w = (stage_w - 3.6) / 2
@@ -156,38 +156,38 @@ def create_stages_diagram():
 
         # Column 1: Core Process
         col1_x = stage_x + 1.2
-        ax.add_patch(Rectangle((col1_x, col_y), col_w, col_h, facecolor=c_fill_body, edgecolor=c_border_sub, lw=0.8))
-        # Column 1 header
-        ax.add_patch(Rectangle((col1_x, col_y + col_h - 3.0), col_w, 3.0, facecolor=c_fill_sub_hdr, edgecolor=c_border_sub, lw=0.8))
-        ax.text(col1_x + col_w/2, col_y + col_h - 1.5, stg['proc_title'],
-                ha='center', va='center', fontsize=10.0, fontweight='bold', color=c_black)
+        ax.add_patch(Rectangle((col1_x, col_y), col_w, col_h, facecolor=c_fill_body, edgecolor=c_border_sub, lw=0.9))
+        # Column 1 header (Font 11.0pt bold)
+        ax.add_patch(Rectangle((col1_x, col_y + col_h - 3.2), col_w, 3.2, facecolor=c_fill_sub_hdr, edgecolor=c_border_sub, lw=0.8))
+        ax.text(col1_x + col_w/2, col_y + col_h - 1.6, stg['proc_title'],
+                ha='center', va='center', fontsize=11.0, fontweight='bold', color=c_black)
 
-        # Column 1 items
+        # Column 1 items (Larger font: 10.0pt bold and 9.4pt regular)
         for i_idx, (line1, line2) in enumerate(stg['proc_lines']):
-            base_y = col_y + col_h - 4.8 - (i_idx * 4.4)
-            ax.text(col1_x + 1.5, base_y, line1, fontsize=9.0, fontweight='bold', va='top', color=c_black)
-            ax.text(col1_x + 1.5, base_y - 1.8, line2, fontsize=8.6, va='top', color=c_gray_dark)
+            base_y = col_y + col_h - 5.0 - (i_idx * 4.4)
+            ax.text(col1_x + 1.5, base_y, line1, fontsize=10.0, fontweight='bold', va='top', color=c_black)
+            ax.text(col1_x + 1.5, base_y - 1.9, line2, fontsize=9.4, va='top', color=c_gray_dark)
 
         # Column 2: Tech Specs & Algorithms
         col2_x = col1_x + col_w + 1.2
-        ax.add_patch(Rectangle((col2_x, col_y), col_w, col_h, facecolor=c_white, edgecolor=c_border_sub, lw=0.8))
-        # Column 2 header
-        ax.add_patch(Rectangle((col2_x, col_y + col_h - 3.0), col_w, 3.0, facecolor=c_fill_sub_hdr, edgecolor=c_border_sub, lw=0.8))
-        ax.text(col2_x + col_w/2, col_y + col_h - 1.5, stg['tech_title'],
-                ha='center', va='center', fontsize=10.0, fontweight='bold', color=c_black)
+        ax.add_patch(Rectangle((col2_x, col_y), col_w, col_h, facecolor=c_white, edgecolor=c_border_sub, lw=0.9))
+        # Column 2 header (Font 11.0pt bold)
+        ax.add_patch(Rectangle((col2_x, col_y + col_h - 3.2), col_w, 3.2, facecolor=c_fill_sub_hdr, edgecolor=c_border_sub, lw=0.8))
+        ax.text(col2_x + col_w/2, col_y + col_h - 1.6, stg['tech_title'],
+                ha='center', va='center', fontsize=11.0, fontweight='bold', color=c_black)
 
-        # Column 2 items
+        # Column 2 items (Larger font: 10.0pt bold and 9.4pt regular)
         for i_idx, (line1, line2) in enumerate(stg['tech_lines']):
-            base_y = col_y + col_h - 4.8 - (i_idx * 4.4)
-            ax.text(col2_x + 1.5, base_y, line1, fontsize=9.0, fontweight='bold', va='top', color=c_black)
-            ax.text(col2_x + 1.5, base_y - 1.8, line2, fontsize=8.6, va='top', color=c_gray_dark)
+            base_y = col_y + col_h - 5.0 - (i_idx * 4.4)
+            ax.text(col2_x + 1.5, base_y, line1, fontsize=10.0, fontweight='bold', va='top', color=c_black)
+            ax.text(col2_x + 1.5, base_y - 1.9, line2, fontsize=9.4, va='top', color=c_gray_dark)
 
         # Arrow down to next stage
         if idx < len(stages_data) - 1:
             arrow_start_y = y_box
             arrow_end_y = y_box - gap + 0.3
             ax.annotate('', xy=(50, arrow_end_y), xytext=(50, arrow_start_y),
-                        arrowprops=dict(arrowstyle="-|>", color=c_arrow, lw=1.8, mutation_scale=14))
+                        arrowprops=dict(arrowstyle="-|>", color=c_arrow, lw=2.0, mutation_scale=15))
 
         current_y -= (stage_h + gap)
 

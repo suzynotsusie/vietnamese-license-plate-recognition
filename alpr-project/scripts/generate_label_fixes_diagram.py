@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2
 import matplotlib.pyplot as plt
 
-# Configure Times New Roman
+# Configure Times New Roman typography for academic presentation
 plt.rcParams['font.family'] = 'Times New Roman'
 plt.rcParams['mathtext.fontset'] = 'stix'
 
@@ -21,12 +21,12 @@ def generate_super_legible_diagram():
     ncols = 6
     nrows = 7
 
-    # Figure dimensions: width 15 inches, height 13.8 inches at 300 DPI
-    fig, axes = plt.subplots(nrows, ncols, figsize=(15.0, 13.8), dpi=300)
+    # Large Figure dimensions: width 16.0 inches, height 15.0 inches at 300 DPI
+    fig, axes = plt.subplots(nrows, ncols, figsize=(16.0, 15.0), dpi=300)
     fig.patch.set_facecolor('#FFFFFF')
 
-    # Spacing
-    plt.subplots_adjust(left=0.015, right=0.985, top=0.975, bottom=0.015, wspace=0.12, hspace=0.45)
+    # Balanced Spacing
+    plt.subplots_adjust(left=0.015, right=0.985, top=0.975, bottom=0.015, wspace=0.14, hspace=0.48)
 
     c_border = '#2B5B84'        # Steel Blue Border (Consistent with Fig 3.1 & 4.1)
     c_fill_hdr = '#EBF3FA'      # Light Pastel Blue Header Box
@@ -62,18 +62,18 @@ def generate_super_legible_diagram():
             # Clean border around crop image
             for spine in ax.spines.values():
                 spine.set_edgecolor(c_border)
-                spine.set_linewidth(1.2)
+                spine.set_linewidth(1.3)
             ax.set_xticks([])
             ax.set_yticks([])
 
-            # Extra Large Bold Title (Font 14.5pt bold with pastel blue badge)
+            # Huge Bold Title (Font 17.0pt bold with pastel blue badge)
             raw_lbl = str(row['raw_label']).strip()
             fix_lbl = str(row['fixed_label']).strip()
 
             title_text = f"Gốc: {raw_lbl}\n→ Sửa: {fix_lbl}"
-            ax.set_title(title_text, fontsize=14.5, fontweight='bold', pad=7.0, linespacing=1.25,
+            ax.set_title(title_text, fontsize=17.0, fontweight='bold', pad=8.0, linespacing=1.25,
                          color='#0B2545',
-                         bbox=dict(boxstyle='round,pad=0.3', facecolor=c_fill_hdr, edgecolor=c_border, lw=1.0))
+                         bbox=dict(boxstyle='round,pad=0.32', facecolor=c_fill_hdr, edgecolor=c_border, lw=1.2))
         else:
             ax.axis('off')
 
@@ -81,7 +81,7 @@ def generate_super_legible_diagram():
     plt.savefig(str(output_png), dpi=300, facecolor='#FFFFFF', edgecolor='none')
     plt.savefig(str(output_pdf), format='pdf')
     plt.close()
-    print("Generated super legible fixes diagram successfully!")
+    print("Generated super legible fixes diagram successfully (17pt title)!")
 
 if __name__ == '__main__':
     generate_super_legible_diagram()
