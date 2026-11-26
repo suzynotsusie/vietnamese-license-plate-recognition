@@ -115,19 +115,21 @@ Nhóm sử dụng **duy nhất** bộ dữ liệu **VNLP (Vietnamese License Pla
 
 ## Kết quả so sánh mô hình
 
-Kết quả kiểm thử 5 mô hình phát hiện trên cùng tập test gồm **3.211 ảnh ô tô**:
+Kết quả kiểm thử 5 mô hình phát hiện (đều cấu hình 1 lớp `license_plate`) bằng `scripts/eval_detectors.py` trên cùng tập test gồm **3.211 ảnh ô tô** (GPU RTX 3050 Laptop 4 GB, `batch=4`, `imgsz=640`, log tại `alpr-project/reports/test_eval_3211.json`):
 
 | Chỉ số đánh giá | YOLOv8n | YOLOv8s | RT-DETR | YOLO11s | YOLO26s |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Precision** | 99,9947% | 99,9676% | 97,5306% | **99,9978%** | 99,9657% |
-| **Recall** | **100%** | **100%** | 99,6301% | **100%** | **100%** |
+| **Precision** | 99,9665% | 99,9676% | 97,5306% | **99,9978%** | 99,9657% |
+| **Recall** | **100%** | **100%** | 99,6304% | **100%** | **100%** |
 | **mAP@50** | **99,50%** | **99,50%** | 98,4026% | **99,50%** | **99,50%** |
-| **mAP@50-95** | 79,0410% | **79,9455%** | 75,5732% | 79,8387% | 79,8717% |
-| **Inference (ms)** | **3,82 ms** | 7,89 ms | 35,32 ms | 7,51 ms | 7,73 ms |
+| **mAP@50-95** | 78,7881% | **79,9454%** | 75,5736% | 79,8530% | 79,8698% |
+| **Inference (ms)** | **4,63 ms** | 8,93 ms | 42,78 ms | 9,42 ms | 9,65 ms |
 | **Số tham số (Params)** | **3.138.003** | 11.135.987 | 32.808.131 | 9.428.179 | 9.948.638 |
-| **Dung lượng Checkpoint** | **6,20 MB** | 21,47 MB | 63,15 MB | 18,27 MB | 57,42 MB |
+| **Dung lượng Checkpoint** | **18,24 MB\*** | 21,47 MB | 63,15 MB | **18,27 MB** | 57,42 MB\* |
 
-> **Kết luận:** **YOLOv8n** là mô hình được lựa chọn để tích hợp vào hệ thống nhận diện thời gian thực nhờ tốc độ suy luận nhanh nhất (3,82 ms, nhanh gấp 2 lần YOLOv8s và gấp 9 lần RT-DETR), kích thước siêu nhẹ (6,20 MB) trong khi vẫn duy trì Recall 100% và mAP50 đạt 99,50%.
+*\*Ghi chú: Tệp `yolov8n.pt` (18,24 MB) và `bestyolo26s.pt` (57,42 MB) còn lưu kèm optimizer state (khi lược bỏ optimizer để suy luận, YOLOv8n chỉ khoảng 6,2 MB).*
+
+> **Kết luận:** **YOLOv8n** là mô hình được lựa chọn cho hệ thống ALPR nhờ tốc độ suy luận nhanh nhất (4,63 ms, tương đương ~216 FPS thuần suy luận GPU, nhanh gấp ~1,9 lần YOLOv8s và ~9,2 lần RT-DETR) cùng số tham số nhỏ nhất (3,14M) trong khi vẫn duy trì Recall 100% và mAP50 đạt 99,50%.
 
 ---
 

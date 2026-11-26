@@ -30,16 +30,16 @@
 % Phân công công việc
 % TV1: nhóm trưởng; TV2: dữ liệu. Phân công TV3--TV5 có thể đổi người bằng cách hoán đổi các khối bên dưới.
 \newcommand{\TaskOneRole}{Nhóm trưởng; tracking video, tích hợp hệ thống}
-\newcommand{\TaskOneAI}{ByteTrack, bỏ phiếu đa khung hình, sửa lỗi theo định dạng biển VN; ghép pipeline ảnh/video hoàn chỉnh; xuất ONNX, tối ưu FPS}
+\newcommand{\TaskOneAI}{ByteTrack, bỏ phiếu có trọng số đa khung hình, sửa lỗi theo định dạng biển VN; ghép pipeline ảnh/video hoàn chỉnh; hỗ trợ ONNX Runtime}
 
 \newcommand{\TaskTwoRole}{Dữ liệu và đánh giá}
-\newcommand{\TaskTwoAI}{Làm sạch, chuyển đổi VNLP; chia tập Group Split chống rò rỉ; đánh giá end-to-end trên tập Test, phân tích lỗi}
+\newcommand{\TaskTwoAI}{Làm sạch, chuyển đổi VNLP; chia tập Group Split chống rò rỉ; đánh giá tổng thể trên tập Test, phân tích lỗi}
 
 \newcommand{\TaskThreeRole}{Phát hiện vị trí biển số}
-\newcommand{\TaskThreeAI}{So sánh YOLO26, YOLO11, RT-DETR, YOLOv8 (2 lớp: 1 dòng, 2 dòng) trên Kaggle; chọn mô hình tối ưu theo tập kiểm thử độc lập}
+\newcommand{\TaskThreeAI}{Huấn luyện và so sánh YOLOv8n, YOLOv8s, YOLO11s, YOLO26s, RT-DETR (1 lớp \texttt{license\_plate}; chuẩn bị dữ liệu mở rộng 2 lớp); chọn mô hình tối ưu trên 3.211 ảnh Test}
 
 \newcommand{\TaskFourRole}{Thực nghiệm hệ thống, trực quan hóa và báo cáo}
 \newcommand{\TaskFourAI}{Xây dựng kịch bản chạy thử nghiệm ảnh/video (CLI), đo đạc hiệu năng FPS, trực quan hóa kết quả và tổng hợp báo cáo}
 
 \newcommand{\TaskFiveRole}{Nhận dạng ký tự trên biển số}
-\newcommand{\TaskFiveAI}{Baseline EasyOCR/PaddleOCR; huấn luyện CRNN-CTC, fast-plate-ocr trên VNLP; thí nghiệm tiền xử lý}
+\newcommand{\TaskFiveAI}{Tích hợp PaddleOCR (\texttt{lang='en'}), bộ tiền xử lý thích ứng ảnh cắt, chuẩn hóa Regex biển Việt Nam và khảo sát hướng mở rộng CRNN-CTC}

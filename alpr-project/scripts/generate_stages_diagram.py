@@ -50,7 +50,7 @@ def create_stages_diagram():
             ],
             'tech_title': 'Thuật toán & Phân chia Zero-Leakage',
             'tech_lines': [
-                ('• Group Split by Plate ID theo 17.708 nhóm xe', '  Mỗi xe duy nhất chỉ xuất hiện ở đúng một tập'),
+                ('• Group Split by Plate ID theo 17.704 nhóm xe', '  Mỗi xe duy nhất chỉ xuất hiện ở đúng một tập'),
                 ('• Tỷ lệ chuẩn hóa: 80% Train (25.332 ảnh) -', '  10% Validation (3.136 ảnh) - 10% Test (3.211 ảnh)'),
                 ('• Rò rỉ ranh giới đo đạc đạt 0,00% tuyệt đối', '  (Giao thoa giữa Train - Test - Val: 0 xe, 0 ảnh)')
             ]
@@ -59,17 +59,17 @@ def create_stages_diagram():
         {
             'badge': 'GIAI ĐOẠN 2',
             'title': 'PHÁT HIỆN BIỂN SỐ: THỰC NGHIỆM ĐA KIẾN TRÚC & LỰA CHỌN',
-            'proc_title': 'Định vị vùng biển số & Phân loại dòng',
+            'proc_title': 'Định vị vùng biển số (1 lớp license_plate)',
             'proc_lines': [
-                ('• Nạp ảnh/khung hình, chuẩn hóa kích thước 640×640', '  Hỗ trợ ảnh tĩnh, tệp video và luồng trực tiếp'),
+                ('• Nạp ảnh/khung hình, chuẩn hóa kích thước 640×640', '  Hỗ trợ ảnh tĩnh và tệp video'),
                 ('• Suy luận mô hình phát hiện đối tượng (Detector):', '  Dự đoán BBox (xmin, ymin, xmax, ymax) và điểm conf'),
-                ('• Phân loại trực tiếp kiểu dáng biển số:', '  Biển 1 dòng (dạng dài) và biển 2 dòng (dạng vuông)')
+                ('• Huấn luyện trên tập 1 lớp (license_plate):', '  Bộ dữ liệu 2 lớp chuẩn bị sẵn cho hướng mở rộng')
             ],
             'tech_title': 'So sánh 5 mô hình & Mô hình tối ưu',
             'tech_lines': [
                 ('• Đánh giá đối đầu 5 kiến trúc trên 3.211 ảnh Test:', '  YOLOv8n, YOLOv8s, RT-DETR, YOLO11s, YOLO26s'),
                 ('• Cả 4 bản YOLO đạt Recall 100% và mAP50 99,50%', '  Đảm bảo không bỏ sót bất kỳ biển số xe nào'),
-                ('• Chọn YOLOv8n làm cốt lõi: Suy luận 3,82 ms (~262 FPS)', '  Trọng số siêu nhẹ 6,20 MB, tối ưu cho OCR và Edge AI')
+                ('• Chọn YOLOv8n làm cốt lõi: Suy luận 4,63 ms (~216 FPS)', '  3,14M tham số; tệp 18,24 MB (cả optimizer; ~6,2 MB infer)')
             ]
         },
         # GIAI ĐOẠN 3
@@ -78,15 +78,15 @@ def create_stages_diagram():
             'title': 'NHẬN DẠNG KÝ TỰ: CẮT BIỂN, TIỀN XỬ LÝ & PADDLEOCR',
             'proc_title': 'Trích xuất biển số & OCR chuỗi ký tự',
             'proc_lines': [
-                ('• Cắt vùng biển theo BBox dự đoán từ YOLOv8n', '  Mở rộng padding an toàn 5% tránh cắt mất nét biên'),
-                ('• Tiền xử lý thích ứng đa biến thể (Adaptive Filter):', '  Tổ hợp CLAHE, Bilateral Filter, Gamma, Sharpen'),
-                ('• Nhận dạng chuỗi ký tự không cần tách dòng thủ công', '  Tự động đọc chuẩn xác cả biển 1 dòng và 2 dòng')
+                ('• Cắt vùng biển theo BBox dự đoán từ YOLOv8n', '  Mở rộng lề an toàn 3–6% tránh cắt mất nét biên'),
+                ('• Tiền xử lý thích ứng đa biến thể (Adaptive Filter):', '  Tổ hợp CLAHE, Bilateral Filter, Sharpen, ngưỡng Otsu'),
+                ('• Nhận dạng chuỗi ký tự không cần tách dòng thủ công', '  Tự động sắp xếp tọa độ dòng cho cả biển 1 & 2 dòng')
             ],
-            'tech_title': 'Mô hình nhận dạng & Tiền xử lý thích ứng',
+            'tech_title': 'Mô hình nhận dạng & Hậu xử lý thích ứng',
             'tech_lines': [
-                ('• Công cụ nhận dạng chính: PaddleOCR', '  (Phiên bản PaddlePaddle 3.2.0 đa ngôn ngữ)'),
-                ('• Cơ chế tiền xử lý thích ứng tự động:', '  Chọn biến thể có điểm tin cậy OCR cao nhất'),
-                ('• Hướng mở rộng: Nghiên cứu mô hình CRNN-CTC', '  Huấn luyện chuyên biệt trên tập dữ liệu vnlp_ocr')
+                ('• Công cụ nhận dạng chính: PaddleOCR (lang="en")', '  (Môi trường PaddlePaddle 2.6.2, hỗ trợ API 2.x/3.x)'),
+                ('• Cơ chế tiền xử lý thích ứng tự động:', '  Thử biến thể crop khi điểm OCR thấp hoặc sai định dạng'),
+                ('• Hướng mở rộng tương lai: Huấn luyện CRNN-CTC', '  (Hoặc fast-plate-ocr trên bộ cắt vùng vnlp_ocr)')
             ]
         },
         # GIAI ĐOẠN 4
@@ -96,14 +96,14 @@ def create_stages_diagram():
             'proc_title': 'Theo dõi phương tiện & Tổng hợp đa khung hình',
             'proc_lines': [
                 ('• Theo dõi đa đối tượng liên khung hình bằng ByteTrack:', '  Bộ lọc Kalman + thuật toán Hungarian gán Track ID'),
-                ('• Bỏ phiếu thích ứng đa khung hình (Adaptive Voting):', '  Tổng hợp ký tự có trọng số tin cậy qua nhiều frame'),
+                ('• Bỏ phiếu có trọng số theo Track ID (Weighted Voting):', '  Kết hợp điểm OCR, chất lượng crop và điểm YOLO'),
                 ('• Tự động chẩn đoán hiện tượng đứt gãy Track ID:', '  Cảnh báo các trường hợp xe bị che khuất để đối soát')
             ],
             'tech_title': 'Cấu hình ByteTrack & Chuẩn hóa Regex',
             'tech_lines': [
                 ('• Cấu hình ByteTrack tối ưu qua thực nghiệm video:', '  track_buffer = 75, match_thresh = 0,80, conf = 0,05'),
                 ('• Tiêu chí xác nhận xe: multi_frame_min_votes = 3', '  Chỉ bỏ phiếu các kết quả có độ tin cậy OCR ≥ 0,60'),
-                ('• Hậu xử lý Regex: Sửa lỗi ký tự theo quy chuẩn VN', '  Vị trí số: O,D,Q→0, I→1 | Vị trí chữ: 0→O, 1→I')
+                ('• Hậu xử lý Regex: Sửa lỗi ký tự theo quy chuẩn VN', '  Vị trí số: O,D,Q→0, I→1, B→8 | Vị trí chữ: 0→D, 8→B')
             ]
         },
         # GIAI ĐOẠN 5
@@ -116,11 +116,11 @@ def create_stages_diagram():
                 ('• Thử nghiệm video thực tế (1.182 frames):', '  13 xe CONFIRMED (OCR: 96-99,9%), phân tích 3 đứt gãy'),
                 ('• Phân tích lỗi: Góc xiên, ban đêm, ngược sáng, biển bẩn', '  Đề xuất giải pháp khắc phục cho từng tình huống')
             ],
-            'tech_title': 'Bộ công cụ thực thi & Tối ưu AI',
+            'tech_title': 'Bộ công cụ thực thi & Kiểm chứng',
             'tech_lines': [
-                ('• Kịch bản thực thi CLI dòng lệnh độc lập:', '  demo_single_image.py và run_video_pipeline.py'),
-                ('• Đánh giá định lượng hàng loạt (batch_analyze):', '  Tự động xuất báo cáo độ đo IoU, CER, Accuracy'),
-                ('• Tối ưu hóa suy luận mô hình thời gian thực:', '  Hỗ trợ xuất định dạng ONNX Runtime tối ưu')
+                ('• Bộ script CLI độc lập hoàn chỉnh:', '  prepare_dataset, demo_single_image, run_video_pipeline'),
+                ('• Đánh giá & đối chiếu định lượng:', '  batch_analyze.py (IoU, CER, Accuracy), eval_detectors.py'),
+                ('• Tối ưu hóa suy luận thời gian thực:', '  Hỗ trợ xuất định dạng ONNX Runtime và đánh giá GPU')
             ]
         }
     ]

@@ -122,7 +122,7 @@ def render_diagram():
             ha='center', va='center', fontsize=12.2, fontweight='bold', color=c_text_dark)
 
     # Logic description
-    ax.text(b3_x + w1/2, r1_y + 20.8, 'Gom nhóm theo 17.708 biển số xe', ha='center', fontsize=11.4, fontweight='bold', color=c_black)
+    ax.text(b3_x + w1/2, r1_y + 20.8, 'Gom nhóm theo 17.704 biển số xe', ha='center', fontsize=11.4, fontweight='bold', color=c_black)
     ax.text(b3_x + w1/2, r1_y + 19.0, '(Mỗi xe chỉ xuất hiện ở đúng 1 tập)', ha='center', fontsize=10.2, fontstyle='italic', color=c_gray_dark)
 
     # 3 Sub-splits side by side
@@ -195,10 +195,10 @@ def render_diagram():
 
     c_rows = [
         ('Độ chính xác phát hiện (mAP50)', '99,50%', '99,50%'),
-        ('Độ khớp khung bao (mAP50-95)', '79,04%', '79,95%'),
-        ('Thời gian suy luận (Inference)', '3,82 ms (~262 FPS)', '7,89 ms (~127 FPS)'),
+        ('Độ khớp khung bao (mAP50-95)', '78,79%', '79,95%'),
+        ('Thời gian suy luận (RTX 3050)', '4,63 ms (~216 FPS)', '8,93 ms (~112 FPS)'),
         ('Số lượng tham số (Parameters)', '3,14 triệu tham số', '11,14 triệu tham số'),
-        ('Dung lượng trọng số (Size)', '6,20 MB (nhẹ hơn 3,5x)', '21,47 MB')
+        ('Dung lượng tệp checkpoint', '18,24 MB* (~6,2 MB infer)', '21,47 MB')
     ]
     r_h = 2.34
     for r_i, (c_label, val_n, val_s) in enumerate(c_rows):
@@ -207,20 +207,20 @@ def render_diagram():
             ax.add_patch(Rectangle((tbl_x, cur_y), tbl_w, r_h, facecolor='#F8F9FA', edgecolor='none'))
         ax.plot([tbl_x, tbl_x + tbl_w], [cur_y + r_h, cur_y + r_h], color=c_border_sub, lw=0.7)
         ax.text(tbl_x + 1.2, cur_y + 1.15, c_label, va='center', fontsize=10.2, color=c_black)
-        ax.text(tbl_x + 25.5, cur_y + 1.15, val_n, ha='center', va='center', fontsize=10.4,
+        ax.text(tbl_x + 25.5, cur_y + 1.15, val_n, ha='center', va='center', fontsize=10.2,
                 fontweight='bold' if r_i in [0, 2, 3, 4] else 'normal',
                 color='#196F3D' if r_i in [2, 3, 4] else c_black)
-        ax.text(tbl_x + 36.5, cur_y + 1.15, val_s, ha='center', va='center', fontsize=10.4,
+        ax.text(tbl_x + 36.5, cur_y + 1.15, val_s, ha='center', va='center', fontsize=10.2,
                 fontweight='bold' if r_i == 1 else 'normal', color=c_black)
 
     # Selected Decision Box (Warm Amber Palette)
     ax.add_patch(Rectangle((b4_x + 1.5, r2_y + 1.2), w2 - 3.0, 6.6, facecolor=c_amber_bg, edgecolor=c_amber_border, lw=1.3))
     ax.text(b4_x + w2/2, r2_y + 5.8, 'QUYẾT ĐỊNH KỸ THUẬT: LỰA CHỌN YOLOV8N',
             ha='center', va='center', fontsize=12.2, fontweight='bold', color='#B9770E')
-    ax.text(b4_x + w2/2, r2_y + 3.8, '• Tốc độ nhanh gấp 2,07 lần (đạt 262 FPS), dung lượng chỉ 6,20 MB',
-            ha='center', va='center', fontsize=10.6, color=c_black)
-    ax.text(b4_x + w2/2, r2_y + 2.0, '• mAP50 đạt 99,50% ngang bản Small, giải phóng tối đa tài nguyên cho OCR',
-            ha='center', va='center', fontsize=10.2, color=c_gray_dark)
+    ax.text(b4_x + w2/2, r2_y + 3.8, '• Suy luận nhanh nhất (4,63 ms ~216 FPS), chỉ 3,14M tham số',
+            ha='center', va='center', fontsize=10.4, color=c_black)
+    ax.text(b4_x + w2/2, r2_y + 2.0, '• mAP50 đạt 99,50% ngang bản Small (*18,24 MB do giữ optimizer state)',
+            ha='center', va='center', fontsize=9.8, color=c_gray_dark)
 
     # Arrow 4 -> 5
     ax.annotate('', xy=(b5_x, r2_y + r2_h/2), xytext=(b4_x + w2, r2_y + r2_h/2),
@@ -235,7 +235,7 @@ def render_diagram():
     # Sub-item 1: Cropping & Preprocessing
     ax.add_patch(Rectangle((b5_x + 1.5, r2_y + 19.0), w2 - 3.0, 4.6, facecolor=c_fill_light, edgecolor=c_border_sub, lw=0.9))
     ax.text(b5_x + 2.5, r2_y + 22.3, '1. Trích xuất & Tiền xử lý vùng biển (Cropping & Filter):', fontsize=10.8, fontweight='bold', color=c_black)
-    ax.text(b5_x + 2.5, r2_y + 20.3, '• BBox từ YOLOv8n + padding 5%  |  Lọc thích ứng: CLAHE, Bilateral, Sharpen', fontsize=10.2, color=c_black)
+    ax.text(b5_x + 2.5, r2_y + 20.3, '• BBox YOLOv8n + lề 3–6%  |  Tiền xử lý crop: CLAHE, Bilateral, Sharpen, Otsu', fontsize=9.8, color=c_black)
 
     # Sub-item 2: Rules Box (QUY TẮC SỬA LỖI REGEX - CHỮ TO RÕ NÉT)
     ax.add_patch(Rectangle((b5_x + 1.5, r2_y + 8.2), w2 - 3.0, 9.8, facecolor=c_white, edgecolor=c_border_sub, lw=1.1))
@@ -246,13 +246,13 @@ def render_diagram():
     ax.add_patch(Rectangle((b5_x + 2.5, r2_y + 9.0), w2 - 5.0, 6.0, facecolor='#F4F6F9', edgecolor=c_border_sub, lw=1.0))
     # Rule 1: SỐ
     ax.text(b5_x + 3.5, r2_y + 13.6, '• Vị trí SỐ:', fontsize=10.8, fontweight='bold', color='#1B4F72')
-    ax.text(b5_x + 13.0, r2_y + 13.6, 'Chữ nhầm sang số → Sửa: O, D, Q → 0 | I → 1 | B → 8 | S → 5', fontsize=10.0, fontweight='bold', color=c_black)
+    ax.text(b5_x + 13.0, r2_y + 13.6, 'Chữ nhầm sang số → Sửa: O,D,Q→0 | I,L→1 | B→8 | S→5', fontsize=9.8, fontweight='bold', color=c_black)
 
     ax.plot([b5_x + 3.5, b5_x + w2 - 3.5], [r2_y + 12.0, r2_y + 12.0], color=c_border_sub, lw=0.7)
 
     # Rule 2: CHỮ
     ax.text(b5_x + 3.5, r2_y + 10.4, '• Vị trí CHỮ:', fontsize=10.8, fontweight='bold', color='#196F3D')
-    ax.text(b5_x + 13.0, r2_y + 10.4, 'Số nhầm sang chữ → Sửa: 0 → O | 1 → I | 8 → B | 5 → S', fontsize=10.0, fontweight='bold', color=c_black)
+    ax.text(b5_x + 13.0, r2_y + 10.4, 'Số nhầm sang chữ → Sửa: 0→D | 1→T | 8→B | 5→S | 4→A', fontsize=9.8, fontweight='bold', color=c_black)
 
     # Sub-item 3: Final Output Box
     ax.add_patch(Rectangle((b5_x + 1.5, r2_y + 1.2), w2 - 3.0, 6.2, facecolor=c_fill_light, edgecolor=c_border_sub, lw=1.2))

@@ -4,23 +4,23 @@
 
 Đề tài \textbf{``Hệ thống nhận dạng biển số xe ô tô bằng trí tuệ nhân tạo''} đã hoàn thành xây dựng và kiểm thử một pipeline nhận dạng biển số xe hoàn chỉnh từ dữ liệu thô đến thử nghiệm thực tế trên video.
 
-\noindent\textbf{Dữ liệu:} Làm sạch bộ VNLP (37.297 ảnh), loại dữ liệu xe máy và ảnh lỗi, thu 31.679 ảnh ô tô sạch. Thuật toán Group Split by Plate ID chia dữ liệu theo 17.708 nhóm biển số duy nhất, đạt mức rò rỉ dữ liệu \textbf{0,00\%} giữa các tập train/val/test.
+\noindent\textbf{Dữ liệu:} Làm sạch bộ VNLP (37.297 ảnh gốc từ \url{https://github.com/fict-labs/VNLP}), loại dữ liệu xe máy và 25 ảnh chụp dọc lỗi, thu 31.679 ảnh ô tô chuẩn sạch. Thuật toán Group Split by Plate ID chia dữ liệu theo 17.704 biển số gốc duy nhất thành 25.332 Train / 3.136 Val / 3.211 Test, đạt mức rò rỉ dữ liệu \textbf{0,00\%} giữa các tập.
 
-\noindent\textbf{Mô hình phát hiện:} So sánh 5 mô hình (YOLOv8n, YOLOv8s, RT-DETR, YOLO11s, YOLO26s) trên 3.211 ảnh kiểm thử độc lập. Cả 4 mô hình YOLO đạt Recall 100\% và mAP@0.50 đạt 99,50\%. Lựa chọn \textbf{YOLOv8n} làm mô hình cốt lõi: suy luận \textbf{3,82 ms/ảnh} ($\approx$262 FPS) và trọng số chỉ \textbf{6,20 MB}.
+\noindent\textbf{Mô hình phát hiện:} So sánh 5 mô hình ở cấu hình 1 lớp (\texttt{license\_plate}): YOLOv8n, YOLOv8s, RT-DETR, YOLO11s, YOLO26s trên 3.211 ảnh kiểm thử độc lập (GPU RTX 3050 Laptop, $\text{batch}=4$). Cả 4 mô hình YOLO đạt Recall 100\% và mAP@0.50 đạt 99,50\%. Lựa chọn \textbf{YOLOv8n} làm mô hình cốt lõi: suy luận \textbf{4,63 ms/ảnh} ($\approx$216 FPS thuần suy luận GPU), \textbf{3,14 triệu} tham số và tệp checkpoint \textbf{18,24 MB} (còn giữ optimizer state; khoảng 6,2 MB khi lược bỏ để suy luận).
 
-\noindent\textbf{Pipeline video thực tế:} Tích hợp YOLOv8n + PaddleOCR + ByteTrack (\texttt{track\_buffer}=75, \texttt{match\_thresh}=0,80) + Adaptive Voting, thử nghiệm trên 1.182 khung hình video thực tế: \textbf{13 xe xác nhận} với OCR trung bình 96\%--99,9\%; phát hiện 3 trường hợp đứt gãy Track ID để kiểm tra thủ công; tiền xử lý thích ứng đa biến thể (CLAHE, Bilateral, Gamma, Sharpen) cải thiện OCR trong 14,9\% số khung hình khó.
+\noindent\textbf{Pipeline video thực tế:} Tích hợp YOLOv8n + PaddleOCR (\texttt{lang='en'}) + ByteTrack (\texttt{track\_buffer}=75, \texttt{match\_thresh}=0,80) + Adaptive Weighted Voting, thử nghiệm trên 1.182 khung hình video \texttt{car\_video8.mp4}: \textbf{13 xe xác nhận} với OCR trung bình 96,1\%--99,9\%; phát hiện 3 trường hợp đứt gãy Track ID để kiểm tra thủ công; tiền xử lý vùng cắt cải thiện OCR trong 13/87 lần kích hoạt thử lại (14,9\%).
 
-\noindent\textbf{Đóng gói thực nghiệm:} Bộ công cụ script dòng lệnh (CLI) hoàn chỉnh bằng Python (\texttt{demo\_single\_image.py}, \texttt{run\_video\_pipeline.py}, \texttt{batch\_analyze.py}), hỗ trợ suy luận linh hoạt trên ảnh tĩnh và xuất video trực quan hóa kết quả kèm báo cáo số liệu chi tiết.
+\noindent\textbf{Đóng gói thực nghiệm:} Bộ công cụ script dòng lệnh (CLI) hoàn chỉnh bằng Python (\texttt{prepare\_dataset.py}, \texttt{demo\_single\_image.py}, \texttt{run\_video\_pipeline.py}, \texttt{batch\_analyze.py}, \texttt{eval\_detectors.py}), hỗ trợ chuẩn bị dữ liệu, suy luận trên ảnh tĩnh/video và đối sánh tự động các mô hình.
 
 \section{Đánh giá ưu điểm và hạn chế}
 
 \begin{itemize}
   \item \textbf{Dữ liệu trung thực, không rò rỉ:} Group Split đảm bảo kết quả phản ánh đúng năng lực tổng quát hóa của mô hình.
   \item \textbf{Kiến trúc mô-đun hóa:} Tách bạch bộ phát hiện, nhận dạng, theo dõi và bỏ phiếu, cho phép nâng cấp từng thành phần độc lập.
-  \item \textbf{Nhẹ và dễ triển khai:} YOLOv8n 6,20 MB, dễ xuất ONNX, chạy trên GPU phổ thông và thiết bị biên.
+  \item \textbf{Nhẹ và dễ triển khai:} YOLOv8n 3,14 triệu tham số (18,24 MB nguyên bản có optimizer, ~6,2 MB khi lược bỏ để suy luận), chạy hiệu quả trên GPU 4 GB phổ thông.
   \item \textbf{Hạn chế -- lệch miền dữ liệu:} VNLP chủ yếu chụp trạm đăng kiểm, góc trực diện, ban ngày; độ chính xác giảm với góc xiên, ban đêm hoặc biển bẩn.
-  \item \textbf{Hạn chế -- mất cân bằng địa phương:} 74,2\% ảnh mang mã biển tỉnh Thanh Hóa (đầu số 36), dẫn đến nguy cơ thiên vị ký tự đầu ở tầng OCR.
-  \item \textbf{Hạn chế -- tốc độ CPU:} Pipeline đầy đủ chỉ đạt 0,58 FPS khi chạy CPU, chưa đủ cho xử lý thời gian thực trên thiết bị không có GPU.
+  \item \textbf{Hạn chế -- mất cân bằng địa phương:} 86,7\% ảnh ô tô mang mã biển tỉnh Thanh Hóa (đầu số 36; 74,2\% nếu tính cả xe máy), dẫn đến nguy cơ thiên vị phân bố ký tự đầu nếu huấn luyện OCR từ đầu trên tập này.
+  \item \textbf{Hạn chế -- tốc độ CPU:} Pipeline đầy đủ chỉ đạt 0,58 FPS khi chạy CPU trên video $576\times1024$, chưa đủ cho xử lý thời gian thực trên thiết bị không có GPU.
 \end{itemize}
 
 \section{Hướng phát triển tiếp theo}
@@ -28,7 +28,6 @@
 \begin{enumerate}
   \item \textbf{Tối ưu tốc độ:} Xuất YOLOv8n sang ONNX Runtime hoặc TensorRT; triển khai đường ống song song để đạt tốc độ thời gian thực trên CPU trung bình.
   \item \textbf{Đánh giá mở rộng ngoại cảnh:} Khảo sát bổ sung độ bền vững của mô hình trên các điều kiện thời tiết phức tạp (mưa lớn, ban đêm, góc quay hẹp) khi ứng dụng thực tế trên diện rộng.
-  \item \textbf{Cải thiện OCR:} Huấn luyện mô hình CRNN-CTC chuyên biệt trên bộ \texttt{vnlp\_ocr} để so sánh và bổ sung cho PaddleOCR.
+  \item \textbf{Cải thiện OCR và huấn luyện 2 lớp:} Thực nghiệm huấn luyện detector 2 lớp (1 dòng / 2 dòng) từ kịch bản \texttt{prepare\_dataset.py --num-classes 2} và mô hình CRNN-CTC chuyên biệt trên bộ \texttt{vnlp\_ocr} để so sánh định lượng với PaddleOCR.
   \item \textbf{Hợp nhất Track ID:} Nghiên cứu thuật toán re-identification để tự động gộp các đoạn track bị gián đoạn của cùng một xe.
-  \item \textbf{Phát triển ứng dụng Web/App:} Đóng gói đường ống AI thành ứng dụng web hoặc ứng dụng di động hoàn chỉnh phục vụ người dùng cuối trong bài toán quản lý bãi xe thông minh.
 \end{enumerate}

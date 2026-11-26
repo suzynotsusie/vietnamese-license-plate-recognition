@@ -37,11 +37,12 @@ Phân tích ở Chương 2 cho thấy từ bộ dữ liệu gốc VNLP (37.297 �
 \begin{enumerate}
   \item Đọc nhãn từ tên tệp; bốn số cuối được hiểu là tọa độ góc trên trái và góc dưới phải của hộp biển số.
   \item Chuẩn hóa chuỗi biển về chữ in hoa; kiểm tra bằng biểu thức chính quy theo định dạng chuẩn của biển số xe ô tô (\texttt{\textasciicircum\textbackslash d\{2\}[A-Z]\{1,2\}\textbackslash d\{4,5\}\$}); đối chiếu với ảnh các nhãn không khớp: sửa 37 nhãn sai, giữ 21 nhãn định dạng đặc biệt, loại 1 nhãn không đọc được khỏi bộ OCR.
-  \item Sinh bộ detection định dạng YOLO với hai lớp \texttt{plate\_1row}, \texttt{plate\_2row}:
+  \item Sinh bộ detection chuẩn hóa định dạng YOLO với 1 lớp \texttt{license\_plate} (\texttt{class\_id = 0}):
   \[
     (\text{class\_id},\, x_{\text{center}},\, y_{\text{center}},\, w,\, h) \in [0,1]
   \]
-  \item Sinh bộ OCR gồm ảnh biển cắt theo hộp nhãn (thêm lề 3--5\%) và chuỗi ký tự.
+  (Ngoài ra, kịch bản chuẩn bị dữ liệu hỗ trợ tùy chọn xuất 2 lớp \texttt{car\_plate\_long} và \texttt{car\_plate\_square} cho các nghiên cứu mở rộng sau này).
+  \item Sinh bộ OCR gồm ảnh biển cắt theo hộp nhãn (thêm lề 5\%) và chuỗi ký tự.
   \item Vẽ ngẫu nhiên khoảng 50 ảnh sau chuyển đổi để kiểm tra trực quan.
 \end{enumerate}
 
@@ -88,9 +89,9 @@ Việc phân chia được phân tầng (stratified) cân bằng theo hai loại
 \hline
 \textbf{Tập dữ liệu} & \textbf{Ô tô 1 dòng} & \textbf{Ô tô 2 dòng} & \textbf{Tổng số ảnh} & \textbf{Tỷ lệ} & \textbf{Rò rỉ dữ liệu} \\
 \hline
-Huấn luyện (Train)       & 15.238 & 10.094 & 25.332 & 79,96\% & \multirow{3}{*}{\textbf{0,00\%}} \\
-Kiểm định (Val)          & 1.927  & 1.209  & 3.136  & 9,90\%  & \\
-Kiểm thử (Test)          & 1.896  & 1.315  & 3.211  & 10,14\% & \\
+Huấn luyện (Train)       & 15.260 & 10.072 & 25.332 & 79,96\% & \multirow{3}{*}{\textbf{0,00\%}} \\
+Kiểm định (Val)          & 1.873  & 1.263  & 3.136  & 9,90\%  & \\
+Kiểm thử (Test)          & 1.928  & 1.283  & 3.211  & 10,14\% & \\
 \hline
 \textbf{Tổng cộng}       & \textbf{19.061} & \textbf{12.618} & \textbf{31.679} & \textbf{100\%} & \textbf{Tuyệt đối 0\%} \\
 \hline
@@ -101,7 +102,7 @@ Kiểm thử (Test)          & 1.896  & 1.315  & 3.211  & 10,14\% & \\
 
 \subsection{Tập kiểm thử độc lập (Test set) từ VNLP}
 
-Nhóm kiên định sử dụng duy nhất nguồn dữ liệu chuẩn hóa VNLP (\url{https://github.com/fict-labs/VNLP}), không thu thập thêm hay pha trộn dữ liệu từ bất kỳ nguồn bên ngoài nào. Tập kiểm thử độc lập (Test set) gồm đúng 3.211 ảnh ô tô (1.896 ảnh biển 1 dòng và 1.315 ảnh biển 2 dòng), được tách biệt tuyệt đối thông qua thuật toán phân chia theo chuỗi biển số (Group Split by Plate ID theo 17.708 nhóm xe duy nhất). Nhờ cơ chế này, không có bất kỳ xe nào trong tập Test xuất hiện lại ở tập Train (25.332 ảnh) hay Val (3.136 ảnh), bảo đảm tỷ lệ rò rỉ ranh giới (boundary leakage) đạt mức 0,00\% tuyệt đối. Đây là tập dữ liệu chuẩn mực để đo đạc khách quan năng lực tổng quát hóa của toàn bộ các kiến trúc mô hình phát hiện và nhận dạng ký tự trong đề tài.
+Nhóm kiên định sử dụng duy nhất nguồn dữ liệu chuẩn hóa VNLP (\url{https://github.com/fict-labs/VNLP}), không thu thập thêm hay pha trộn dữ liệu từ bất kỳ nguồn bên ngoài nào. Tập kiểm thử độc lập (Test set) chuẩn bị cho huấn luyện và đối sánh 5 mô hình gồm đúng 3.211 ảnh ô tô (1.928 ảnh biển 1 dòng và 1.283 ảnh biển 2 dòng), được tách biệt tuyệt đối thông qua thuật toán phân chia theo chuỗi biển số (Group Split theo 17.704 biển số gốc duy nhất). Nhờ cơ chế này, không có bất kỳ xe nào trong tập Test xuất hiện lại ở tập Train (25.332 ảnh) hay Val (3.136 ảnh), bảo đảm tỷ lệ rò rỉ ranh giới (boundary leakage) đạt mức 0,00\% tuyệt đối. Đây là tập dữ liệu chuẩn mực để đo đạc khách quan năng lực tổng quát hóa của các mô hình phát hiện biển số trong đề tài. (Bên cạnh đó, nhánh thiết lập nhanh \texttt{data/VNLP\_detection} cung cấp một phép chia độc lập khác cũng đạt 0,00\% rò rỉ với 25.365/3.160/3.154 ảnh).
 
 \subsection{Tăng cường dữ liệu}
 
@@ -115,64 +116,64 @@ Tăng cường dữ liệu được thực hiện trực tuyến trong lúc hu�
 
 \subsection{Nhiệm vụ}
 
-Bước phát hiện nhận khung hình đầu vào và trả về hộp biển số, điểm tin cậy và loại biển:
+Bước phát hiện nhận khung hình đầu vào và trả về hộp biển số kèm điểm tin cậy và lớp đối tượng:
 \[
-  B = (x_{\min},\, y_{\min},\, x_{\max},\, y_{\max},\, \text{conf},\, \text{loại biển})
+  B = (x_{\min},\, y_{\min},\, x_{\max},\, y_{\max},\, \text{conf},\, \text{class})
 \]
-Việc phân loại biển 1 dòng và 2 dòng ngay ở bước này (theo hướng tiếp cận của~\cite{trinh2022}) giúp bước nhận dạng chọn kích thước đầu vào phù hợp mà không cần thuật toán tách dòng riêng.
+Trong giai đoạn thực nghiệm này, cả 5 mô hình đều được huấn luyện ở cấu hình 1 lớp (\texttt{license\_plate}) để tối ưu hóa độ nhạy phát hiện hộp bao trên tập VNLP. Khả năng đọc cả biển 1 dòng và 2 dòng được giải quyết trực tiếp ở tầng nhận dạng ký tự dựa trên thuật toán tự động phát hiện và sắp xếp dòng theo tọa độ không gian của PaddleOCR (hướng tách 2 lớp ngay ở tầng phát hiện theo~\cite{trinh2022} đã được chuẩn bị ở bước chuyển đổi dữ liệu để mở rộng về sau).
 
 \subsection{Các mô hình so sánh}
 
-Nhóm so sánh ba mô hình đại diện cho ba hướng khác nhau, cùng chạy trên thư viện Ultralytics:
+Nhóm triển khai đối sánh 5 mô hình thuộc hai nhóm kiến trúc cùng chạy trên thư viện Ultralytics: cặp chuẩn YOLOv8n/YOLOv8s, các thế hệ YOLO cải tiến (YOLO11s, YOLO26s) và đại diện Transformer thời gian thực (RT-DETR).
 
 \begin{table}[H]
 \centering
 \small
 \begin{tabularx}{\textwidth}{|>{\RaggedRight}p{2.6cm}|>{\RaggedRight}X|>{\RaggedRight}X|>{\RaggedRight\arraybackslash}X|}
 \hline
- & \textbf{YOLO26} & \textbf{YOLO11} & \textbf{RT-DETR} \\
+ & \textbf{YOLOv8 / YOLO11 / YOLO26} & \textbf{RT-DETR} \\
 \hline
-Kiến trúc & CNN một giai đoạn, thế hệ mới nhất & CNN một giai đoạn, đã ổn định & Transformer phát hiện thời gian thực \\
+Kiến trúc & Mạng CNN một giai đoạn (bản Nano/Small) & Transformer phát hiện thời gian thực \\
 \hline
-Vai trò & Ứng viên chính & Mốc so sánh vững, nhiều tài liệu & Đại diện hướng Transformer \\
+Vai trò & Ứng viên chính cho phát hiện tốc độ cao & Đại diện đối sánh hướng Transformer \\
 \hline
-Ưu điểm & Nhẹ, nhanh, dễ triển khai & Nhiều ví dụ, ít rủi ro & Không cần NMS, tốt với cảnh phức tạp \\
+Ưu điểm & Nhẹ, suy luận nhanh trên GPU phổ thông & Không cần NMS, khai thác ngữ cảnh toàn cục \\
 \hline
-Nhược điểm & Mới, ít tài liệu tham khảo & Không phải thế hệ mới nhất & Nặng, cần nhiều bộ nhớ GPU, huấn luyện lâu \\
+Nhược điểm & Cần tinh chỉnh tốt ở kích thước ảnh chuẩn 640 & Tham số lớn (32,8M), suy luận chậm, tốn VRAM \\
 \hline
 \end{tabularx}
-\caption{Ba mô hình phát hiện biển số được so sánh}
+\caption{Hai trường phái mô hình phát hiện biển số được đối sánh}
 \label{tab:detectors}
 \end{table}
 
 \subsection{Huấn luyện và lựa chọn}
 
-Các mô hình được khởi tạo từ trọng số huấn luyện trên COCO (học chuyển giao) và tinh chỉnh trên bộ detection VNLP với cùng điều kiện: cùng cách chia dữ liệu, kích thước ảnh 640, số epoch, tham số tăng cường và seed. Hàm mất mát của họ YOLO gồm:
+Các mô hình được khởi tạo từ trọng số huấn luyện trên COCO (học chuyển giao) và tinh chỉnh trên bộ detection VNLP ở kích thước ảnh 640. Hàm mất mát của họ YOLO gồm ba thành phần:
 \[
   \mathcal{L}_{\text{detection}} = \lambda_{\text{box}} \mathcal{L}_{\text{CIoU}} + \lambda_{\text{cls}} \mathcal{L}_{\text{BCE}} + \lambda_{\text{dfl}} \mathcal{L}_{\text{DFL}}
 \]
 
-Vì các mô hình YOLO đều đạt mAP@0.5 rất cao trên tập kiểm thử VNLP (xấp xỉ 99,50\%), việc lựa chọn mô hình cốt lõi được quyết định dựa trên: (1) sự cân bằng giữa độ chính xác định vị hộp bao mAP@0.50:0.95 và độ thu hồi Recall tuyệt đối 100\% trên tập Test độc lập, (2) tốc độ suy luận thời gian thực và độ gọn nhẹ của trọng số mô hình khi triển khai (ưu tiên mô hình đạt trên 200 FPS và dưới 10 MB để tối ưu tài nguyên cho tầng OCR), và (3) hiệu quả ổn định khi tích hợp vào luồng video liên tục. Mô hình được chọn xuất sang ONNX để tích hợp.
+Vì cả 4 mô hình YOLO đều đạt mAP@0.5 đạt mức 99,50\% trên tập kiểm thử VNLP, việc lựa chọn mô hình cốt lõi được quyết định dựa trên: (1) độ thu hồi Recall tuyệt đối 100\% kết hợp độ khớp hộp bao mAP@0.50:0.95 trên tập Test độc lập, (2) tốc độ suy luận thời gian thực trên GPU phổ thông (>200 FPS thuần suy luận ở tầng detector để nhường tài nguyên CPU/GPU cho tầng OCR), và (3) số lượng tham số gọn nhẹ nhất.
 
 \section{Giai đoạn 3: Nhận dạng ký tự}
 
-\subsection{Cắt và chuẩn hóa vùng biển}
+\subsection{Cắt và tiền xử lý vùng biển}
 
-Vùng biển được cắt theo hộp dự đoán và thêm lề 3--5\% để không mất ký tự sát mép, sau đó đổi kích thước theo loại biển: biển 1 dòng về tỉ lệ dài (ví dụ $320 \times 64$), biển 2 dòng về tỉ lệ gần vuông (ví dụ $160 \times 128$), tương tự thiết kế của~\cite{trinh2022}.
+Vùng biển được cắt theo hộp dự đoán từ mô hình phát hiện và mở rộng thêm lề an toàn ($3\%$ theo phương ngang và $5$--$6\%$ theo phương dọc trong \texttt{demo\_single\_image.py} và \texttt{run\_video\_pipeline.py}; $3\%$ hai chiều trong \texttt{batch\_analyze.py}) để tránh cắt mất nét ký tự sát mép biển. Thay vì ép cố định tỷ lệ khung hình như một số phương pháp CTC thủ công, ảnh cắt được giữ nguyên tỷ lệ và chuyển qua cơ chế nội suy chuẩn hóa chiều cao nội bộ của PaddleOCR.
 
-Các bước xử lý ảnh cổ điển (CLAHE, nhị phân hóa, nắn phối cảnh) \textbf{không được áp dụng mặc định}, vì với mô hình học sâu chúng có thể làm mất thông tin. Nhóm đánh giá chúng như một thí nghiệm có và không có tiền xử lý, và chỉ giữ lại khi thực nghiệm cho thấy có lợi.
+Các phép biến đổi tăng cường tương phản trên vùng cắt \textbf{không được áp dụng mù quáng cho mọi ảnh}, vì với ảnh đã rõ nét chúng có thể làm mất chi tiết tự nhiên. Hệ thống chạy PaddleOCR trên ảnh gốc trước; chỉ khi độ tin cậy dưới ngưỡng (ví dụ $< 0{,}60$ hoặc $< 0{,}85$) hoặc chuỗi đọc ra chưa khớp định dạng chuẩn thì mới thử nghiệm bổ sung các biến thể tiền xử lý crop (CLAHE + Bilateral + phóng đại $2\times$ nội suy \texttt{INTER\_CUBIC} + Sharpen, ngưỡng Otsu, ngưỡng Adaptive) và chọn phương án tối ưu nhất.
 
-\subsection{Các phương pháp nhận dạng}
+\subsection{Phương pháp nhận dạng và hậu xử lý}
 
-Hướng tách từng ký tự bằng contour rồi phân loại bằng CNN không được chọn vì dễ sai khi biển mờ, ký tự dính nhau hoặc biển 2 dòng. Nhóm triển khai và so sánh các phương pháp đọc cả biển:
+Hướng tách từng ký tự bằng contour rồi phân loại bằng CNN không được chọn vì dễ sai khi biển mờ, ký tự dính nhau hoặc biển 2 dòng. Nhóm cài đặt phương pháp đọc cả biển bằng \textbf{PaddleOCR}:
 
 \begin{enumerate}
-  \item \textbf{PaddleOCR (phương pháp chính):} Sử dụng PaddlePaddle 3.2.0 với PaddleOCR chế độ nhận dạng văn bản đa ngôn ngữ. Tự động phát hiện dòng chữ và trả về danh sách chuỗi ký tự kèm điểm tin cậy từng khối văn bản. Phù hợp cho cả biển 1 dòng và 2 dòng mà không cần tách dòng thủ công.
-  \item \textbf{Tiền xử lý thích ứng đa biến thể:} Trước khi đưa vào PaddleOCR, hệ thống thử 8 tổ hợp bộ lọc (CLAHE, Bilateral Filter, Gamma Correction, Sharpen) và chọn tổ hợp cho kết quả tin cậy cao nhất tại khung hình đó.
-  \item \textbf{CRNN + CTC (hướng mở rộng):} Mạng tích chập kết hợp BiLSTM và hàm mất mát CTC~\cite{shi2017crnn}, dự kiến huấn luyện chuyên biệt trên bộ \texttt{vnlp\_ocr} để so sánh với PaddleOCR.
+  \item \textbf{PaddleOCR (công cụ triển khai chính):} Sử dụng nền tảng \texttt{PaddlePaddle 2.6.2} kết hợp bộ lọc ngôn ngữ tiếng Anh/ký tự Latinh (\texttt{lang='en'}, tương thích cả API PaddleOCR 2.x và 3.x qua lớp bọc \texttt{PaddleOCREngine}). Mô hình tự động phát hiện các vùng chữ trong ảnh cắt, sắp xếp theo thứ tự từ trên xuống dưới và từ trái sang phải theo từng hàng (giải quyết thống nhất cho cả biển 1 dòng và biển 2 dòng).
+  \item \textbf{Hậu xử lý ngữ nghĩa định dạng Việt Nam:} Loại bỏ các token nhiễu như \texttt{VN}/\texttt{VIE}, đồng thời kiểm tra và sửa các cặp ký tự dễ nhầm lẫn dựa trên vị trí bắt buộc là số hay chữ theo định dạng biển số ô tô Việt Nam.
+  \item \textbf{CRNN + CTC / \texttt{fast-plate-ocr} (hướng nghiên cứu mở rộng):} Các kiến trúc nhận dạng chuyên biệt đọc toàn chuỗi trên bộ cắt vùng \texttt{vnlp\_ocr}~\cite{shi2017crnn,fastplateocr} được khảo sát về mặt lý thuyết để làm hướng nâng cấp so sánh trong các giai đoạn tiếp theo (chưa cài đặt hay huấn luyện thực nghiệm trong phạm vi hiện tại).
 \end{enumerate}
 
-Đầu ra của bước này là chuỗi ký tự kèm độ tin cậy, phục vụ bước Adaptive Voting ở Giai đoạn 4.
+Đầu ra của bước này là chuỗi ký tự đã chuẩn hóa kèm điểm tin cậy OCR, phục vụ bước Adaptive Voting ở Giai đoạn 4.
 
 \section{Giai đoạn 4: Xử lý video, theo dõi và hậu xử lý}
 
@@ -180,7 +181,7 @@ Khi chạy trên video, việc nhận dạng độc lập từng khung hình gâ
 
 \subsection{Theo dõi phương tiện}
 
-Hệ thống dùng ByteTrack~\cite{zhang2022bytetrack} (có sẵn trong Ultralytics) với cấu hình tối ưu được xác định qua thực nghiệm: \texttt{track\_buffer=75} (giữ track sống qua 75 khung hình che khuất), \texttt{match\_thresh=0,80} (IoU khớp track), \texttt{track\_high\_thresh=0,15} (ngưỡng phát hiện nhạy cho video di động):
+Hệ thống dùng ByteTrack~\cite{zhang2022bytetrack} (tích hợp trong Ultralytics) với cấu hình tối ưu qua thực nghiệm: \texttt{track\_buffer=75} (giữ track sống qua 75 khung hình che khuất), \texttt{match\_thresh=0,80} (IoU khớp track), \texttt{track\_high\_thresh=0,15} (ngưỡng phát hiện nhạy cho video di động):
 \begin{itemize}
   \item Bộ lọc Kalman dự đoán vị trí hộp biển ở khung hình tiếp theo.
   \item Mức trùng khớp giữa hộp dự đoán và hộp phát hiện được đo bằng IoU.
@@ -189,11 +190,15 @@ Hệ thống dùng ByteTrack~\cite{zhang2022bytetrack} (có sẵn trong Ultralyt
 
 \subsection{Bỏ phiếu đa khung hình (Adaptive Voting)}
 
-Với mỗi mã theo dõi, hệ thống lưu các chuỗi đọc được $S_{\text{ID}} = \{s_1, s_2, \dots, s_k\}$. Thuật toán Adaptive Voting hoạt động theo cơ chế:
+Với mỗi mã theo dõi, hệ thống lưu lịch sử các lần quan sát hợp lệ qua từng khung hình. Thuật toán Adaptive Weighted Voting hoạt động theo cơ chế:
 \begin{itemize}
-  \item Chỉ những khung hình có độ tin cậy OCR $\geq 0{,}60$ mới tham gia bỏ phiếu.
-  \item Tại mỗi vị trí ký tự, ký tự có tổng điểm tin cậy lớn nhất được chọn (position-wise weighted voting).
-  \item Xe được xác nhận (\texttt{CONFIRMED\_MULTI\_FRAME}) khi có ít nhất 3 lần đọc hợp lệ; xe chỉ xuất hiện 1--2 lần được đánh dấu \texttt{PROVISIONAL\_SINGLE\_FRAME} hoặc \texttt{UNCONFIRMED}.
+  \item Chỉ những quan sát có độ tin cậy OCR $\geq 0{,}60$ mới tham gia bỏ phiếu.
+  \item Mỗi lần quan sát một chuỗi biển số chuẩn hóa được gán trọng số tổng hợp từ độ tin cậy OCR ($\text{ocr\_conf}$), chất lượng ảnh cắt ($\text{crop\_quality}$ tính từ phương sai Laplacian, độ tương phản và kích thước vùng cắt), độ tin cậy phát hiện ($\text{yolo\_conf}$) và hệ số thưởng định dạng hợp lệ:
+  \[
+    w = \text{ocr\_conf} \times (0{,}60 + 0{,}40 \cdot \text{crop\_quality}) \times (0{,}70 + 0{,}30 \cdot \text{yolo\_conf}) \times \alpha_{\text{valid}}
+  \]
+  trong đó $\alpha_{\text{valid}} = 1{,}15$ nếu chuỗi khớp định dạng chuẩn Việt Nam và $0{,}85$ nếu ngược lại. Chuỗi có tổng điểm trọng số cao nhất cho Track ID đó sẽ được chọn làm kết quả đại diện.
+  \item Xe được xác nhận (\texttt{CONFIRMED\_MULTI\_FRAME}) khi có ít nhất 3 quan sát cùng chuỗi (\texttt{multi\_frame\_min\_votes=3}), hoặc có 2 quan sát đạt đồng thời $\overline{\text{ocr}} \ge 0{,}85$, $\overline{\text{crop\_quality}} \ge 0{,}55$, $\max(\text{yolo\_conf}) \ge 0{,}35$; trường hợp chỉ xuất hiện 1 khung hình chất lượng rất cao được phân loại thành \texttt{CONFIRMED\_SINGLE\_FRAME} hoặc \texttt{PROVISIONAL\_SINGLE\_FRAME}, các trường hợp còn lại giữ ở mức \texttt{UNCONFIRMED}.
 \end{itemize}
 
 \subsection{Hậu xử lý theo định dạng biển Việt Nam}
@@ -213,16 +218,16 @@ Tại vị trí bắt buộc là số, các ký tự dễ nhầm được chuy�
 
 Hệ thống AI được đóng gói thành các kịch bản Python độc lập giúp dễ dàng vận hành và kiểm thử:
 \begin{itemize}
-  \item \textbf{Kịch bản nhận dạng ảnh đơn (\texttt{demo\_single\_image.py}):} Nhận ảnh đầu vào, thực thi suy luận qua detector YOLOv8n, cắt vùng biển số, áp dụng bộ lọc thích ứng và PaddleOCR, xuất ảnh trực quan hóa có bounding box và biển số.
-  \item \textbf{Kịch bản đường ống video (\texttt{run\_video\_pipeline.py}):} Tích hợp hoàn chỉnh YOLOv8n + ByteTrack + PaddleOCR + Bỏ phiếu đa khung hình thích ứng (Adaptive Voting), tự động chốt biển số theo vòng đời xe và xuất tệp video trực quan kèm báo cáo log (\texttt{plate\_results.csv}, \texttt{track\_fragmentation.csv}).
-  \item \textbf{Kịch bản đánh giá hàng loạt (\texttt{batch\_analyze.py}):} Tự động quét toàn bộ 3.211 ảnh của tập Test độc lập, đo đạc các chỉ số IoU, mAP, CER và độ chính xác toàn biển, tự động xuất bảng số liệu định lượng.
+  \item \textbf{Kịch bản nhận dạng ảnh đơn (\texttt{demo\_single\_image.py}):} Nhận ảnh đầu vào, thực thi suy luận qua detector YOLOv8n, cắt vùng biển số (lề 3\% ngang, 5\% dọc), áp dụng \texttt{PaddleOCREngine} kèm bộ lọc thích ứng và xuất ảnh trực quan hóa.
+  \item \textbf{Kịch bản đường ống video (\texttt{run\_video\_pipeline.py}):} Tích hợp YOLOv8n + ByteTrack + PaddleOCR + Bỏ phiếu có trọng số thích ứng, tự động chốt biển số theo vòng đời Track ID và xuất video trực quan kèm các tệp báo cáo (\texttt{plate\_results.csv}, \texttt{track\_fragmentation.csv}, \texttt{detections\_log.csv}, \texttt{video\_run\_summary.txt}).
+  \item \textbf{Kịch bản đánh giá đối sánh và hàng loạt (\texttt{eval\_detectors.py}, \texttt{batch\_analyze.py}):} \texttt{eval\_detectors.py} đánh giá toàn bộ 5 checkpoint trên 3.211 ảnh Test độc lập và xuất số liệu chuẩn hóa (\texttt{test\_eval\_3211.json}); \texttt{batch\_analyze.py} đo đạc tổng thể cặp detector + OCR theo các chỉ số IoU, Exact Match Accuracy và CER.
 \end{itemize}
 
 \subsection{Tối ưu hóa suy luận thời gian thực}
 
 \begin{itemize}
-  \item \textbf{Chạy trên máy cá nhân:} Toàn bộ mô hình chạy trực tiếp trên GPU máy tính xách tay (RTX 3050 Ti) hoặc CPU, đảm bảo tính bảo mật cục bộ và không phụ thuộc kết nối Internet.
-  \item \textbf{Xuất mô hình ONNX:} Hỗ trợ trích xuất trọng số sang định dạng ONNX Runtime để tăng tốc độ suy luận và dễ dàng nhúng vào các hệ thống sau này.
+  \item \textbf{Chạy trên máy cá nhân:} Toàn bộ mô hình chạy trực tiếp trên GPU máy tính xách tay (NVIDIA GeForce RTX 3050 Laptop GPU 4 GB VRAM) hoặc CPU, bảo đảm tính bảo mật cục bộ và không phụ thuộc kết nối Internet.
+  \item \textbf{Hỗ trợ ONNX Runtime:} Môi trường dự án đã tích hợp sẵn \texttt{onnxruntime} phục vụ định hướng xuất trọng số và nhúng vào các hệ thống thực tế sau này.
 \end{itemize}
 
 \subsection{Đo lường và đánh giá}
@@ -248,11 +253,11 @@ Mọi chỉ số được báo cáo chi tiết trên tập kiểm thử độc l
 \hline
 \textbf{Giai đoạn} & \textbf{Nhiệm vụ trọng tâm} & \textbf{Kỹ thuật \& công nghệ} \\
 \hline
-1. Dữ liệu & Chuyển đổi, làm sạch VNLP; phân chia Group Split chống rò rỉ & Đọc nhãn từ tên tệp; regex định dạng biển; chia theo biển số (Zero-Leakage); tăng cường trực tuyến \\
+1. Dữ liệu & Chuyển đổi, làm sạch VNLP; phân chia Group Split chống rò rỉ & Đọc nhãn từ tên tệp; regex định dạng biển; chia theo biển số bằng \texttt{prepare\_dataset.py} (Zero-Leakage); tăng cường trực tuyến \\
 \hline
-2. Phát hiện & Định vị và phân loại biển 1 dòng / 2 dòng & YOLO26, YOLO11, RT-DETR; học chuyển giao; xuất ONNX \\
+2. Phát hiện & Định vị vùng biển số (cấu hình 1 lớp \texttt{license\_plate}) & YOLOv8n, YOLOv8s, YOLO11s, YOLO26s, RT-DETR; học chuyển giao từ COCO \\
 \hline
-3. Nhận dạng & Đọc cả biển, kể cả biển 2 dòng & Baseline EasyOCR / PaddleOCR; CRNN-CTC; fast-plate-ocr \\
+3. Nhận dạng & Đọc cả biển 1 dòng và 2 dòng, không tách ký tự & \texttt{PaddleOCR} (\texttt{lang='en'}) + sắp xếp dòng không gian + tiền xử lý crop (CLAHE, Bilateral, Sharpen, Otsu); khảo sát hướng mở rộng CRNN-CTC \\
 \hline
 4. Video & Theo dõi, tổng hợp, sửa lỗi & ByteTrack; bỏ phiếu có trọng số; luật định dạng biển Việt Nam \\
 \hline

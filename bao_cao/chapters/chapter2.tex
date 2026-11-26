@@ -10,11 +10,11 @@ Bài toán nhận dạng biển số xe được xác định là bài toán th�
 \noindent\textbf{Nhiệm vụ 1: Phát hiện biển số xe trong hình ảnh.}
 \nopagebreak
 
-Cho ảnh đầu vào $I$, hệ thống cần xác định ảnh có chứa biển số hay không. Nếu có, hệ thống dự đoán vị trí biển số bằng một hộp chữ nhật bao quanh, kèm theo loại biển (1 dòng hoặc 2 dòng):
+Cho ảnh đầu vào $I$, hệ thống cần xác định ảnh có chứa biển số hay không. Nếu có, hệ thống dự đoán vị trí biển số bằng một hộp chữ nhật bao quanh kèm lớp đối tượng và điểm tin cậy:
 \[
-  B = (x_{\min},\, y_{\min},\, x_{\max},\, y_{\max},\, \text{conf},\, \text{loại biển})
+  B = (x_{\min},\, y_{\min},\, x_{\max},\, y_{\max},\, \text{conf},\, \text{class})
 \]
-trong đó $(x_{\min}, y_{\min})$ là góc trên bên trái, $(x_{\max}, y_{\max})$ là góc dưới bên phải và $\text{conf}$ là điểm tin cậy của dự đoán.
+trong đó $(x_{\min}, y_{\min})$ là góc trên bên trái, $(x_{\max}, y_{\max})$ là góc dưới bên phải và $\text{conf}$ là điểm tin cậy của dự đoán. (Trong cấu hình thực nghiệm hiện tại, mô hình sử dụng 1 lớp thống nhất \texttt{license\_plate}; phương án tách 2 lớp theo bố cục 1 dòng/2 dòng đã được chuẩn bị ở bước xử lý dữ liệu).
 
 \noindent\textbf{Nhiệm vụ 2: Nhận dạng ký tự trên biển số.}
 \nopagebreak
@@ -74,7 +74,7 @@ VNLP không có tệp nhãn riêng; toàn bộ thông tin nhãn được mã hó
 
 Tài liệu đi kèm bộ dữ liệu ghi bốn số cuối là ``góc trên trái và chiều rộng, chiều cao''. Khi vẽ lại nhãn lên ảnh (Hình~\ref{fig:vnlp_samples}), nhóm xác nhận bốn số này thực chất là \textbf{tọa độ hai góc} $(x_{\min}, y_{\min}, x_{\max}, y_{\max})$: cách hiểu theo chiều rộng, chiều cao làm hộp vượt ra ngoài ảnh rộng 640 điểm ảnh. Đây là chi tiết bắt buộc phải xử lý đúng khi chuyển sang định dạng YOLO.
 
-Khi rà soát toàn bộ 37.297 ảnh của tập dữ liệu, đa số ảnh có chiều rộng lớn hơn chiều cao ($W > H$, gồm 31.676 ảnh $640 \times 480$, 3.715 ảnh $640 \times 352$, 1.878 ảnh $640 \times 360$ và 1 ảnh $611 \times 437$). Đặc biệt, nhóm phát hiện có đúng 25 ảnh chụp dọc dị biệt ($480 \times 640$, $H > W$) nằm ở thư mục \texttt{one\_row} bị lỗi nghiêm trọng về tọa độ nhãn (chi tiết tại Mục~\ref{sec:vnlp_issues}).
+Khi rà soát toàn bộ 37.297 ảnh của tập dữ liệu, đa số ảnh có chiều rộng lớn hơn chiều cao ($W > H$, gồm 31.676 ảnh $640 \times 480$, 3.715 ảnh $640 \times 352$, 1.878 ảnh $640 \times 360$, 1 ảnh $611 \times 437$, 1 ảnh $622 \times 437$ và 1 ảnh $5152 \times 3864$). Đặc biệt, nhóm phát hiện có đúng 25 ảnh chụp dọc dị biệt ($480 \times 640$, $H > W$) nằm ở thư mục \texttt{one\_row} bị lỗi nghiêm trọng về tọa độ nhãn (chi tiết tại Mục~\ref{sec:vnlp_issues}).
 
 \subsection{Thống kê phân bố}
 
@@ -116,7 +116,7 @@ Khi rà soát nhãn và ảnh, nhóm phát hiện các vấn đề được minh
 \hline
 1. Lệch miền dữ liệu (domain gap) & Ảnh chụp trong nhà đăng kiểm, xe đứng yên, ánh sáng ổn định; không có cảnh đường phố, ban đêm, mưa; không có video ô tô & Mô hình đạt điểm cao trên VNLP nhưng có thể giảm mạnh khi chạy trên camera giao thông thật \\
 \hline
-2. Mất cân bằng mã tỉnh & 74,2\% biển mã 36 & Mô hình OCR thiên vị ký tự ``3'', ``6'' ở hai vị trí đầu, đọc kém biển tỉnh khác \\
+2. Mất cân bằng mã tỉnh & 86,7\% ảnh ô tô mang mã 36 (27.490/31.704 ảnh; nếu tính cả xe máy trên 37.297 ảnh là 74,2\%) & Mô hình OCR có thể thiên vị ký tự ``3'', ``6'' ở hai vị trí đầu nếu huấn luyện lại OCR trên phân bố này \\
 \hline
 3. Trùng lặp biển số & Trong tập dữ liệu gốc, cùng một ô tô được chụp cả đầu xe (\texttt{one\_row}) và đuôi xe (\texttt{two\_rows}) dẫn đến 10.465 biển số bị lặp lại giữa hai thư mục; ngoài ra nhiều xe được ghi lại qua các khung hình liên tiếp & Nếu chia ngẫu nhiên từng ảnh theo tỷ lệ 80/10/10, khoảng 66\% ảnh kiểm thử sẽ có biển số trùng với tập huấn luyện, dẫn đến rò rỉ dữ liệu (data leakage) nghiêm trọng và làm sai lệch kết quả đánh giá \\
 \hline
@@ -174,17 +174,17 @@ Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như
 \label{fig:vnlp_label_fixes}
 \end{figure}
 
-Sau khi xử lý làm sạch, loại bỏ 25 ảnh chụp dọc dị biệt và sàng lọc tách bỏ hoàn toàn 5.593 ảnh xe máy, tập dữ liệu chuẩn mực phục vụ huấn luyện và đánh giá của đề tài gồm đúng \textbf{31.679 ảnh xe ô tô} (19.061 ảnh biển 1 dòng và 12.618 ảnh biển 2 dòng, tương ứng với 17.708 nhóm phương tiện độc lập). Dữ liệu được phân chia theo danh tính từng chiếc xe (Zero-Leakage Group Split) để đảm bảo 0\% rò rỉ dữ liệu giữa các tập, từ đó sinh ra hai bộ dữ liệu dùng chung một cách chia:
+Sau khi xử lý làm sạch, loại bỏ 25 ảnh chụp dọc dị biệt và sàng lọc tách bỏ hoàn toàn 5.593 ảnh xe máy, tập dữ liệu chuẩn mực phục vụ huấn luyện và đánh giá của đề tài gồm đúng \textbf{31.679 ảnh xe ô tô} (19.061 ảnh biển 1 dòng và 12.618 ảnh biển 2 dòng, tương ứng với 17.704 biển số gốc độc lập). Dữ liệu được phân chia theo danh tính từng chiếc xe (Zero-Leakage Group Split) để đảm bảo 0\% rò rỉ dữ liệu giữa các tập, từ đó sinh ra hai bộ dữ liệu dùng chung một cách chia:
 \begin{enumerate}
-  \item \textbf{Bộ detection:} ảnh gốc kèm tệp nhãn YOLO \texttt{(class, x\_center, y\_center, w, h)} chuẩn hóa về $[0, 1]$, gồm 2 lớp: \texttt{plate\_1row} và \texttt{plate\_2row}.
-  \item \textbf{Bộ nhận dạng ký tự:} ảnh biển số được cắt theo hộp nhãn (thêm lề 3--5\%) kèm chuỗi ký tự đã chuẩn hóa.
+  \item \textbf{Bộ detection:} ảnh gốc kèm tệp nhãn YOLO \texttt{(class, x\_center, y\_center, w, h)} chuẩn hóa về $[0, 1]$ với 1 lớp thống nhất \texttt{license\_plate} (ngoài ra kịch bản chuẩn bị dữ liệu hỗ trợ tùy chọn xuất 2 lớp \texttt{car\_plate\_long}, \texttt{car\_plate\_square} cho nghiên cứu mở rộng).
+  \item \textbf{Bộ nhận dạng ký tự:} ảnh biển số được cắt theo hộp nhãn (thêm lề an toàn 5\%) kèm chuỗi ký tự đã chuẩn hóa.
 \end{enumerate}
 
 \section{Xác định đầu vào, đầu ra và yêu cầu của hệ thống}
 
 \subsection{Đầu vào}
 
-Hệ thống hỗ trợ ba loại đầu vào: ảnh tĩnh tải lên từ máy tính, tệp video và luồng webcam trực tiếp. Hệ thống cần hỗ trợ định dạng phổ biến (JPG, PNG, MP4) và thông báo rõ ràng khi tệp không hợp lệ hoặc không thể xử lý.
+Hệ thống hỗ trợ hai loại đầu vào chính: ảnh tĩnh tải lên từ máy tính và tệp video (hỗ trợ các định dạng phổ biến JPG, PNG, BMP, MP4, AVI), đồng thời có thể mở rộng sang luồng camera trực tiếp; hệ thống thông báo rõ ràng khi tệp không hợp lệ hoặc không thể đọc.
 
 \subsection{Đầu ra}
 
@@ -207,7 +207,7 @@ Hệ thống cần đáp ứng các yêu cầu chức năng cơ bản:
 \begin{enumerate}
   \item Cho phép tải ảnh tĩnh hoặc tệp video đầu vào để thực nghiệm.
   \item Kiểm tra tính hợp lệ của tệp dữ liệu đầu vào.
-  \item Phát hiện vị trí và phân loại loại biển số (1 dòng / 2 dòng).
+  \item Phát hiện chính xác vị trí vùng biển số trong ảnh hoặc từng khung hình video.
   \item Nhận dạng ký tự trên biển và chuẩn hóa theo định dạng biển Việt Nam.
   \item Theo dõi phương tiện và tổng hợp kết quả qua nhiều khung hình với đầu vào video.
   \item Xuất kết quả nhận dạng ra bảng số liệu (CSV), ghi nhận nhật ký phát hiện và kết xuất video trực quan hóa.
@@ -217,9 +217,9 @@ Hệ thống cần đáp ứng các yêu cầu chức năng cơ bản:
 
 \begin{itemize}
   \item \textbf{Độ chính xác:} hạn chế tối đa phát hiện nhầm và đọc sai ký tự; được đo đạc nghiêm ngặt trên tập kiểm thử độc lập (Test set) đã chia tách chống rò rỉ dữ liệu.
-  \item \textbf{Thời gian thực:} xử lý video ở tốc độ cao (đạt trên 200 FPS cho tầng detector) trên máy tính cá nhân của nhóm.
+  \item \textbf{Thời gian thực:} xử lý suy luận nhanh ở tầng detector (trên 200 FPS thuần suy luận GPU cho YOLOv8n với $\text{batch}=4$) trên máy tính cá nhân của nhóm.
   \item \textbf{Khả năng mô-đun hóa:} các thành phần AI được thiết kế độc lập, dễ dàng kiểm thử và tích hợp bằng các kịch bản dòng lệnh (CLI).
-  \item \textbf{Tối ưu tài nguyên:} mô hình gọn nhẹ (YOLOv8n chỉ 6,2 MB), chạy mượt mà trên môi trường cục bộ mà không đòi hỏi hạ tầng máy chủ phức tạp.
+  \item \textbf{Tối ưu tài nguyên:} mô hình gọn nhẹ (YOLOv8n có 3,14 triệu tham số, tệp checkpoint nặng 18,24 MB do chứa trạng thái optimizer; khoảng 6,2 MB khi lược bỏ để suy luận), chạy trên môi trường cục bộ mà không đòi hỏi hạ tầng máy chủ phức tạp.
   \item \textbf{Bảo vệ dữ liệu:} biển số là dữ liệu liên quan đến cá nhân; hệ thống không chia sẻ ảnh hay gửi dữ liệu ra bên ngoài.
 \end{itemize}
 
@@ -235,15 +235,15 @@ OpenCV đảm nhiệm đọc ảnh và video, thay đổi kích thước, cắt 
 
 \subsection{YOLO và RT-DETR -- Phát hiện biển số}
 
-Thư viện Ultralytics cung cấp cùng một giao diện huấn luyện cho các họ mô hình YOLO (YOLO11, YOLO26) và RT-DETR. Do mô hình huấn luyện sẵn trên tập COCO không có lớp biển số, nhóm tinh chỉnh các mô hình này trên tập VNLP đã chuyển đổi.
+Thư viện Ultralytics cung cấp cùng một giao diện huấn luyện cho các họ mô hình YOLO (YOLOv8, YOLO11, YOLO26) và RT-DETR. Do mô hình huấn luyện sẵn trên tập COCO không có lớp biển số, nhóm tinh chỉnh các mô hình này trên tập VNLP đã chuyển đổi.
 
 \subsection{Mô hình nhận dạng ký tự}
 
-Các công cụ OCR tổng quát như Tesseract hay EasyOCR được thiết kế cho văn bản thông thường, thường đọc kém biển số 2 dòng. Nhóm dùng chúng làm mốc so sánh (baseline) và lựa chọn hướng chính là \textbf{huấn luyện mô hình nhận dạng cả biển} trên ảnh biển cắt từ VNLP (CRNN với hàm mất mát CTC, hoặc tinh chỉnh mô hình nhẹ chuyên cho biển số như \texttt{fast-plate-ocr}). Mô hình đọc cả biển trong một lần, không cần tách từng ký tự hay tách dòng.
+Các công cụ OCR cổ điển như Tesseract thường đọc kém biển số 2 dòng hoặc ảnh mờ, ngược sáng. Nhóm lựa chọn tích hợp \textbf{PaddleOCR} (khung sâu PP-OCRv3/v4 trên nền tảng \texttt{PaddlePaddle 2.6.2}, ép chế độ \texttt{lang='en'}) kết hợp tiền xử lý vùng cắt và bộ hậu xử lý định dạng biển Việt Nam. Công cụ này tự động phát hiện và sắp xếp dòng văn bản, đọc tốt cả biển 1 dòng lẫn 2 dòng mà không phải huấn luyện OCR từ đầu. Hướng huấn luyện mô hình chuyên biệt nội bộ trên tập \texttt{vnlp\_ocr} (như CRNN-CTC hay \texttt{fast-plate-ocr}) cùng các đối sánh như EasyOCR được đặt ở phạm vi khảo sát tài liệu và hướng phát triển mở rộng.
 
 \subsection{Đóng gói kịch bản thực thi và suy luận}
 
-Hệ thống được đóng gói dưới dạng các kịch bản Python độc lập (CLI scripts) phục vụ kiểm thử và nghiên cứu thực nghiệm: \texttt{demo\_single\_image.py} cho nhận diện ảnh đơn, \texttt{run\_video\_pipeline.py} cho đường ống video kèm tracking và voting, \texttt{batch\_analyze.py} cho đánh giá hàng loạt trên tập test. Mô hình được hỗ trợ xuất sang định dạng ONNX Runtime để tối ưu hóa tốc độ suy luận.
+Hệ thống được đóng gói dưới dạng các kịch bản Python độc lập (CLI scripts) phục vụ kiểm thử và nghiên cứu thực nghiệm: \texttt{prepare\_dataset.py}, \texttt{demo\_single\_image.py}, \texttt{run\_video\_pipeline.py}, \texttt{batch\_analyze.py}, và \texttt{eval\_detectors.py}. Nền tảng cài đặt bổ sung \texttt{onnxruntime} phục vụ định hướng tối ưu hóa suy luận cho các mô hình đã chọn.
 
 \subsection{Giải pháp tổng thể}
 
@@ -251,9 +251,9 @@ Giải pháp được lựa chọn là quy trình nhiều bước:
 
 \begin{enumerate}
   \item \textbf{Tiếp nhận đầu vào:} ảnh tĩnh hoặc tệp video.
-  \item \textbf{Phát hiện biển số:} mô hình phát hiện trả về hộp biển và loại biển.
-  \item \textbf{Cắt và chuẩn hóa:} cắt vùng biển có thêm lề, đổi kích thước theo loại biển.
-  \item \textbf{Nhận dạng ký tự:} mô hình nhận dạng trả về chuỗi và độ tin cậy.
+  \item \textbf{Phát hiện biển số:} mô hình phát hiện trả về hộp bao biển số và độ tin cậy.
+  \item \textbf{Cắt và tiền xử lý:} cắt vùng biển có mở rộng lề an toàn (3--6\%) và sinh biến thể tăng cường tương phản khi cần.
+  \item \textbf{Nhận dạng ký tự:} PaddleOCR trả về từng dòng văn bản kèm độ tin cậy, sau đó được sắp xếp không gian và ghép chuỗi.
   \item \textbf{Hậu xử lý:} kiểm tra và sửa theo định dạng biển Việt Nam.
   \item \textbf{Theo dõi và tổng hợp (với video):} gán mã cho từng xe, bỏ phiếu kết quả qua nhiều khung hình.
   \item \textbf{Hiển thị và lưu kết quả.}

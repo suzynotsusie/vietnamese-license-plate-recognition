@@ -22,15 +22,15 @@ def generate_visualizations():
     dataset_img_dir.mkdir(parents=True, exist_ok=True)
 
     # =========================================================================
-    # 1. SO SÁNH 5 MÔ HÌNH: ĐÁNH ĐỔI TỐC ĐỘ (FPS) VS mAP50-95 (LARGE FORMAT)
+    # 1. SO SÁNH 5 MÔ HÌNH: ĐÁNH ĐỔI TỐC ĐỘ (FPS) VS mAP50-95 (SỐ LIỆU ĐO ĐẠC 3.211 ẢNH TEST)
     # =========================================================================
     models_data = {
         'Model': ['YOLOv8n', 'YOLOv8s', 'RT-DETR', 'YOLO11s', 'YOLO26s'],
-        'mAP50_95': [79.04, 79.95, 75.57, 79.84, 79.87],
-        'Inference_ms': [3.82, 7.89, 35.32, 7.51, 7.73],
-        'FPS': [261.8, 126.7, 28.3, 133.2, 129.3],
+        'mAP50_95': [78.79, 79.95, 75.57, 79.85, 79.87],
+        'Inference_ms': [4.63, 8.93, 42.78, 9.42, 9.65],
+        'FPS': [216.0, 112.0, 23.4, 106.1, 103.6],
         'Params_M': [3.14, 11.14, 32.81, 9.43, 9.95],
-        'Size_MB': [6.20, 21.47, 63.15, 18.27, 57.42],
+        'Size_MB': [18.24, 21.47, 63.15, 18.27, 57.42],
         'Marker': ['o', 's', 'v', 'D', '^'],
         'Color': ['#27AE60', '#2980B9', '#C0392B', '#D35400', '#8E44AD'],
         'EdgeColor': ['#196F3D', '#1B4F72', '#78281F', '#873600', '#512E5F']
@@ -41,35 +41,25 @@ def generate_visualizations():
     fig, ax = plt.subplots(figsize=(10.5, 7.2), dpi=300)
     fig.patch.set_facecolor('#FFFFFF')
 
-    # Shaded optimal real-time zone (>200 FPS)
-    ax.axvspan(1.5, 6.0, facecolor='#EAF8F0', edgecolor='#27AE60', linestyle='--', linewidth=1.5, alpha=0.9,
+    # Shaded optimal real-time zone (>200 FPS, <5 ms/ảnh)
+    ax.axvspan(1.5, 6.8, facecolor='#EAF8F0', edgecolor='#27AE60', linestyle='--', linewidth=1.5, alpha=0.9,
               label='Vùng tối ưu thời gian thực (>200 FPS, <5 ms/ảnh)')
 
-    # Carefully calibrated offsets so large font boxes never collide
+    # Offsets đặt ở tọa độ đo thật, bảo đảm hộp chú thích không đè nhau
     text_offsets = {
-        'YOLOv8n': (2.2, -0.75),
-        'YOLOv8s': (2.6, 0.60),
-        'YOLO11s': (-8.2, 0.60),
-        'YOLO26s': (2.6, -0.75),
-        'RT-DETR': (-8.5, 0.95)
-    }
-
-    # Distinct geometric coordinates for tight cluster
-    visual_coords = {
-        'YOLOv8n': (3.82, 79.04),
-        'YOLO11s': (7.25, 79.80),
-        'YOLO26s': (7.73, 79.62),
-        'YOLOv8s': (8.20, 80.08),
-        'RT-DETR': (35.32, 75.57)
+        'YOLOv8n': (-2.2, -2.55),
+        'YOLOv8s': (3.8, 0.72),
+        'YOLO11s': (10.8, -0.25),
+        'YOLO26s': (6.8, -1.55),
+        'RT-DETR': (-12.5, 1.25)
     }
 
     draw_order = [2, 1, 3, 4, 0] # RT-DETR, v8s, 11s, 26s, v8n
     for i in draw_order:
         row = df_m.iloc[i]
         m_name = row['Model']
-        vx, vy = visual_coords[m_name]
+        vx, vy = float(row['Inference_ms']), float(row['mAP50_95'])
         
-        # Large crisp markers
         m_size = 210 if m_name == 'YOLOv8n' else (240 if m_name == 'RT-DETR' else 175)
         ax.scatter(vx, vy, s=m_size,
                    marker=row['Marker'], color=row['Color'], edgecolors='#000000', linewidth=1.8,
@@ -77,7 +67,6 @@ def generate_visualizations():
 
         dx, dy = text_offsets[m_name]
         
-        # Highlight selected model YOLOv8n with a badge
         is_selected = (m_name == 'YOLOv8n')
         bbox_style = dict(boxstyle='round,pad=0.42',
                           facecolor='#FFFFFF' if not is_selected else '#FEF9E7',
@@ -93,16 +82,16 @@ def generate_visualizations():
                     arrowprops=dict(arrowstyle="->", color=row['Color'], lw=1.8),
                     zorder=12)
 
-    ax.set_title('ĐÁNH ĐỔI HIỆU NĂNG 5 MÔ HÌNH PHÁT HIỆN BIỂN SỐ\n(Thời gian suy luận vs Độ khớp hộp bao mAP50-95)',
+    ax.set_title('ĐÁNH ĐỔI HIỆU NĂNG 5 MÔ HÌNH PHÁT HIỆN BIỂN SỐ (3.211 ẢNH TEST)\n(Thời gian suy luận vs Độ khớp hộp bao mAP50-95)',
                  fontsize=14.5, fontweight='bold', pad=15, color='#000000')
-    ax.set_xlabel('Thời gian suy luận trên GPU RTX 3050 Ti (ms / ảnh)  → Càng nhỏ suy luận càng nhanh',
-                  fontsize=12.5, fontweight='bold')
+    ax.set_xlabel('Thời gian suy luận trên GPU RTX 3050 Laptop (ms / ảnh, batch=4)  → Càng nhỏ càng nhanh',
+                  fontsize=12.0, fontweight='bold')
     ax.set_ylabel('mAP@0.50:0.95 (%)  → Càng cao định vị hộp càng chuẩn xác',
                   fontsize=12.5, fontweight='bold')
     ax.tick_params(axis='both', which='major', labelsize=11.8)
     ax.grid(True, linestyle=':', color='#AAAAAA', alpha=0.7)
-    ax.set_ylim(74.4, 81.4)
-    ax.set_xlim(0.8, 39.8)
+    ax.set_ylim(74.4, 81.6)
+    ax.set_xlim(1.0, 47.0)
 
     for spine in ax.spines.values():
         spine.set_color('#000000')

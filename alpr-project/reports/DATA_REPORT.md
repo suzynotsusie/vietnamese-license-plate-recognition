@@ -33,11 +33,11 @@ Hệ thống được cấu hình tự động nhận diện và đọc dữ li�
 | `two_rows_label_xe_may` | 5.593 | **5.593** | 2 dòng | Xe máy | Camera IP phía sau xe máy |
 | **Tổng cộng** | **37.297** | **37.272** | - | - | **Loại bỏ 25 ảnh chụp dọc dị biệt** |
 
-* **Kích thước ảnh thực tế:**
+* **Kích thước ảnh thực tế (37.297 ảnh):**
   * 31.676 ảnh $640 \times 480$
   * 3.715 ảnh $640 \times 352$
   * 1.878 ảnh $640 \times 360$
-  * 1 ảnh $611 \times 437$
+  * 1 ảnh $611 \times 437$, 1 ảnh $622 \times 437$, 1 ảnh $5152 \times 3864$
   * 25 ảnh $480 \times 640$ (ảnh chụp dọc dị biệt, đã được loại bỏ).
 * **Quy cách nhãn:** Tọa độ trong tên file là **$(x_1, y_1, x_2, y_2)$** (hai góc đối diện: góc trên-trái và góc dưới-phải), **không phải** $(x, y, w, h)$ như tài liệu gốc mô tả.
 
@@ -49,8 +49,8 @@ Hệ thống được cấu hình tự động nhận diện và đọc dữ li�
 ## 3. Các vấn đề phát hiện và giải pháp xử lý
 
 ### 3.1 Cùng một xe xuất hiện ở nhiều ảnh (Rò rỉ dữ liệu - Data Leakage)
-* **Thực trạng:** Chỉ có **20.911 biển số khác nhau** cho 37.297 ảnh gốc (và khoảng 17.708 đến 20.448 xe ô tô độc lập).
-* **10.465 biển xuất hiện ở cả `one_row` và `two_rows` (tương đương 73.56% ô tô):** Cùng một chiếc ô tô được chụp cả biển trước (1 dòng) lẫn biển sau (2 dòng).
+* **Thực trạng:** Có **20.912 nhóm biển số chuẩn hóa** cho 37.297 ảnh gốc (riêng tập ô tô có **17.704 biển gốc** / **17.687 nhóm chuẩn hóa**).
+* **10.465 biển xuất hiện ở cả `one_row` và `two_rows` (23.355/31.704 ảnh, tương đương 73,67% ảnh ô tô):** Cùng một chiếc ô tô được chụp cả biển trước (1 dòng) lẫn biển sau (2 dòng).
 * **29.304 ảnh (78.6%)** có biển số xuất hiện lặp lại $\ge 2$ lần.
 * **Nguy cơ nếu chia ngẫu nhiên (Random Split 80/10/10):** Khoảng **65.7%** ảnh trong tập test/val sẽ có biển số từng xuất hiện trong tập train. Khi đó mô hình OCR và Detector sẽ bị hiện tượng học vẹt (overfitting/memorization), làm độ đo bị thổi phồng giả tạo (điểm kiểm thử cao nhưng ra thực tế nhận diện sai).
 * **Giải pháp:** **Chia theo danh tính từng chiếc xe (Group Split theo Unique Plate ID)**. Toàn bộ ảnh của cùng một xe (cả đầu và đuôi) bắt buộc vào chung một tập duy nhất.
@@ -68,8 +68,8 @@ Lọc bằng biểu thức chính quy theo quy chuẩn biển số Việt Nam ph
 * Giữ ký tự `D` trong từ điển OCR để nhận diện xe máy điện biển `MD` (`MĐ`).
 
 ### 3.4 Lệch phân bố địa phương
-* Mã tỉnh 36 (Thanh Hóa) chiếm 74.2% toàn bộ tập dữ liệu (khoảng 87% nhóm ô tô).
-* Sau khi chia tập: Tập test có hơn 900 ảnh không thuộc mã 36, đảm bảo đánh giá độc lập năng lực tổng quát hóa của mô hình trên các tỉnh thành khác.
+* Mã tỉnh 36 (Thanh Hóa) chiếm **74,20%** toàn bộ tập dữ liệu 37.297 ảnh (và **86,71%** nếu chỉ tính trên tập ô tô 31.704 ảnh: 27.490/31.704).
+* Sau khi chia tập: Tập test có đủ ảnh thuộc các tỉnh thành ngoài mã 36, bảo đảm đánh giá độc lập năng lực tổng quát hóa của mô hình.
 
 ### 3.5 Phát hiện & Loại bỏ 25 ảnh chụp dọc dị biệt ($480 \times 640$, $H > W$)
 * **Bản chất vấn đề:** Trong toàn bộ 37.297 ảnh, có đúng 25 ảnh người chụp quay dọc điện thoại/camera ($480 \times 640$). Tác giả bộ dữ liệu gốc khi gán nhãn đã bị tráo đổi trục tọa độ hoặc xoay ngang ảnh nhưng quên xoay nhãn, dẫn đến bounding box nằm ngang ($x_2 = 480$) cắt ngang thân xe thay vì bao quanh biển số.
@@ -89,15 +89,15 @@ Lọc bằng biểu thức chính quy theo quy chuẩn biển số Việt Nam ph
 | **Tổng cộng** | **37.272** | **19.061** | **12.618** | **5.593** | **74.2%** |
 
 ### 4.2 Nhánh chuyên biệt Ô tô (31.679 ảnh sạch)
-Khi tập trung vào bài toán nhận diện biển số ô tô:
+Khi tập trung vào bài toán nhận diện biển số ô tô (phần huấn luyện & kiểm thử chính):
 
 * **Tổng số lượng:** **31.679 ảnh** (19.061 biển dài + 12.618 biển vuông).
-* **Phân chia theo Group Split theo Unique Plates:**
-  * **Tập Train (Huấn luyện):** **25.332 ảnh** (~80%) kèm nhãn chuẩn hóa YOLO.
-  * **Tập Validation (Kiểm định):** **3.136 ảnh** (~10%) kèm nhãn chuẩn hóa YOLO.
-  * **Tập Test (Kiểm thử độc lập):** **3.211 ảnh** (~10%) kèm nhãn chuẩn hóa YOLO.
+* **Phân chia theo Group Split theo Unique Plates (khớp bộ huấn luyện/đánh giá 5 mô hình):**
+  * **Tập Train (Huấn luyện):** **25.332 ảnh** (15.260 biển 1 dòng + 10.072 biển 2 dòng, 79,96%)
+  * **Tập Validation (Kiểm định):** **3.136 ảnh** (1.873 biển 1 dòng + 1.263 biển 2 dòng, 9,90%)
+  * **Tập Test (Kiểm thử độc lập):** **3.211 ảnh** (1.928 biển 1 dòng + 1.283 biển 2 dòng, 10,14%)
   *(Tổng: $25.332 + 3.136 + 3.211 = 31.679$ ảnh).*
-* **Độ rò rỉ ranh giới (Data Leakage):** **0.00%** (không có bất kỳ chiếc xe nào vừa nằm ở Train vừa nằm ở Val/Test).
+* **Độ rò rỉ ranh giới (Data Leakage):** **0,00%** (không có bất kỳ biển số nào vừa nằm ở Train vừa nằm ở Val/Test). *(Nhánh quickstart `data/VNLP_detection` tạo một phép chia độc lập khác gồm 25.365 / 3.160 / 3.154 ảnh cũng đạt 0,00% rò rỉ).*
 
 ---
 

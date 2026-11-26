@@ -1,0 +1,52 @@
+[
+  {
+    "model": "bestrtdetr",
+    "checkpoint_mb": 63.15,
+    "parameters": 32808131,
+    "precision": 0.975306,
+    "recall": 0.996304,
+    "map50": 0.984026,
+    "map50_95": 0.755736,
+    "inference_ms": 42.776
+  },
+  {
+    "model": "bestyolo11s",
+    "checkpoint_mb": 18.27,
+    "parameters": 9428179,
+    "precision": 0.999978,
+    "recall": 1.0,
+    "map50": 0.995,
+    "map50_95": 0.79853,
+    "inference_ms": 9.421
+  },
+  {
+    "model": "bestyolo26s",
+    "checkpoint_mb": 57.42,
+    "parameters": 9948638,
+    "precision": 0.999657,
+    "recall": 1.0,
+    "map50": 0.995,
+    "map50_95": 0.798698,
+    "inference_ms": 9.648
+  },
+  {
+    "model": "yolov8n",
+    "checkpoint_mb": 18.24,
+    "parameters": 3138003,
+    "precision": 0.999665,
+    "recall": 1.0,
+    "map50": 0.995,
+    "map50_95": 0.787881,
+    "inference_ms": 4.631
+  },
+  {
+    "model": "yolov8s",
+    "checkpoint_mb": 21.47,
+    "parameters": 11135987,
+    "precision": 0.999676,
+    "recall": 1.0,
+    "map50": 0.995,
+    "map50_95": 0.799454,
+    "inference_ms": 8.93
+  }
+]

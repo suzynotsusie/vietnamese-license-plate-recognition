@@ -53,12 +53,11 @@ def parse_ground_truth(filename: str, img_w: int = None, img_h: int = None):
         _, _, row_code, raw_plate, c1, c2, c3, c4 = m_vnlp.groups()
         gt_plate = normalize_text(raw_plate)
         
-        # Nhận diện phân loại xe máy vs ô tô
-        is_moto = bool(re.match(r"^\d{2}[A-Z][A-Z0-9]\d{4,5}$", gt_plate))
-        if is_moto:
-            row_type = "Xe máy (2 dòng)"
-        elif row_code == "0":
+        # Nhận diện phân loại theo chuẩn VNLP (row_code=1 là 1 dòng dài, row_code=0 là 2 dòng)
+        if row_code == "1":
             row_type = "Ô tô (1 dòng dài)"
+        elif re.match(r"^\d{2}[A-Z][A-Z0-9]\d{5}$", gt_plate) and (len(gt_plate) == 9 and gt_plate[3].isdigit()):
+            row_type = "Xe máy (2 dòng)"
         else:
             row_type = "Ô tô (2 dòng vuông)"
 
@@ -765,7 +764,7 @@ def main():
         results=all_results,
         output_dir=output_path,
         report_file=report_file,
-        model_name="YOLOv8s Detector (best.pt) + PaddleOCR",
+        model_name=f"{Path(args.model).name} + PaddleOCR",
         input_folder_str=str(input_path)
     )
 

@@ -20,7 +20,7 @@ Từ những lý do trên, nhóm lựa chọn đề tài “Hệ thống nhận 
 
 \subsection{Mục tiêu tổng quát}
 
-Mục tiêu tổng quát của đề tài là nghiên cứu, thiết kế và xây dựng hệ thống nhận dạng biển số xe ô tô Việt Nam từ ảnh, video và camera theo thời gian thực, bằng cách kết hợp các mô hình phát hiện đối tượng, nhận dạng ký tự và theo dõi đối tượng.
+Mục tiêu tổng quát của đề tài là nghiên cứu, thiết kế và xây dựng hệ thống nhận dạng biển số xe ô tô Việt Nam từ ảnh tĩnh và tệp video, bằng cách kết hợp các mô hình phát hiện đối tượng, nhận dạng ký tự và theo dõi đối tượng đa khung hình.
 
 Hệ thống hướng đến khả năng tự động xác định vị trí biển số trong hình ảnh, trích xuất vùng biển số, nhận dạng các ký tự và trả về kết quả dưới dạng văn bản. Qua đó, đề tài minh họa khả năng ứng dụng trí tuệ nhân tạo trong việc tự động hóa quá trình thu thập thông tin phương tiện giao thông.
 
@@ -84,7 +84,7 @@ Kết quả được hiển thị cho người dùng để kiểm tra. Nếu kh�
 \noindent\textbf{Về công nghệ:}
 \nopagebreak
 
-Nhóm sử dụng Python, PyTorch và thư viện Ultralytics (YOLO, RT-DETR, ByteTrack) cho phát hiện và theo dõi; PaddleOCR và các kỹ thuật tiền xử lý thích ứng cho nhận dạng ký tự; OpenCV và ONNX Runtime cho xử lý ảnh và tối ưu suy luận. Huấn luyện và thực nghiệm được thực hiện trên máy tính cá nhân có GPU và Kaggle.
+Nhóm sử dụng Python, PyTorch và thư viện Ultralytics (YOLO, RT-DETR, ByteTrack) cho phát hiện và theo dõi; PaddleOCR và các kỹ thuật tiền xử lý thích ứng cho nhận dạng ký tự; OpenCV cho xử lý ảnh/video và ONNX Runtime cho định hướng tối ưu hóa suy luận. Huấn luyện và thực nghiệm được thực hiện trên máy tính cá nhân có GPU và Kaggle.
 
 Việc lựa chọn phiên bản thư viện, mô hình cụ thể và cấu hình thực nghiệm sẽ được quyết định trong quá trình triển khai.
 
@@ -131,7 +131,7 @@ Cần lưu ý rằng các ứng dụng trên là khả năng mở rộng của c
 
 Sau khi hoàn thành phiên bản nhận dạng biển số từ ảnh tĩnh, hệ thống có thể được mở rộng theo nhiều hướng.
 
-Thứ nhất, phát triển giao diện ứng dụng web hoặc ứng dụng di động hoàn chỉnh để cung cấp trải nghiệm tương tác trực quan cho người dùng cuối.
+Thứ nhất, tối ưu hóa tốc độ suy luận thời gian thực trên CPU thông qua xuất mô hình sang định dạng ONNX Runtime / TensorRT và tối ưu luồng xử lý video liên tục.
 
 Thứ hai, xây dựng cơ sở dữ liệu lưu trữ biển số đã nhận dạng, thời gian ghi nhận và ảnh tương ứng, đồng thời bổ sung chức năng tìm kiếm và thống kê.
 
