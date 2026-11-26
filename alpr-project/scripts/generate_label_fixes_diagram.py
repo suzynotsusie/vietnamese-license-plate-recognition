@@ -1,18 +1,33 @@
+import sys
 import pandas as pd
 import numpy as np
 from pathlib import Path
 import cv2
 import matplotlib.pyplot as plt
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = PROJECT_ROOT.parent
+if str(PROJECT_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from alpr.paths import load_paths, resolve_vnlp_detection_dir
+
 # Configure Times New Roman typography for academic presentation
 plt.rcParams['font.family'] = 'Times New Roman'
 plt.rcParams['mathtext.fontset'] = 'stix'
 
+
 def generate_super_legible_diagram():
-    csv_path = Path("D:/vietnamese-license-plate-recognition/alpr-project/data/labels/label_fixes.csv")
-    vnlp_root = Path("E:/vietnamese-license-plate-recognition/VNLP")
-    output_png = Path("D:/vietnamese-license-plate-recognition/bao_cao/images/dataset/vnlp_label_fixes.png")
-    output_pdf = Path("D:/vietnamese-license-plate-recognition/bao_cao/images/dataset/vnlp_label_fixes.pdf")
+    paths = load_paths(verbose=False)
+    csv_path = PROJECT_ROOT / "data" / "labels" / "label_fixes.csv"
+    vnlp_det_dir = resolve_vnlp_detection_dir(paths["vnlp_root"])
+    report_img_dir = (
+        REPO_ROOT / "bao_cao" / "images" / "dataset"
+        if (REPO_ROOT / "bao_cao").is_dir()
+        else PROJECT_ROOT / "reports" / "figures"
+    )
+    output_png = report_img_dir / "vnlp_label_fixes.png"
+    output_pdf = report_img_dir / "vnlp_label_fixes.pdf"
 
     df = pd.read_csv(csv_path)
     fixed_df = df[df['status'] == 'fixed'].copy().reset_index(drop=True)
@@ -36,9 +51,10 @@ def generate_super_legible_diagram():
         if idx < num_items:
             row = fixed_df.iloc[idx]
             rp = row['rel_path'].lstrip('/\\')
-            img_p = vnlp_root / rp
+            sub_rp = rp[len('detection/'):] if rp.startswith('detection/') else rp
+            img_p = vnlp_det_dir / sub_rp
             if not img_p.exists():
-                img_p = vnlp_root / 'detection' / rp
+                img_p = paths["vnlp_root"] / rp
 
             img = cv2.imread(str(img_p))
             if img is not None:

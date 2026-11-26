@@ -19,60 +19,88 @@ D:\vietnamese-license-plate-recognition\
     ├── configs\                            # Cấu hình ByteTrack, Adaptive Voting, Dataset
     │   ├── bytetrack_custom.yaml
     │   └── video_pipeline_config.json
-    ├── weights\                            # Các checkpoint mô hình (.pt) - được Git ignore
-    │   ├── yolov8n.pt                      # Mô hình chuẩn (nhẹ nhất: 6.2MB, 3.8ms)
-    │   ├── yolov8s.pt                      # Mô hình độ chính xác cao (mAP50-95: 79.95%)
-    │   ├── bestrtdetr.pt                   # Transformer detector
-    │   ├── bestyolo11s.pt                  # Thế hệ YOLO11
-    │   └── bestyolo26s.pt                  # Thế hệ YOLO26
+    ├── weights\                            # Các checkpoint mô hình (.pt)
+    │   ├── yolov8n.pt                      # Mô hình chuẩn nhẹ nhất
+    │   ├── yolov8s.pt                      # Mô hình độ chính xác cao
+    │   ├── bestrtdetr.pt                   # Transformer detector (RT-DETR)
+    │   ├── bestyolo11s.pt                  # Thế hệ YOLO11s
+    │   └── bestyolo26s.pt                  # Thế hệ YOLO26s
     ├── src\alpr\                           # Thư viện dùng chung (core package)
-    │   ├── paths.py                        # Quản lý đường dẫn tập trung
-    │   └── plate_format.py                 # Chuẩn hóa & regex biển số xe Việt Nam
-    ├── scripts\                            # Các script chạy thực thi
+    │   ├── paths.py                        # Quản lý đường dẫn tập trung (config.json / env vars)
+    │   ├── plate_format.py                 # Chuẩn hóa & regex biển số xe Việt Nam
+    │   └── ocr_engine.py                   # Bộ bọc PaddleOCR 2.x/3.x + hậu xử lý biển số
+    ├── scripts\                            # Các script CLI độc lập
+    │   ├── check_env.py                    # Kiểm tra Python, CUDA, thư viện và đường dẫn
+    │   ├── check_dataset.py                # Kiểm tra toàn vẹn VNLP gốc & bộ YOLO (chống rò rỉ)
+    │   ├── prepare_dataset.py              # Tạo bộ YOLO Zero-Leakage từ VNLP gốc
     │   ├── demo_single_image.py            # Nhận diện biển số trên ảnh đơn
-    │   ├── run_video_pipeline.py           # Pipeline hoàn chỉnh trên Video (Tracking + Voting)
-    │   ├── batch_analyze.py                # Đánh giá hàng loạt trên tập test (CER, IoU, Accuracy)
-    │   ├── train_yolov8n.py                # Huấn luyện YOLOv8n
-    │   └── train_yolov8s.py                # Huấn luyện YOLOv8s
+    │   ├── run_video_pipeline.py           # Pipeline Video (YOLO + ByteTrack + PaddleOCR + Voting)
+    │   ├── batch_analyze.py                # Đánh giá hàng loạt trên thư mục ảnh (CER, IoU, Acc)
+    │   ├── train_yolo.py                   # Huấn luyện chung YOLO / RT-DETR
+    │   ├── train_yolov8n.py                # Wrapper huấn luyện YOLOv8n
+    │   ├── train_yolov8s.py                # Wrapper huấn luyện YOLOv8s
+    │   └── eval_detectors.py               # Đối sánh các checkpoint trên tập test/val
     ├── reports\                            # Báo cáo thực nghiệm, bảng đối sánh, CSV logs
     │   ├── plate_results.csv               # Kết quả biển số nhận diện theo Track ID
     │   ├── track_fragmentation.csv         # Phân tích đứt gãy tracking
     │   ├── video_run_summary.txt           # Tổng kết hiệu năng chạy video
     │   └── figures\                        # Hình ảnh minh họa kết quả
-    ├── data\samples\                       # Ảnh mẫu test nhanh
+    ├── data\samples\                       # Ảnh mẫu ô tô (1 dòng & 2 dòng) để test nhanh
     ├── notebooks\                          # 00 đến 03: phân tích & tiền xử lý dataset VNLP (https://github.com/fict-labs/VNLP)
     └── requirements.txt                    # Danh sách thư viện Python
 ```
 
 ---
 
-## Cài đặt môi trường
+## Cài đặt môi trường & kiểm tra
 
 ```powershell
 cd D:\vietnamese-license-plate-recognition\alpr-project
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+python scripts/check_env.py
+```
+
+Cấu hình đường dẫn VNLP gốc trong `config.json` (hoặc đặt biến môi trường `VNLP_ROOT`):
+```json
+{
+  "vnlp_root": "E:/vietnamese-license-plate-recognition/VNLP",
+  "datasets_dir": "E:/vietnamese-license-plate-recognition/datasets"
+}
 ```
 
 ---
 
 ## Hướng dẫn chạy
 
-### 1. Nhận diện trên một ảnh đơn
+### 1. Kiểm tra & tạo bộ dữ liệu YOLO từ VNLP gốc (Zero-Leakage)
 ```powershell
-python scripts/demo_single_image.py --image data/samples/2_117_0_29T153052_421_145_551_278.jpg --model weights/yolov8n.pt
+python scripts/check_dataset.py --vnlp-root "E:/vietnamese-license-plate-recognition/VNLP"
+python scripts/prepare_dataset.py --vnlp-root "E:/vietnamese-license-plate-recognition/VNLP" --vehicle car --num-classes 1 --dry-run
 ```
 
-### 2. Chạy Pipeline Video hoàn chỉnh (YOLO + ByteTrack + PaddleOCR + Voting)
+### 2. Nhận diện trên một ảnh đơn
 ```powershell
-python scripts/run_video_pipeline.py --video "E:/LicensePlateAI/car_video8.mp4" --model weights/yolov8n.pt --save-video
+python scripts/demo_single_image.py --image data/samples/1_1010_1_36A38587_102_344_227_413.jpg --model weights/yolov8n.pt
+```
+
+### 3. Đánh giá hàng loạt (Batch Evaluation) trên thư mục ảnh
+```powershell
+python scripts/batch_analyze.py --input-dir data/samples --model weights/yolov8n.pt
+```
+
+### 4. Chạy Pipeline Video (YOLO + ByteTrack + PaddleOCR + Adaptive Voting)
+```powershell
+python scripts/run_video_pipeline.py --video "path/to/video.mp4" --model weights/yolov8n.pt --save-video
 ```
 Kết quả được xuất ra:
-- `reports/plate_results.csv`: Danh sách biển số và trạng thái (CONFIRMED / PROVISIONAL).
-- `reports/result_<video_name>.mp4`: Video trực quan hóa có bounding box và biển số hiển thị.
+- `reports/video_run/plate_results.csv`: Danh sách biển số và trạng thái (`CONFIRMED_MULTI_FRAME`, `CONFIRMED_SINGLE_FRAME`, `PROVISIONAL_SINGLE_FRAME`, `UNCONFIRMED`).
+- `reports/video_run/track_fragmentation.csv`: Chẩn đoán đứt gãy Track ID.
+- `reports/video_run/result_<video_name>.mp4`: Video trực quan hóa có bounding box và biển số hiển thị.
 
-### 3. Đánh giá hàng loạt (Batch Evaluation) trên tập test
+### 5. Huấn luyện & đánh giá mô hình Detection
 ```powershell
-python scripts/batch_analyze.py --model weights/yolov8n.pt --dataset "E:/vietnamese-license-plate-recognition/datasets/vnlp_det"
+python scripts/train_yolo.py --model yolov8n.pt --epochs 100 --dry-run
+python scripts/eval_detectors.py --split test --dry-run
 ```

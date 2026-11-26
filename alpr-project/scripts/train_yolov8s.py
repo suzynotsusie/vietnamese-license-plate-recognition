@@ -1,65 +1,20 @@
+"""Wrapper huấn luyện YOLOv8s (chuyển tiếp tham số sang train_yolo.py)."""
+from __future__ import annotations
 
-from ultralytics import YOLO
-import torch
-import time
+import sys
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from train_yolo import parse_args, run_training
 
 
-def main():
-
-    # 1. Kiểm tra GPU
-    print("CUDA available:", torch.cuda.is_available())
-
-    if torch.cuda.is_available():
-        print("GPU:", torch.cuda.get_device_name(0))
-    else:
-        print("Không tìm thấy GPU!")
-        return
-
-    # 2. Tải mô hình YOLOv8s pretrained
-    print("\nLoading YOLOv8s...")
-    model = YOLO("yolov8s.pt")
-
-    # 3. Bắt đầu tính thời gian
-    start_time = time.time()
-
-    # 4. Huấn luyện mô hình
-    print("\nStarting YOLOv8s training...")
-
-    model.train(
-        data="dataset/data.yaml",
-
-        epochs=100,
-        imgsz=640,
-        batch=2,
-
-        device=0,
-        workers=2,
-
-        patience=20,
-
-        project="runs",
-        name="yolov8s",
-
-        save=True,
-        plots=True,
-
-        pretrained=True
-    )
-
-    # 5. Tính thời gian huấn luyện
-    end_time = time.time()
-    total_time = (end_time - start_time) / 3600
-
-    print("\nTraining completed!")
-    print("Total training time:", round(total_time, 2), "hours")
-
-    # 6. Hiển thị vị trí lưu mô hình
-    print("\nBest model:")
-    print("runs/yolov8s/weights/best.pt")
-
-    print("\nLast model:")
-    print("runs/yolov8s/weights/last.pt")
+def main() -> int:
+    args = parse_args(default_model="yolov8s.pt", default_name="yolov8s")
+    return run_training(args)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

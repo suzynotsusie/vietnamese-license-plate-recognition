@@ -185,7 +185,13 @@ def create_stages_diagram():
         current_y -= (stage_h + gap)
 
     # Save paths
-    target_dir = Path("D:/vietnamese-license-plate-recognition/bao_cao/images/dataset")
+    project_root = Path(__file__).resolve().parents[1]
+    repo_root = project_root.parent
+    target_dir = (
+        repo_root / "bao_cao" / "images" / "dataset"
+        if (repo_root / "bao_cao").is_dir()
+        else project_root / "reports" / "figures"
+    )
     target_dir.mkdir(parents=True, exist_ok=True)
     output_png = target_dir / "alpr_detailed_pipeline_stages.png"
     output_pdf = target_dir / "alpr_detailed_pipeline_stages.pdf"

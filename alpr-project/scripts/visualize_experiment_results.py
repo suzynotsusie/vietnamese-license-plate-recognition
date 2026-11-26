@@ -9,9 +9,15 @@ plt.rcParams['font.size'] = 12.0
 plt.rcParams['mathtext.fontset'] = 'stix'
 
 def generate_visualizations():
-    reports_dir = Path("D:/vietnamese-license-plate-recognition/alpr-project/reports")
+    project_root = Path(__file__).resolve().parents[1]
+    repo_root = project_root.parent
+    reports_dir = project_root / "reports"
     figures_dir = reports_dir / "figures"
-    dataset_img_dir = Path("D:/vietnamese-license-plate-recognition/bao_cao/images/dataset")
+    dataset_img_dir = (
+        repo_root / "bao_cao" / "images" / "dataset"
+        if (repo_root / "bao_cao").is_dir()
+        else figures_dir
+    )
     figures_dir.mkdir(parents=True, exist_ok=True)
     dataset_img_dir.mkdir(parents=True, exist_ok=True)
 

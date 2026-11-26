@@ -10,55 +10,27 @@ HỆ THỐNG PHÂN TÍCH BIỂN SỐ XE HÀNG LOẠT & TỰ ĐỘNG XUẤT BÁO 
 - Xuất báo cáo Markdown (.md) chi tiết kèm bảng tổng hợp và phân tích lỗi.
 """
 
+import argparse
+import json
 import os
+import re
 import sys
 import time
-import re
-import argparse
-from pathlib import Path
 from datetime import datetime
-import json
+from pathlib import Path
 
-# Import torch trước PaddleOCR để tránh lỗi DLL trên Windows
-import torch
 import cv2
 import numpy as np
-from ultralytics import YOLO
-from paddleocr import PaddleOCR
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SRC_DIR = PROJECT_ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
-# ==============================================================================
-# 1. HÀM CHUẨN HÓA & TRÍCH XUẤT GROUND TRUTH TỪ TÊN FILE
-# ==============================================================================
-
-def normalize_text(raw_text: str) -> str:
-    """Loại bỏ ký tự lạ, chuyển hoa, Đ -> D, bỏ dấu gạch / chấm / khoảng trắng."""
-    if not raw_text:
-        return ""
-    text = raw_text.upper().replace("Đ", "D")
-    return re.sub(r"[^A-Z0-9]", "", text)
-
-
-def format_display_plate(plate_str: str) -> str:
-    """Định dạng chuỗi gọn thành dạng biển số hiển thị (VD: 30A12345 -> 30A-123.45)."""
-    s = normalize_text(plate_str)
-    # Ô tô: 2 số + 1-2 chữ + 4-5 số
-    m_car = re.match(r"^(\d{2}[A-Z]{1,2})(\d{4,5})$", s)
-    if m_car:
-        head, num = m_car.groups()
-        if len(num) == 5:
-            return f"{head}-{num[:3]}.{num[3:]}"
-        return f"{head}-{num}"
-    
-    # Xe máy: 2 số + 1 chữ + 1 chữ/số + 4-5 số
-    m_moto = re.match(r"^(\d{2}[A-Z][A-Z0-9])(\d{4,5})$", s)
-    if m_moto:
-        head, num = m_moto.groups()
-        if len(num) == 5:
-            return f"{head[:2]}-{head[2:]} {num[:3]}.{num[3:]}"
-        return f"{head[:2]}-{head[2:]} {num}"
-        
-    return s
+from alpr.ocr_engine import PaddleOCREngine, postprocess_plate_text, recognize_plate_crop
+from alpr.paths import default_model_path, resolve_project_path
+from alpr.plate_format import display as format_display_plate
+from alpr.plate_format import normalize as normalize_text
 
 
 def parse_ground_truth(filename: str, img_w: int = None, img_h: int = None):
@@ -262,49 +234,47 @@ def calculate_iou(boxA, boxB):
 class ALPRBatchAnalyzer:
     def __init__(
         self,
-        weights_path: str = "runs/detect/runs/yolov8s/weights/best.pt",
+        weights_path: str = "",
         conf_thresh: float = 0.25,
         device: str = None
     ):
+        import torch
+        from ultralytics import YOLO
+
         print("=" * 60)
         print("KHỞI TẠO HỆ THỐNG PHÂN TÍCH BIỂN SỐ XE HÀNG LOẠT (ALPR BATCH)")
         print("=" * 60)
 
         # 1. Chọn Device
-        if device is None:
+        if not device or device == "auto":
             self.device = "0" if torch.cuda.is_available() else "cpu"
         else:
             self.device = device
         print(f"[*] Thiết bị tính toán: {self.device} (CUDA: {torch.cuda.is_available()})")
 
-        # 2. Load Model YOLOv8 (Detector tốt nhất)
-        model_p = Path(weights_path)
-        if not model_p.exists():
-            # Fallback nếu đường dẫn tương đối
-            alt_path = Path(__file__).parent / weights_path
-            if alt_path.exists():
-                weights_path = str(alt_path)
-            else:
-                # Thử tìm best.pt trong các folder runs
-                found = list(Path(__file__).parent.glob("runs/**/best.pt"))
+        # 2. Load Model YOLOv8
+        if weights_path:
+            model_p = resolve_project_path(weights_path, must_exist=True)
+            if not model_p.is_file():
+                found = sorted((PROJECT_ROOT / "weights").glob("*.pt"))
                 if found:
-                    weights_path = str(found[0])
-                    print(f"[!] Tự động chuyển sang model có sẵn: {weights_path}")
+                    model_p = found[0]
+                    print(f"[!] Không thấy {weights_path}, tự động dùng: {model_p}")
                 else:
                     raise FileNotFoundError(f"Không tìm thấy file trọng số YOLO: {weights_path}")
+        else:
+            model_p = default_model_path("yolov8n.pt")
+            if not model_p.is_file():
+                raise FileNotFoundError(f"Không tìm thấy file trọng số YOLO mặc định: {model_p}")
 
-        print(f"[*] Tải mô hình YOLO: {weights_path}")
-        self.detector = YOLO(weights_path)
+        print(f"[*] Tải mô hình YOLO: {model_p}")
+        self.detector = YOLO(str(model_p))
         self.conf_thresh = conf_thresh
 
-        # 3. Khởi tạo PaddleOCR
-        print("[*] Khởi tạo mô hình OCR: PaddleOCR (Tiếng Anh/Biển số)")
-        self.ocr = PaddleOCR(
-            use_angle_cls=False,
-            lang='en',
-            show_log=False,
-            enable_mkldnn=False
-        )
+        # 3. Khởi tạo PaddleOCR tương thích đa phiên bản (lang='en')
+        use_gpu_ocr = self.device != "cpu" and torch.cuda.is_available()
+        print("[*] Khởi tạo mô hình OCR: PaddleOCR (lang='en')")
+        self.ocr = PaddleOCREngine(lang="en", use_gpu=use_gpu_ocr)
         print("[+] Khởi tạo hoàn tất, sẵn sàng phân tích!")
         print("-" * 60)
 
@@ -384,12 +354,9 @@ class ALPRBatchAnalyzer:
 
             if plate_crop.size > 0:
                 t_ocr_start = time.perf_counter()
-                ocr_out = self.ocr.ocr(plate_crop, cls=False)
+                ocr_info = recognize_plate_crop(self.ocr, plate_crop, vehicle="car", try_variants=True)
                 t_ocr = (time.perf_counter() - t_ocr_start) * 1000.0
-
-                if ocr_out and len(ocr_out) > 0 and ocr_out[0] is not None:
-                    raw_lines = ocr_out[0]
-                    best_plate_pred = postprocess_plate_text(raw_lines)
+                best_plate_pred = ocr_info["normalized"]
 
         t_total = (time.perf_counter() - t_start) * 1000.0
 
@@ -547,6 +514,8 @@ def generate_markdown_report(
         moto_results, car1_results, car2_results = [], [], []
         acc_moto, acc_car1, acc_car2 = 0.0, 0.0, 0.0
 
+    import torch
+
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     md = []
@@ -700,31 +669,42 @@ def generate_markdown_report(
 
 def main():
     parser = argparse.ArgumentParser(description="Chạy phân tích toàn bộ folder ảnh xe và xuất file markdown report.")
-    parser.add_argument("--input-dir", type=str, default="example_images", help="Thư mục chứa các ảnh xe cần phân tích")
-    parser.add_argument("--output-dir", type=str, default=None, help="Thư mục xuất kết quả (ảnh vẽ bounding box, crop, báo cáo)")
-    parser.add_argument("--model", type=str, default="runs/detect/runs/yolov8s/weights/best.pt", help="Đường dẫn trọng số YOLO tốt nhất")
+    parser.add_argument(
+        "--input-dir",
+        type=str,
+        default=str(PROJECT_ROOT / "data" / "samples"),
+        help="Thư mục chứa các ảnh xe cần phân tích",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=str,
+        default=None,
+        help="Thư mục xuất kết quả (ảnh vẽ bounding box, crop, báo cáo)",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=str(default_model_path("yolov8n.pt")),
+        help="Đường dẫn trọng số YOLO (.pt)",
+    )
     parser.add_argument("--conf", type=float, default=0.25, help="Ngưỡng tin cậy của YOLO (mặc định 0.25)")
+    parser.add_argument("--device", type=str, default="auto", help="Thiết bị tính toán (auto, 0, cpu)")
+    parser.add_argument("--max-images", type=int, default=0, help="Giới hạn số ảnh tối đa (0 = toàn bộ)")
     parser.add_argument("--report-name", type=str, default="evaluation_report.md", help="Tên file markdown báo cáo")
 
     args = parser.parse_args()
 
-    # Xử lý đường dẫn
-    base_dir = Path(__file__).resolve().parent
-    input_path = Path(args.input_dir)
-    if not input_path.is_absolute():
-        input_path = base_dir / input_path
-
-    if not input_path.exists():
+    # Xử lý đường dẫn (ưu tiên CWD rồi đến PROJECT_ROOT)
+    input_path = resolve_project_path(args.input_dir, must_exist=True)
+    if not input_path.is_dir():
         print(f"[!] Lỗi: Thư mục đầu vào không tồn tại: {input_path}")
         sys.exit(1)
 
     if args.output_dir:
-        output_path = Path(args.output_dir)
-        if not output_path.is_absolute():
-            output_path = base_dir / output_path
+        output_path = resolve_project_path(args.output_dir, must_exist=False)
     else:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        output_path = base_dir / "runs" / f"batch_report_{timestamp}"
+        output_path = PROJECT_ROOT / "reports" / f"batch_report_{timestamp}"
 
     output_path.mkdir(parents=True, exist_ok=True)
     annotated_dir = output_path / "annotated_images"
@@ -734,7 +714,9 @@ def main():
 
     # Lấy danh sách ảnh hợp lệ
     valid_exts = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
-    image_files = sorted([f for f in input_path.iterdir() if f.suffix.lower() in valid_exts])
+    image_files = sorted([f for f in input_path.iterdir() if f.is_file() and f.suffix.lower() in valid_exts])
+    if args.max_images > 0:
+        image_files = image_files[: args.max_images]
 
     if not image_files:
         print(f"[!] Không tìm thấy ảnh hợp lệ nào trong thư mục: {input_path}")
@@ -746,7 +728,8 @@ def main():
     # Khởi tạo pipeline ALPR
     analyzer = ALPRBatchAnalyzer(
         weights_path=args.model,
-        conf_thresh=args.conf
+        conf_thresh=args.conf,
+        device=args.device,
     )
 
     all_results = []

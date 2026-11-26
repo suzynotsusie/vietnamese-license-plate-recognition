@@ -1,10 +1,17 @@
-jupyter            # hoặc dùng Jupyter trong VS Code
+jupyter>=1.0
 numpy>=1.24
 pandas>=2.0
 matplotlib>=3.7
 pillow>=10.0
-opencv-python>=4.8   # xử lý ảnh, trích khung hình video pipeline
-pyyaml>=6.0          # cấu hình dataset và mô hình YOLO / ByteTrack
-# Huấn luyện (giai đoạn sau)
-# ultralytics
-# torch  -> cài theo hướng dẫn trên pytorch.org (bản CUDA 12.x cho RTX 3050)
+opencv-python>=4.8
+pyyaml>=6.0
+tqdm>=4.66
+scipy>=1.10
+lap>=0.5.12
+onnxruntime>=1.17.0
+ultralytics>=8.3.0
+paddlepaddle>=2.6.2
+paddleocr>=2.7.0
+# PyTorch (cài bản CUDA 12.x tương thích GPU trên pytorch.org nếu chạy GPU):
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+torch>=2.3.0

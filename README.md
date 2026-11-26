@@ -51,11 +51,11 @@ flowchart LR
 
 ## Tiến độ thực hiện
 
-- [x] **Dữ liệu:** Phân tích, làm sạch nhãn 37.297 ảnh VNLP, chia tập train/val/test theo chuỗi biển số chống rò rỉ.
-- [x] **Mô hình phát hiện:** Huấn luyện và đánh giá 5 mô hình trên 3.211 ảnh test (YOLOv8n, YOLOv8s, RT-DETR, YOLO11s, YOLO26s).
-- [x] **Nhận dạng ký tự (OCR):** Tích hợp PaddleOCR và bộ tiền xử lý ảnh biển số kết hợp hậu xử lý quy tắc Việt Nam.
-- [x] **Xử lý Video:** Xây dựng cơ chế theo dõi ByteTrack tối ưu hóa tham số kết hợp thuật toán bỏ phiếu thích ứng (Adaptive Voting).
-- [x] **Báo cáo khoa học:** Hoàn thiện báo cáo toàn diện 55 trang bằng XeLaTeX kèm đầy đủ số liệu và biểu đồ phân tích.
+- [x] **Dữ liệu:** Kiểm tra và làm sạch từ bộ VNLP gốc (`https://github.com/fict-labs/VNLP`, 37.297 ảnh gốc); trích xuất tập ô tô sạch gồm 31.679 ảnh (`19.061` biển 1 dòng, `12.618` biển 2 dòng), loại bỏ 25 ảnh xoay dọc lỗi bbox và chia train/val/test không rò rỉ biển số.
+- [x] **Mô hình phát hiện:** Huấn luyện và đánh giá 5 mô hình trên cùng tập test ô tô (3.211 ảnh): YOLOv8n, YOLOv8s, RT-DETR, YOLO11s, YOLO26s.
+- [x] **Nhận dạng ký tự (OCR):** Tích hợp PaddleOCR (tương thích đa phiên bản 2.x/3.x, `lang='en'`) kết hợp tiền xử lý ảnh biển số và hậu xử lý quy tắc Việt Nam.
+- [x] **Xử lý Video:** Xây dựng cơ chế theo dõi ByteTrack tối ưu hóa tham số kết hợp thuật toán bỏ phiếu có trọng số thích ứng (Adaptive Weighted Voting).
+- [x] **Báo cáo khoa học:** Hoàn thiện báo cáo bằng XeLaTeX kèm đầy đủ số liệu và biểu đồ phân tích.
 
 ---
 
@@ -67,34 +67,26 @@ flowchart LR
 │   ├── chapters/                       # Nội dung các chương 1 đến 5
 │   ├── images/                         # Sơ đồ kiến trúc, logo, hình ảnh thực nghiệm
 │   ├── main.tex                        # File biên dịch chính XeLaTeX
-│   └── main.pdf                        # Bản PDF đồ án hoàn chỉnh (55 trang)
+│   └── main.pdf                        # Bản PDF đồ án hoàn chỉnh
 │
 ├── alpr-project/                       # Mã nguồn và thực nghiệm kỹ thuật
 │   ├── configs/                        # Tệp cấu hình hệ thống
 │   │   ├── bytetrack_custom.yaml       # Tham số ByteTrack tối ưu
 │   │   └── video_pipeline_config.json  # Ngưỡng Adaptive Voting
-│   ├── weights/                        # Các checkpoint mô hình (.pt) [Git ignore]
-│   │   ├── yolov8n.pt                  # Mô hình tiêu chuẩn (3.8 ms, 6.2 MB)
-│   │   ├── yolov8s.pt                  # Mô hình mAP cao nhất (79.95%)
+│   ├── weights/                        # Các checkpoint mô hình (.pt)
+│   │   ├── yolov8n.pt                  # YOLOv8n checkpoint
+│   │   ├── yolov8s.pt                  # YOLOv8s checkpoint
 │   │   ├── bestrtdetr.pt               # RT-DETR checkpoint
 │   │   ├── bestyolo11s.pt              # YOLO11s checkpoint
 │   │   └── bestyolo26s.pt              # YOLO26s checkpoint
-│   ├── src/alpr/                       # Module dùng chung (paths, format regex)
-│   ├── scripts/                        # Các tệp thực thi chính
-│   │   ├── demo_single_image.py        # Nhận diện trên ảnh đơn
-│   │   ├── run_video_pipeline.py       # Pipeline hoàn chỉnh trên Video
-│   │   ├── batch_analyze.py            # Đánh giá hàng loạt (CER, IoU, Accuracy)
-│   │   ├── train_yolov8n.py            # Huấn luyện mô hình YOLOv8n
-│   │   └── generate_pipeline_diagram.py# Sinh sơ đồ kiến trúc ALPR
+│   ├── src/alpr/                       # Module dùng chung (paths, plate_format, ocr_engine)
+│   ├── scripts/                        # Bộ script CLI đầy đủ (check_env, check_dataset, prepare_dataset, demo, batch, video, train, eval)
 │   ├── reports/                        # Kết quả thực nghiệm và nhật ký kiểm thử
-│   │   ├── plate_results.csv           # Danh sách biển số nhận diện theo Track ID
-│   │   ├── track_fragmentation.csv     # Phân tích ổn định tracking
-│   │   └── video_run_summary.txt       # Báo cáo hiệu năng xử lý video
-│   ├── data/samples/                   # Ảnh mẫu kiểm tra nhanh
+│   ├── data/samples/                   # Ảnh mẫu ô tô kiểm tra nhanh
 │   ├── notebooks/                      # Jupyter Notebooks phân tích và chuẩn bị dữ liệu
 │   └── requirements.txt                # Danh sách thư viện Python
 │
-├── config.json                         # Đường dẫn dữ liệu cục bộ (chống rác mã nguồn)
+├── config.json                         # Đường dẫn dữ liệu cục bộ (VNLP gốc & datasets sinh ra)
 ├── README.md                           # Hướng dẫn tổng quan
 └── .gitignore                          # Cấu hình bỏ qua tệp nặng và file tạm
 ```
@@ -103,20 +95,19 @@ flowchart LR
 
 ## Dữ liệu
 
-Nhóm sử dụng bộ dữ liệu **VNLP (Vietnamese License Plate)** gồm 37.297 ảnh được phân bố như sau:
+Nhóm sử dụng **duy nhất** bộ dữ liệu **VNLP (Vietnamese License Plate)** (`https://github.com/fict-labs/VNLP`, 37.297 ảnh gốc gồm 19.086 `one_row`, 12.618 `two_rows`, 5.593 `two_rows_label_xe_may`), lọc bỏ 25 ảnh xoay dọc dị biệt ($H > W$) và tập trung đánh giá cho **31.679 ảnh ô tô** (19.061 biển 1 dòng và 12.618 biển 2 dòng):
 
-| Tập dữ liệu | Số lượng ảnh | Ô tô 1 dòng | Ô tô 2 dòng | Xe máy |
-| :--- | :---: | :---: | :---: | :---: |
-| **Train** | 29.841 | 15.258 | 10.108 | 4.475 |
-| **Validation** | 3.729 | 1.929 | 1.241 | 559 |
-| **Test** | 3.727 | 1.899 | 1.269 | 559 |
+| Tập dữ liệu | Tổng ảnh ô tô | Ô tô 1 dòng | Ô tô 2 dòng |
+| :--- | :---: | :---: | :---: |
+| **Train** | 25.332 | 15.260 | 10.072 |
+| **Validation** | 3.136 | 1.873 | 1.263 |
+| **Test** | 3.211 | 1.928 | 1.283 |
 
-Đường dẫn dữ liệu được quản lý tập trung qua tệp `config.json` ở ổ lưu trữ riêng, không commit dữ liệu ảnh vào Git:
+Đường dẫn dữ liệu được quản lý tập trung qua tệp `config.json` (hoặc biến môi trường `VNLP_ROOT`, `DATASETS_DIR`), không commit dữ liệu ảnh lớn vào Git:
 ```json
 {
   "vnlp_root": "E:/vietnamese-license-plate-recognition/VNLP",
-  "datasets_dir": "E:/vietnamese-license-plate-recognition/datasets",
-  "external_dir": "E:/vietnamese-license-plate-recognition/external"
+  "datasets_dir": "E:/vietnamese-license-plate-recognition/datasets"
 }
 ```
 
@@ -161,16 +152,17 @@ pip install -r requirements.txt
 ### 2. Nhận diện trên ảnh đơn (Demo)
 
 ```powershell
-python scripts/demo_single_image.py --image data/samples/2_117_0_29T153052_421_145_551_278.jpg --model weights/yolov8n.pt
+python scripts/demo_single_image.py --image data/samples/1_1010_1_36A38587_102_344_227_413.jpg --model weights/yolov8n.pt
 ```
 *Kết quả ảnh đóng khung và biển số được lưu tại `reports/figures/demo_result.jpg`.*
 
-### 3. Nhận diện trên Video (Tracking + Voting)
+### 3. Đánh giá hàng loạt & Video Pipeline
 
 ```powershell
+python scripts/batch_analyze.py --input-dir data/samples --model weights/yolov8n.pt
 python scripts/run_video_pipeline.py --video "path/to/video.mp4" --model weights/yolov8n.pt --save-video
 ```
-*Kết quả danh sách biển số theo xe được ghi vào `reports/plate_results.csv` và video kết quả được ghi vào `reports/result_<video>.mp4`.*
+*Kết quả video được ghi vào `reports/video_run/plate_results.csv` và `reports/video_run/result_<video>.mp4`.*
 
 ---
 
@@ -192,10 +184,10 @@ Tệp PDF xuất xưởng: [`bao_cao/main.pdf`](file:///D:/vietnamese-license-pl
 
 | Họ và tên | Mã sinh viên | Vai trò và nhiệm vụ phụ trách |
 | :--- | :---: | :--- |
-| **Nguyễn Thanh Tùng** | BIT253534 | Trưởng nhóm; Xử lý tracking video, tích hợp hệ thống |
-| **Vũ Viết Trí** | BAI250063 | Tiền xử lý dữ liệu, kiểm thử và đánh giá mô hình |
+| **Nguyễn Thanh Tùng** | BIT253534 | Trưởng nhóm; Xử lý tracking video, tích hợp pipeline AI |
+| **Vũ Viết Trí** | BAI250063 | Tiền xử lý dữ liệu VNLP, kiểm thử và đánh giá mô hình |
 | **Nguyễn Hải Dương** | BAI250020 | Huấn luyện và tinh chỉnh các mô hình phát hiện đối tượng |
-| **Trần Thị Kim Uyên** | BAI250072 | Phát triển giao diện người dùng, tổng hợp báo cáo |
+| **Trần Thị Kim Uyên** | BAI250072 | Phân tích kết quả thực nghiệm, tổng hợp và hoàn thiện báo cáo |
 | **Chu Minh Tuệ** | BIT250378 | Nghiên cứu và tối ưu hóa module nhận dạng ký tự OCR |
 
 ---

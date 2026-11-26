@@ -272,7 +272,13 @@ def render_diagram():
             ha='center', va='center', fontsize=10.0, fontweight='bold', color='#1E8449')
 
     # Output paths
-    target_dir = Path("D:/vietnamese-license-plate-recognition/bao_cao/images/dataset")
+    project_root = Path(__file__).resolve().parents[1]
+    repo_root = project_root.parent
+    target_dir = (
+        repo_root / "bao_cao" / "images" / "dataset"
+        if (repo_root / "bao_cao").is_dir()
+        else project_root / "reports" / "figures"
+    )
     target_dir.mkdir(parents=True, exist_ok=True)
     out_png = target_dir / "alpr_pipeline_mindmap.png"
     out_pdf = target_dir / "alpr_pipeline_mindmap.pdf"
