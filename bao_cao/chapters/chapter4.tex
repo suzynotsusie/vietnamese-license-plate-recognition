@@ -7,13 +7,15 @@
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{|>{\RaggedRight}p{3.8cm}|>{\RaggedRight}X|>{\RaggedRight\arraybackslash}p{4.6cm}|}
+\begin{tabularx}{\textwidth}{|>{\RaggedRight}p{3.6cm}|>{\RaggedRight}X|>{\RaggedRight\arraybackslash}p{4.6cm}|}
 \hline
-\textbf{Hạ tầng} & \textbf{Cấu hình} & \textbf{Dùng cho} \\
+\textbf{Hạ tầng} & \textbf{Cấu hình} & \textbf{Vai trò trong đề tài} \\
 \hline
-Máy trạm cục bộ của nhóm & CPU Intel Core i7-11800H (8 nhân, 16 luồng), RAM 24 GB, GPU NVIDIA GeForce RTX 3050 Laptop 4 GB & Xử lý dữ liệu, huấn luyện mô hình YOLOv8n và YOLOv8s, chạy pipeline video và đánh giá kiểm thử \\
+Máy trạm huấn luyện (thành viên nhóm) & CPU Intel Core i7-11800H (8 nhân, 16 luồng), RAM 24 GB, GPU NVIDIA GeForce RTX 3050 Ti Laptop 4 GB & Huấn luyện cục bộ YOLOv8n và YOLOv8s ($\text{batch}=2$), chạy thử nghiệm video CPU ban đầu \\
 \hline
-Kaggle Notebooks (miễn phí) & GPU T4 hoặc P100 16 GB VRAM, phiên làm việc tối đa 12 giờ & Huấn luyện mở rộng các mô hình lớn: RT-DETR, YOLO11s và YOLO26s \\
+Máy trạm kiểm thử \& tích hợp hệ thống & CPU Intel Core i7-13620H (thế hệ 13), RAM 32 GB, GPU NVIDIA GeForce RTX 3050 Laptop 4 GB & Chuẩn hóa dữ liệu VNLP, tích hợp mã nguồn CLI, chạy \texttt{eval\_detectors.py} trên 3.211 ảnh Test và kiểm thử OCR \\
+\hline
+Kaggle Notebooks (miễn phí) & 2 $\times$ GPU NVIDIA T4 (15--16 GB VRAM/GPU, \texttt{device='0,1'}) hoặc P100 & Huấn luyện các mô hình dung lượng lớn: RT-DETR, YOLO11s và YOLO26s \\
 \hline
 Google Colab (miễn phí) & GPU NVIDIA T4 15 GB VRAM & Dự phòng môi trường khi hết hạn mức Kaggle \\
 \hline
@@ -25,11 +27,9 @@ Google Colab (miễn phí) & GPU NVIDIA T4 15 GB VRAM & Dự phòng môi trườ
 \subsection{Phần mềm}
 
 \begin{itemize}
-  \item \textbf{Ngôn ngữ lập trình:} Python 3.10.22.
-  \item \textbf{Học sâu và thị giác máy tính:} PyTorch 2.5.1 (CUDA 12.1), Ultralytics 8.4.208 (họ YOLO, RT-DETR, ByteTrack).
-  \item \textbf{Nhận dạng ký tự quang học:} PaddlePaddle 2.6.2, PaddleOCR (\texttt{lang='en'}, tương thích API 2.x/3.x).
-  \item \textbf{Xử lý ảnh và dữ liệu số:} OpenCV 4.11.0, NumPy, Pillow, pandas, Matplotlib, SciPy.
-  \item \textbf{Đóng gói và suy luận:} ONNX Runtime 1.23.2, bộ công cụ Python CLI (\texttt{prepare\_dataset.py}, \texttt{demo\_single\_image.py}, \texttt{run\_video\_pipeline.py}, \texttt{batch\_analyze.py}, \texttt{eval\_detectors.py}).
+  \item \textbf{Môi trường huấn luyện ban đầu (máy trạm thành viên):} Python 3.10.11, PyTorch 2.5.1 (CUDA 12.1), Ultralytics 8.4.197, PaddlePaddle 3.2.0 / PaddleOCR.
+  \item \textbf{Môi trường tích hợp và kiểm thử tái lập (máy trạm chính):} Python 3.10.22, PyTorch 2.5.1+cu121, Ultralytics 8.4.208, PaddlePaddle 2.6.2, PaddleOCR (\texttt{lang='en'}, tương thích API 2.x/3.x), OpenCV 4.11.0, NumPy, Pillow, pandas 2.3.3, Matplotlib 3.10.9, SciPy 1.15.3, ONNX Runtime 1.23.2.
+  \item \textbf{Đóng gói suy luận:} Bộ công cụ Python CLI (\texttt{prepare\_dataset.py}, \texttt{demo\_single\_image.py}, \texttt{run\_video\_pipeline.py}, \texttt{batch\_analyze.py}, \texttt{eval\_detectors.py}).
 \end{itemize}
 
 \section{Kết quả triển khai Giai đoạn 1: Chuẩn bị và xử lý dữ liệu}
@@ -96,9 +96,9 @@ Thực nghiệm đánh giá toàn bộ 5 mô hình được thực hiện thốn
 \hline
 Hệ điều hành & Windows 11 64-bit \\
 \hline
-Bộ vi xử lý (CPU) & Intel Core i7-11800H (8 nhân, 16 luồng) \\
+Bộ vi xử lý (CPU) & Intel Core i7-13620H (13th Gen) \\
 \hline
-Bộ nhớ trong (RAM) & 24 GB DDR4 \\
+Bộ nhớ trong (RAM) & 32 GB \\
 \hline
 Bộ xử lý đồ họa (GPU) & NVIDIA GeForce RTX 3050 Laptop GPU, 4 GB VRAM \\
 \hline
@@ -113,8 +113,8 @@ Thiết bị thực thi & CUDA:0 (GPU), $\text{batch} = 4$, $\text{imgsz} = 640$
 
 \textbf{Đặc điểm huấn luyện các mô hình (đều ở cấu hình 1 lớp):}
 \begin{itemize}
-  \item \textbf{YOLOv8s và YOLOv8n (Môi trường cục bộ):} Huấn luyện trực tiếp trên máy trạm ($\text{batch} = 2$, $\text{imgsz} = 640$, optimizer MuSGD, thiết lập tối đa 100 epoch). \textbf{YOLOv8s} hoàn tất trọn vẹn 100/100 epoch (5,057 giờ = 18.206,2 giây, tệp \texttt{21,47 MB}); \textbf{YOLOv8n} ghi nhận nhật ký tới epoch 74/100 (đạt điểm tốt nhất ở epoch 72 sau 2,965 giờ = 10.674,3 giây; tệp checkpoint còn giữ optimizer state nên nặng \texttt{18,24 MB}).
-  \item \textbf{RT-DETR, YOLO11s và YOLO26s (Môi trường đám mây Kaggle):} Sử dụng GPU Kaggle với $\text{batch} = 16$ đến $32$: RT-DETR huấn luyện 3 epoch (AdamW, \texttt{63,15 MB}), YOLO11s huấn luyện 15 epoch (AdamW, \texttt{18,27 MB}), và YOLO26s đạt điểm tốt nhất ở epoch 21 trên tổng 50 epoch thiết lập (MuSGD, tệp \texttt{57,42 MB} do giữ optimizer state).
+  \item \textbf{YOLOv8s và YOLOv8n (Máy trạm thành viên -- i7-11800H / 24 GB / RTX 3050 Ti 4 GB):} Huấn luyện cục bộ với $\text{batch} = 2$, $\text{imgsz} = 640$, optimizer MuSGD, thiết lập tối đa 100 epoch (Ultralytics 8.4.197). \textbf{YOLOv8s} hoàn tất trọn vẹn 100/100 epoch (5,057 giờ = 18.206,2 giây, tệp \texttt{21,47 MB}); \textbf{YOLOv8n} ghi nhận nhật ký tới epoch 74/100 (đạt điểm tốt nhất ở epoch 72 sau 2,965 giờ = 10.674,3 giây; tệp checkpoint còn giữ optimizer state nên nặng \texttt{18,24 MB}).
+  \item \textbf{RT-DETR, YOLO11s và YOLO26s (Môi trường đám mây Kaggle -- \texttt{device='0,1'}):} Sử dụng 2 GPU T4 trên Kaggle với $\text{batch} = 16$ đến $32$: RT-DETR huấn luyện 3 epoch (AdamW, \texttt{63,15 MB}), YOLO11s huấn luyện 15 epoch (AdamW, \texttt{18,27 MB}), và YOLO26s đạt điểm tốt nhất ở epoch 21 trên tổng 50 epoch thiết lập (MuSGD, tệp \texttt{57,42 MB} do giữ optimizer state).
 \end{itemize}
 
 \subsection{Kết quả kiểm thử trên tập Test (3.211 ảnh)}
