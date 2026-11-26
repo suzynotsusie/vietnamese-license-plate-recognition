@@ -145,13 +145,22 @@ Khi rà soát nhãn và ảnh, nhóm phát hiện các vấn đề được minh
 
 Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như Bảng~\ref{tab:vnlp_solutions}.
 
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{|>{\centering}p{0.8cm}|>{\RaggedRight\arraybackslash}X|}
+{\small
+\begin{longtable}{|>{\centering\arraybackslash}p{1.3cm}|>{\RaggedRight\arraybackslash}p{13.8cm}|}
+\caption{Hướng xử lý tương ứng với từng vấn đề dữ liệu} \label{tab:vnlp_solutions} \\
 \hline
 \textbf{Vấn đề} & \textbf{Hướng xử lý} \\
 \hline
+\endfirsthead
+\multicolumn{2}{l}{\textit{(Tiếp theo Bảng \ref{tab:vnlp_solutions})}} \\
+\hline
+\textbf{Vấn đề} & \textbf{Hướng xử lý} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 1 & Nhóm quyết định không thu thập dữ liệu ngoài mà tập trung khai thác và chuẩn hóa toàn diện kho dữ liệu chuẩn VNLP (\url{https://github.com/fict-labs/VNLP}). Nhằm khắc phục hạn chế lệch miền (domain gap) mà không phụ thuộc dữ liệu ngoài, nhóm áp dụng chiến lược tăng cường dữ liệu phong phú (data augmentation: biến đổi độ sáng, nhiễu hạt, mờ chuyển động, mô phỏng góc nghiêng) trong quá trình huấn luyện detector và tích hợp chuỗi tiền xử lý ảnh thích ứng (Adaptive Preprocessing) ở tầng OCR, bảo đảm mô hình thích ứng linh hoạt với đa dạng điều kiện môi trường. \\
 \hline
 2 & Báo cáo độ chính xác riêng cho nhóm biển mã 36 và nhóm mã tỉnh khác. Khi huấn luyện OCR, cân nhắc lấy mẫu lại (oversampling) các biển ngoài mã 36 và tạo thêm ảnh biển tổng hợp với mã tỉnh ngẫu nhiên. \\
@@ -167,24 +176,21 @@ Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như
 7 & Giữ lại ảnh khó; huấn luyện detector ở kích thước 640 để không mất biển nhỏ. Tăng cường dữ liệu trực tuyến trong lúc huấn luyện (mờ chuyển động, đổi sáng, nhiễu, xoay nhẹ) thay vì tạo sẵn ảnh tăng cường. \\
 \hline
 8 & Tự động phát hiện qua điều kiện $H > W$ bằng kiểm tra kích thước ảnh, đối soát và loại bỏ hoàn toàn 25 ảnh chụp dọc ngoại lai khỏi cả tập phát hiện và nhận dạng ký tự để bảo toàn độ tinh khiết của dữ liệu. \\
-\hline
-\end{tabularx}
-\caption{Hướng xử lý tương ứng với từng vấn đề dữ liệu}
-\label{tab:vnlp_solutions}
-\end{table}
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{images/dataset/vnlp_label_fixes.pdf}
-\caption{37 nhãn sai đã được sửa: dòng trên là nhãn gốc, dòng dưới là nhãn sau khi đối chiếu với ảnh}
-\label{fig:vnlp_label_fixes}
-\end{figure}
+\end{longtable}
+}
 
 Sau khi xử lý làm sạch, loại bỏ 25 ảnh chụp dọc dị biệt và sàng lọc tách bỏ hoàn toàn 5.593 ảnh xe máy, tập dữ liệu chuẩn mực phục vụ huấn luyện và đánh giá của đề tài gồm đúng \textbf{31.679 ảnh xe ô tô} (19.061 ảnh biển 1 dòng và 12.618 ảnh biển 2 dòng, tương ứng với 17.704 biển số gốc độc lập). Dữ liệu được phân chia theo danh tính từng chiếc xe (Zero-Leakage Group Split) để đảm bảo 0\% rò rỉ dữ liệu giữa các tập, từ đó sinh ra hai bộ dữ liệu dùng chung một cách chia:
 \begin{enumerate}
   \item \textbf{Bộ detection:} ảnh gốc kèm tệp nhãn YOLO \texttt{(class, x\_center, y\_center, w, h)} chuẩn hóa về $[0; 1]$ với 1 lớp thống nhất \texttt{license\_plate} (ngoài ra kịch bản chuẩn bị dữ liệu hỗ trợ tùy chọn xuất 2 lớp \texttt{car\_\allowbreak plate\_long}, \texttt{car\_plate\_square} cho nghiên cứu mở rộng).
   \item \textbf{Bộ nhận dạng ký tự:} ảnh biển số được cắt theo hộp nhãn (thêm lề an toàn 5\%) kèm chuỗi ký tự đã chuẩn hóa.
 \end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/dataset/vnlp_label_fixes.pdf}
+\caption{37 nhãn sai đã được sửa: dòng trên là nhãn gốc, dòng dưới là nhãn sau khi đối chiếu với ảnh}
+\label{fig:vnlp_label_fixes}
+\end{figure}
 
 \section{Xác định đầu vào, đầu ra và yêu cầu của hệ thống}
 
