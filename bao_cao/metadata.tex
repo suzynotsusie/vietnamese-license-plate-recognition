@@ -29,17 +29,17 @@
 
 % Phân công công việc
 % TV1: nhóm trưởng; TV2: dữ liệu. Phân công TV3--TV5 có thể đổi người bằng cách hoán đổi các khối bên dưới.
-\newcommand{\TaskOneRole}{Nhóm trưởng; tracking video, tích hợp hệ thống}
-\newcommand{\TaskOneAI}{ByteTrack, bỏ phiếu có trọng số đa khung hình, sửa lỗi theo định dạng biển VN; ghép pipeline ảnh/video hoàn chỉnh; hỗ trợ ONNX Runtime}
+\newcommand{\TaskOneRole}{Trưởng nhóm; Huấn luyện YOLOv8n và đường ống video}
+\newcommand{\TaskOneAI}{Kiểm định chất lượng dữ liệu đầu vào; huấn luyện và tinh chỉnh mô hình nhẹ cốt lõi YOLOv8n; cấu hình theo dõi đa đối tượng ByteTrack, xây dựng thuật toán bỏ phiếu có trọng số và phân tích đứt gãy mã theo dõi trên video.}
 
-\newcommand{\TaskTwoRole}{Dữ liệu và đánh giá}
-\newcommand{\TaskTwoAI}{Làm sạch, chuyển đổi VNLP; chia tập Group Split chống rò rỉ; đánh giá tổng thể trên tập Test, phân tích lỗi}
+\newcommand{\TaskTwoRole}{Xử lý dữ liệu VNLP và đánh giá lô ảnh}
+\newcommand{\TaskTwoAI}{Chuyển đổi tọa độ hộp biển số sang chuẩn YOLO, áp dụng đối soát sửa nhãn sai và làm sạch dữ liệu; chuẩn bị cấu hình tập 1 lớp cùng nhánh mở rộng 2 lớp, đồng thời thực hiện đánh giá định lượng hàng loạt trên các tập ảnh mẫu.}
 
-\newcommand{\TaskThreeRole}{Phát hiện vị trí biển số}
-\newcommand{\TaskThreeAI}{Huấn luyện và so sánh YOLOv8n, YOLOv8s, YOLO11s, YOLO26s, RT-DETR (1 lớp \texttt{license\_plate}; chuẩn bị dữ liệu mở rộng 2 lớp); chọn mô hình tối ưu trên 3.211 ảnh Test}
+\newcommand{\TaskThreeRole}{Tiền xử lý ảnh và huấn luyện mô hình Kaggle}
+\newcommand{\TaskThreeAI}{Sửa lỗi ký tự nhãn ban đầu, phát hiện và loại bỏ 25 ảnh chụp dọc bị lệch trục tọa độ; huấn luyện đối sánh 3 mô hình mở rộng trên Kaggle GPU (YOLO11s, YOLO26s, RT-DETR) và cài đặt bộ lọc tiền xử lý vùng cắt biển số thích ứng.}
 
-\newcommand{\TaskFourRole}{Thực nghiệm hệ thống, trực quan hóa và báo cáo}
-\newcommand{\TaskFourAI}{Xây dựng kịch bản chạy thử nghiệm ảnh/video (CLI), đo đạc hiệu năng FPS, trực quan hóa kết quả và tổng hợp báo cáo}
+\newcommand{\TaskFourRole}{Chia tập chống rò rỉ, huấn luyện YOLOv8s và báo cáo}
+\newcommand{\TaskFourAI}{Thiết lập chia tập Group Split theo biển số bảo đảm rò rỉ 0\%; huấn luyện mô hình đối chứng YOLOv8s đủ 100 epoch; đánh giá định lượng 5 mô hình trên 3.211 ảnh kiểm thử độc lập, trực quan hóa biểu đồ và biên tập báo cáo tổng kết.}
 
-\newcommand{\TaskFiveRole}{Nhận dạng ký tự trên biển số}
-\newcommand{\TaskFiveAI}{Tích hợp PaddleOCR (\texttt{lang='en'}), bộ tiền xử lý thích ứng ảnh cắt, chuẩn hóa Regex biển Việt Nam và khảo sát hướng mở rộng CRNN-CTC}
+\newcommand{\TaskFiveRole}{Nhận dạng ký tự OCR, hậu xử lý và thử nghiệm}
+\newcommand{\TaskFiveAI}{Khảo sát và lọc phạm vi dữ liệu ô tô từ VNLP; tích hợp bộ nhận dạng PaddleOCR hỗ trợ sắp xếp dòng cho biển 1--2 dòng; xây dựng luật chuẩn hóa ký tự theo Thông tư 24/2023/TT-BCA, đóng gói kịch bản thử nghiệm và phân tích lỗi OCR.}

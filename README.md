@@ -184,13 +184,13 @@ Tệp PDF xuất xưởng: [`bao_cao/main.pdf`](file:///D:/vietnamese-license-pl
 
 ## Thành viên nhóm
 
-| Họ và tên | Mã sinh viên | Vai trò và nhiệm vụ phụ trách |
-| :--- | :---: | :--- |
-| **Nguyễn Thanh Tùng** | BIT253534 | Trưởng nhóm; Xử lý tracking video, tích hợp pipeline AI |
-| **Vũ Viết Trí** | BAI250063 | Tiền xử lý dữ liệu VNLP, kiểm thử và đánh giá mô hình |
-| **Nguyễn Hải Dương** | BAI250020 | Huấn luyện và tinh chỉnh các mô hình phát hiện đối tượng |
-| **Trần Thị Kim Uyên** | BAI250072 | Phân tích kết quả thực nghiệm, tổng hợp và hoàn thiện báo cáo |
-| **Chu Minh Tuệ** | BIT250378 | Nghiên cứu và tối ưu hóa module nhận dạng ký tự OCR |
+| Họ và tên | Mã sinh viên | Vai trò | Nhiệm vụ AI chính |
+| :--- | :---: | :--- | :--- |
+| **Nguyễn Thanh Tùng** | BIT253534 | Trưởng nhóm; Huấn luyện YOLOv8n và đường ống video | Kiểm định dữ liệu đầu vào; huấn luyện mô hình nhẹ cốt lõi YOLOv8n; cấu hình theo dõi ByteTrack, thuật toán bỏ phiếu có trọng số và phân tích đứt gãy track trên video. |
+| **Vũ Viết Trí** | BAI250063 | Xử lý dữ liệu VNLP và đánh giá lô ảnh | Chuyển đổi tọa độ YOLO, áp dụng đối soát sửa nhãn và làm sạch dữ liệu; chuẩn bị cấu hình tập 1 lớp và nhánh mở rộng 2 lớp, chạy đánh giá định lượng hàng loạt. |
+| **Nguyễn Hải Dương** | BAI250020 | Tiền xử lý ảnh và huấn luyện mô hình Kaggle | Sửa lỗi ký tự nhãn ban đầu, loại bỏ 25 ảnh chụp dọc lệch trục tọa độ; huấn luyện đối sánh 3 mô hình mở rộng trên Kaggle GPU (YOLO11s, YOLO26s, RT-DETR) và bộ lọc vùng cắt thích ứng. |
+| **Trần Thị Kim Uyên** | BAI250072 | Chia tập chống rò rỉ, huấn luyện YOLOv8s và báo cáo | Chia tập Group Split bảo đảm rò rỉ 0%; huấn luyện mô hình đối chứng YOLOv8s đủ 100 epoch; đánh giá định lượng 5 mô hình trên 3.211 ảnh kiểm thử, vẽ biểu đồ và biên tập báo cáo. |
+| **Chu Minh Tuệ** | BIT250378 | Nhận dạng ký tự OCR, hậu xử lý và thử nghiệm | Khảo sát phạm vi ô tô từ VNLP; tích hợp PaddleOCR hỗ trợ biển 1–2 dòng; xây dựng luật chuẩn hóa ký tự theo Thông tư 24/2023/TT-BCA, đóng gói kịch bản thử nghiệm và phân tích lỗi OCR. |
 
 ---
 
