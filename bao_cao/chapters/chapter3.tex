@@ -220,7 +220,7 @@ Hệ thống AI được đóng gói thành các kịch bản Python độc lậ
 \begin{itemize}
   \item \textbf{Kịch bản nhận dạng ảnh đơn (\texttt{demo\_single\_image.py}):} Nhận ảnh đầu vào, thực thi suy luận qua detector YOLOv8n, cắt vùng biển số (lề 3\% ngang, 5\% dọc), áp dụng \texttt{PaddleOCREngine} kèm bộ lọc thích ứng và xuất ảnh trực quan hóa.
   \item \textbf{Kịch bản đường ống video (\texttt{run\_video\_pipeline.py}):} Tích hợp YOLOv8n + ByteTrack + PaddleOCR + Bỏ phiếu có trọng số thích ứng, tự động chốt biển số theo vòng đời Track ID và xuất video trực quan kèm các tệp báo cáo (\texttt{plate\_results.csv}, \texttt{track\_fragmentation.csv}, \texttt{detections\_log.csv}, \texttt{video\_run\_summary.txt}).
-  \item \textbf{Kịch bản đánh giá đối sánh và hàng loạt (\texttt{eval\_detectors.py}, \texttt{batch\_analyze.py}):} \texttt{eval\_detectors.py} đánh giá toàn bộ 5 checkpoint trên 3.211 ảnh Test độc lập và xuất số liệu chuẩn hóa (\texttt{test\_eval\_3211.json}); \texttt{batch\_analyze.py} đo đạc tổng thể cặp detector + OCR theo các chỉ số IoU, Exact Match Accuracy và CER.
+  \item \textbf{Kịch bản đánh giá đối sánh và hàng loạt (\texttt{eval\_detectors.py}, \texttt{batch\_analyze.py}):} \texttt{eval\_detectors.py} đánh giá toàn bộ 5 checkpoint trên 3.211 ảnh Test độc lập và xuất số liệu chuẩn hóa vào tệp \texttt{test\_eval\_3211.json}; \texttt{batch\_analyze.py} đo đạc tổng thể cặp detector + OCR theo các chỉ số IoU, Exact Match Accuracy và CER.
 \end{itemize}
 
 \subsection{Tối ưu hóa suy luận thời gian thực}

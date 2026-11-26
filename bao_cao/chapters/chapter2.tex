@@ -107,13 +107,22 @@ Khi rà soát nhãn và ảnh, nhóm phát hiện các vấn đề được minh
 \label{fig:vnlp_issues}
 \end{figure}
 
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{|>{\RaggedRight}p{3.3cm}|>{\RaggedRight}X|>{\RaggedRight\arraybackslash}p{5.0cm}|}
+{\small
+\begin{longtable}{|>{\RaggedRight}p{2.9cm}|>{\RaggedRight}p{7.4cm}|>{\RaggedRight\arraybackslash}p{4.3cm}|}
+\caption{Tổng hợp các vấn đề của tập dữ liệu VNLP} \label{tab:vnlp_issues} \\
 \hline
 \textbf{Vấn đề} & \textbf{Biểu hiện, số liệu} & \textbf{Ảnh hưởng} \\
 \hline
+\endfirsthead
+\multicolumn{3}{l}{\textit{(Tiếp theo Bảng \ref{tab:vnlp_issues})}} \\
+\hline
+\textbf{Vấn đề} & \textbf{Biểu hiện, số liệu} & \textbf{Ảnh hưởng} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 1. Lệch miền dữ liệu (domain gap) & Ảnh chụp trong nhà đăng kiểm, xe đứng yên, ánh sáng ổn định; không có cảnh đường phố, ban đêm, mưa; không có video ô tô & Mô hình đạt điểm cao trên VNLP nhưng có thể giảm mạnh khi chạy trên camera giao thông thật \\
 \hline
 2. Mất cân bằng mã tỉnh & 86,7\% ảnh ô tô mang mã 36 (27.490/31.704 ảnh; nếu tính cả xe máy trên 37.297 ảnh là 74,2\%) & Mô hình OCR có thể thiên vị ký tự ``3'', ``6'' ở hai vị trí đầu nếu huấn luyện lại OCR trên phân bố này \\
@@ -129,11 +138,8 @@ Khi rà soát nhãn và ảnh, nhóm phát hiện các vấn đề được minh
 7. Biển rất nhỏ, ảnh nhiễu & Biển 2 dòng ô tô chỉ chiếm khoảng 9\% chiều rộng ảnh; một số ảnh bị chói lóa ánh đèn xe, nhòe mờ hoặc có dấu thời gian của camera in đè lên biển & Thách thức lớn cho detector và OCR, đòi hỏi các kỹ thuật tăng cường dữ liệu và mô hình phát hiện có độ nhạy cao \\
 \hline
 8. Ảnh chụp dọc dị biệt ($H > W$) & Đúng 25 ảnh trong \texttt{one\_row} có kích thước $480 \times 640$ do người chụp xoay dọc máy; tác giả gốc bị tráo đổi trục tọa độ hoặc gán nhãn ngang khiến hộp bao cắt ngang thân xe & Đưa nhãn sai lệch nghiêm trọng vào mô hình phát hiện và cắt sai hoàn toàn vùng biển số ở OCR \\
-\hline
-\end{tabularx}
-\caption{Tổng hợp các vấn đề của tập dữ liệu VNLP}
-\label{tab:vnlp_issues}
-\end{table}
+\end{longtable}
+}
 
 \subsection{Hướng xử lý dữ liệu}
 
@@ -176,7 +182,7 @@ Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như
 
 Sau khi xử lý làm sạch, loại bỏ 25 ảnh chụp dọc dị biệt và sàng lọc tách bỏ hoàn toàn 5.593 ảnh xe máy, tập dữ liệu chuẩn mực phục vụ huấn luyện và đánh giá của đề tài gồm đúng \textbf{31.679 ảnh xe ô tô} (19.061 ảnh biển 1 dòng và 12.618 ảnh biển 2 dòng, tương ứng với 17.704 biển số gốc độc lập). Dữ liệu được phân chia theo danh tính từng chiếc xe (Zero-Leakage Group Split) để đảm bảo 0\% rò rỉ dữ liệu giữa các tập, từ đó sinh ra hai bộ dữ liệu dùng chung một cách chia:
 \begin{enumerate}
-  \item \textbf{Bộ detection:} ảnh gốc kèm tệp nhãn YOLO \texttt{(class, x\_center, y\_center, w, h)} chuẩn hóa về $[0, 1]$ với 1 lớp thống nhất \texttt{license\_plate} (ngoài ra kịch bản chuẩn bị dữ liệu hỗ trợ tùy chọn xuất 2 lớp \texttt{car\_plate\_long}, \texttt{car\_plate\_square} cho nghiên cứu mở rộng).
+  \item \textbf{Bộ detection:} ảnh gốc kèm tệp nhãn YOLO \texttt{(class, x\_center, y\_center, w, h)} chuẩn hóa về $[0; 1]$ với 1 lớp thống nhất \texttt{license\_plate} (ngoài ra kịch bản chuẩn bị dữ liệu hỗ trợ tùy chọn xuất 2 lớp \texttt{car\_\allowbreak plate\_long}, \texttt{car\_plate\_square} cho nghiên cứu mở rộng).
   \item \textbf{Bộ nhận dạng ký tự:} ảnh biển số được cắt theo hộp nhãn (thêm lề an toàn 5\%) kèm chuỗi ký tự đã chuẩn hóa.
 \end{enumerate}
 

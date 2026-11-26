@@ -29,7 +29,7 @@ Google Colab (miễn phí) & GPU NVIDIA T4 15 GB VRAM & Dự phòng môi trườ
 \begin{itemize}
   \item \textbf{Môi trường huấn luyện ban đầu (máy trạm thành viên):} Python 3.10.11, PyTorch 2.5.1 (CUDA 12.1), Ultralytics 8.4.197, PaddlePaddle 3.2.0 / PaddleOCR.
   \item \textbf{Môi trường tích hợp và kiểm thử tái lập (máy trạm chính):} Python 3.10.22, PyTorch 2.5.1+cu121, Ultralytics 8.4.208, PaddlePaddle 2.6.2, PaddleOCR (\texttt{lang='en'}, tương thích API 2.x/3.x), OpenCV 4.11.0, NumPy, Pillow, pandas 2.3.3, Matplotlib 3.10.9, SciPy 1.15.3, ONNX Runtime 1.23.2.
-  \item \textbf{Đóng gói suy luận:} Bộ công cụ Python CLI (\texttt{prepare\_dataset.py}, \texttt{demo\_single\_image.py}, \texttt{run\_video\_pipeline.py}, \texttt{batch\_analyze.py}, \texttt{eval\_detectors.py}).
+  \item \textbf{Đóng gói suy luận:} Bộ công cụ Python CLI (\texttt{prepare\_dataset.py}, \texttt{demo\_single\_\allowbreak image.py}, \texttt{run\_video\_\allowbreak pipeline.py}, \allowbreak\texttt{batch\_\allowbreak analyze.py}, \texttt{eval\_detectors.py}).
 \end{itemize}
 
 \section{Kết quả triển khai Giai đoạn 1: Chuẩn bị và xử lý dữ liệu}
@@ -52,9 +52,9 @@ Tính đến thời điểm hiện tại, \textbf{Giai đoạn 1 (Tiền xử l�
 
   \item \textbf{Sinh bộ dữ liệu chuẩn hóa phục vụ huấn luyện:}
   \begin{itemize}
-    \item \textbf{Bộ dữ liệu YOLO Detection chuẩn thực nghiệm (1 lớp \texttt{license\_plate}):} Đã sinh hoàn tất gồm 25.332 ảnh/nhãn Train (15.260 biển 1 dòng; 10.072 biển 2 dòng), 3.136 ảnh/nhãn Val (1.873 biển 1 dòng; 1.263 biển 2 dòng) và 3.211 ảnh/nhãn Test độc lập (1.928 biển 1 dòng; 1.283 biển 2 dòng), với độ rò rỉ = 0. Đồng thời nhóm chuẩn bị xong kịch bản xuất dữ liệu 2 lớp (\texttt{car\_plate\_long}, \texttt{car\_plate\_square}) cho hướng mở rộng về sau.
+    \item \textbf{Bộ dữ liệu YOLO Detection (1 lớp \texttt{license\_plate}):} Đã sinh hoàn tất gồm 25.332 ảnh/nhãn Train (15.260 biển 1 dòng; 10.072 biển 2 dòng), 3.136 ảnh/nhãn Val (1.873 biển 1 dòng; 1.263 biển 2 dòng) và 3.211 ảnh/nhãn Test độc lập (1.928 biển 1 dòng; 1.283 biển 2 dòng), với độ rò rỉ = 0. Đồng thời nhóm chuẩn bị xong kịch bản xuất dữ liệu 2 lớp (\texttt{car\_plate\_long}, \texttt{car\_plate\_square}) cho hướng mở rộng về sau.
     \item \textbf{Bộ dữ liệu cắt vùng OCR:} Hỗ trợ xuất ảnh biển số cắt theo hộp nhãn kèm 5\% lề an toàn và tệp nhãn (\texttt{train.csv}, \texttt{val.csv}, \texttt{test.csv}) cho nghiên cứu huấn luyện OCR sau này.
-    \item \textbf{Pipeline tự động hóa:} Chuẩn hóa notebook \texttt{00\_quickstart\_yolo\_car.ipynb} và script \texttt{prepare\_dataset.py} để tái lập bộ dữ liệu YOLO Ô tô 1 lớp (ví dụ nhánh quickstart \texttt{data/VNLP\_detection} gồm 25.365/3.160/3.154 ảnh, rò rỉ = 0).
+    \item \textbf{Pipeline tự động hóa:} Chuẩn hóa kịch bản \texttt{prepare\_dataset.py} và notebook \texttt{00\_quickstart\_\allowbreak yolo\_car.ipynb} để tái lập bộ dữ liệu YOLO Ô tô 1 lớp (ví dụ nhánh quickstart \texttt{data/VNLP\_detection} gồm 25.365/3.160/3.154 ảnh, rò rỉ = 0).
   \end{itemize}
 \end{enumerate}
 

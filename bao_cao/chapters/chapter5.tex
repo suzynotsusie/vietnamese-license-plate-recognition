@@ -10,7 +10,7 @@
 
 \noindent\textbf{Pipeline video thực tế:} Kết hợp YOLOv8n + PaddleOCR (\texttt{lang='en'}) + ByteTrack (\texttt{track\_buffer}=75, \texttt{match\_thresh}=0,80) + Adaptive Weighted Voting trên 1.182 frame video \texttt{car\_video8.mp4}: \textbf{13 xe xác nhận} (OCR TB 96,1\%--99,9\%); phát hiện 3 ca đứt gãy Track ID; tiền xử lý vùng cắt cải thiện OCR trong 13/87 lần thử lại (14,9\%).
 
-\noindent\textbf{Đóng gói thực nghiệm:} Hệ thống script Python CLI hoàn chỉnh (\texttt{prepare\_dataset.py}, \texttt{demo\_single\_image.py}, \texttt{run\_video\_pipeline.py}, \texttt{batch\_analyze.py}, \texttt{eval\_detectors.py}) phục vụ chuẩn bị dữ liệu, suy luận ảnh/video và đối sánh tự động.
+\noindent\textbf{Đóng gói thực nghiệm:} Hệ thống script Python CLI hoàn chỉnh (\texttt{prepare\_\allowbreak dataset.py}, \texttt{demo\_single\_\allowbreak image.py}, \texttt{run\_video\_\allowbreak pipeline.py}, \texttt{batch\_\allowbreak analyze.py}, \texttt{eval\_\allowbreak detectors.py}) phục vụ chuẩn bị dữ liệu, suy luận ảnh/video và đối sánh tự động.
 
 \section{Đánh giá ưu điểm và hạn chế}
 
@@ -28,6 +28,6 @@
 \begin{enumerate}
   \item \textbf{Tối ưu tốc độ:} Xuất YOLOv8n sang ONNX Runtime / TensorRT và song song hóa luồng xử lý.
   \item \textbf{Đánh giá ngoại cảnh:} Kiểm thử bổ sung trên điều kiện mưa, ban đêm và góc quay hẹp thực tế.
-  \item \textbf{OCR và mô hình 2 lớp:} Huấn luyện detector 2 lớp từ \texttt{prepare\_dataset.py --num-classes 2} cùng mô hình CRNN-CTC trên \texttt{vnlp\_ocr} để đối sánh định lượng với PaddleOCR.
+  \item \textbf{OCR và mô hình 2 lớp:} Huấn luyện detector 2 lớp từ \texttt{prepare\_dataset.py} (\texttt{--num-\allowbreak classes 2}) cùng mô hình CRNN-CTC trên \texttt{vnlp\_ocr} để đối sánh định lượng với PaddleOCR.
   \item \textbf{Hợp nhất Track ID:} Nghiên cứu re-identification để tự động nối các đoạn track bị gián đoạn.
 \end{enumerate}
