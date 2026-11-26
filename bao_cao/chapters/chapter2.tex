@@ -179,18 +179,20 @@ Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như
 \end{longtable}
 }
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.52\textheight,keepaspectratio]{images/dataset/vnlp_label_fixes.pdf}
+\caption{37 nhãn sai đã được sửa: dòng trên là nhãn gốc, dòng dưới là nhãn sau khi đối chiếu với ảnh}
+\label{fig:vnlp_label_fixes}
+\end{figure}
+
+\clearpage
+
 Sau khi xử lý làm sạch, loại bỏ 25 ảnh chụp dọc dị biệt và sàng lọc tách bỏ hoàn toàn 5.593 ảnh xe máy, tập dữ liệu chuẩn mực phục vụ huấn luyện và đánh giá của đề tài gồm đúng \textbf{31.679 ảnh xe ô tô} (19.061 ảnh biển 1 dòng và 12.618 ảnh biển 2 dòng, tương ứng với 17.704 biển số gốc độc lập). Dữ liệu được phân chia theo danh tính từng chiếc xe (Zero-Leakage Group Split) để đảm bảo 0\% rò rỉ dữ liệu giữa các tập, từ đó sinh ra hai bộ dữ liệu dùng chung một cách chia:
 \begin{enumerate}
   \item \textbf{Bộ detection:} ảnh gốc kèm tệp nhãn YOLO \texttt{(class, x\_center, y\_center, w, h)} chuẩn hóa về $[0; 1]$ với 1 lớp thống nhất \texttt{license\_plate} (ngoài ra kịch bản chuẩn bị dữ liệu hỗ trợ tùy chọn xuất 2 lớp \texttt{car\_\allowbreak plate\_long}, \texttt{car\_plate\_square} cho nghiên cứu mở rộng).
   \item \textbf{Bộ nhận dạng ký tự:} ảnh biển số được cắt theo hộp nhãn (thêm lề an toàn 5\%) kèm chuỗi ký tự đã chuẩn hóa.
 \end{enumerate}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/dataset/vnlp_label_fixes.pdf}
-\caption{37 nhãn sai đã được sửa: dòng trên là nhãn gốc, dòng dưới là nhãn sau khi đối chiếu với ảnh}
-\label{fig:vnlp_label_fixes}
-\end{figure}
 
 \section{Xác định đầu vào, đầu ra và yêu cầu của hệ thống}
 
