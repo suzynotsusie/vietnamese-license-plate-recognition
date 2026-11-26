@@ -27,7 +27,7 @@ Khi đầu vào là video, hai nhiệm vụ trên được bổ sung bước the
 
 \subsection{Nguồn gốc và cấu trúc}
 
-Nhóm sử dụng tập dữ liệu mã nguồn mở \textbf{VNLP (Vietnamese License Plate)} được phát hành chính thức tại kho lưu trữ GitHub: \url{https://github.com/fict-labs/VNLP}, do nhóm nghiên cứu của tác giả Phạm Thế Anh và cộng sự công bố~\cite{pham2023,trinh2022}. Nhóm quyết định sử dụng duy nhất nguồn dữ liệu VNLP này làm căn cứ thực nghiệm xuyên suốt toàn bộ đề tài (từ phân tích, huấn luyện mô hình phát hiện đến nhận dạng ký tự), kiên quyết không thu thập hay pha trộn thêm bất kỳ bộ dữ liệu ngoài nào nhằm bảo đảm tính nhất quán khoa học, tính minh bạch và khả năng tái lập thực nghiệm độc lập.
+Nhóm sử dụng tập dữ liệu mã nguồn mở \textbf{VNLP (Vietnamese License Plate)} được phát hành chính thức tại kho lưu trữ GitHub~\cite{vnlp_repo}, do nhóm nghiên cứu của tác giả Phạm Thế Anh và cộng sự công bố~\cite{pham2023,trinh2022}. Nhóm quyết định sử dụng duy nhất nguồn dữ liệu VNLP này làm căn cứ thực nghiệm xuyên suốt toàn bộ đề tài (từ phân tích, huấn luyện mô hình phát hiện đến nhận dạng ký tự), kiên quyết không thu thập hay pha trộn thêm bất kỳ bộ dữ liệu ngoài nào nhằm bảo đảm tính nhất quán khoa học, tính minh bạch và khả năng tái lập thực nghiệm độc lập.
 
 Theo công bố của nhóm tác giả, phần lớn ảnh trong VNLP được thu thập tại các trạm đăng kiểm phương tiện cơ giới ở Việt Nam. Bộ dữ liệu gốc gồm 37.297 ảnh, phân bố trong ba thư mục ban đầu:
 
@@ -235,11 +235,11 @@ OpenCV đảm nhiệm đọc ảnh và video, thay đổi kích thước, cắt 
 
 \subsection{YOLO và RT-DETR -- Phát hiện biển số}
 
-Thư viện Ultralytics cung cấp cùng một giao diện huấn luyện cho các họ mô hình YOLO (YOLOv8, YOLO11, YOLO26) và RT-DETR. Do mô hình huấn luyện sẵn trên tập COCO không có lớp biển số, nhóm tinh chỉnh các mô hình này trên tập VNLP đã chuyển đổi.
+Thư viện Ultralytics~\cite{ultralytics} cung cấp cùng một giao diện huấn luyện cho các họ mô hình YOLO (YOLOv8, YOLO11, YOLO26) và RT-DETR~\cite{zhao2024rtdetr}. Do mô hình huấn luyện sẵn trên tập COCO không có lớp biển số, nhóm tinh chỉnh các mô hình này trên tập VNLP đã chuyển đổi.
 
 \subsection{Mô hình nhận dạng ký tự}
 
-Các công cụ OCR cổ điển như Tesseract thường đọc kém biển số 2 dòng hoặc ảnh mờ, ngược sáng. Nhóm lựa chọn tích hợp \textbf{PaddleOCR} (khung sâu PP-OCRv3/v4 trên nền tảng \texttt{PaddlePaddle 2.6.2}, ép chế độ \texttt{lang='en'}) kết hợp tiền xử lý vùng cắt và bộ hậu xử lý định dạng biển Việt Nam. Công cụ này tự động phát hiện và sắp xếp dòng văn bản, đọc tốt cả biển 1 dòng lẫn 2 dòng mà không phải huấn luyện OCR từ đầu. Hướng huấn luyện mô hình chuyên biệt nội bộ trên tập \texttt{vnlp\_ocr} (như CRNN-CTC hay \texttt{fast-plate-ocr}) cùng các đối sánh như EasyOCR được đặt ở phạm vi khảo sát tài liệu và hướng phát triển mở rộng.
+Các công cụ OCR cổ điển như Tesseract thường đọc kém biển số 2 dòng hoặc ảnh mờ, ngược sáng. Nhóm lựa chọn tích hợp \textbf{PaddleOCR}~\cite{paddleocr} (khung sâu PP-OCRv3/v4 trên nền tảng \texttt{PaddlePaddle 2.6.2}, ép chế độ \texttt{lang='en'}) kết hợp tiền xử lý vùng cắt và bộ hậu xử lý định dạng biển Việt Nam. Công cụ này tự động phát hiện và sắp xếp dòng văn bản, đọc tốt cả biển 1 dòng lẫn 2 dòng mà không phải huấn luyện OCR từ đầu. Hướng huấn luyện mô hình nhận dạng chuỗi ký tự chuyên biệt trên bộ cắt vùng \texttt{vnlp\_ocr} (như kiến trúc CRNN-CTC) được đặt ở phạm vi hướng phát triển mở rộng.
 
 \subsection{Đóng gói kịch bản thực thi và suy luận}
 

@@ -124,7 +124,7 @@ Trong giai đoạn thực nghiệm này, cả 5 mô hình đều được huấn
 
 \subsection{Các mô hình so sánh}
 
-Nhóm triển khai đối sánh 5 mô hình thuộc hai nhóm kiến trúc cùng chạy trên thư viện Ultralytics: cặp chuẩn YOLOv8n/YOLOv8s, các thế hệ YOLO cải tiến (YOLO11s, YOLO26s) và đại diện Transformer thời gian thực (RT-DETR).
+Nhóm triển khai đối sánh 5 mô hình thuộc hai nhóm kiến trúc cùng chạy trên thư viện Ultralytics~\cite{ultralytics}: cặp chuẩn YOLOv8n/YOLOv8s, các thế hệ YOLO cải tiến (YOLO11s, YOLO26s) và đại diện Transformer thời gian thực (RT-DETR~\cite{zhao2024rtdetr}).
 
 \begin{table}[H]
 \centering
@@ -168,9 +168,9 @@ Các phép biến đổi tăng cường tương phản trên vùng cắt \textbf
 Hướng tách từng ký tự bằng contour rồi phân loại bằng CNN không được chọn vì dễ sai khi biển mờ, ký tự dính nhau hoặc biển 2 dòng. Nhóm cài đặt phương pháp đọc cả biển bằng \textbf{PaddleOCR}:
 
 \begin{enumerate}
-  \item \textbf{PaddleOCR (công cụ triển khai chính):} Sử dụng nền tảng \texttt{PaddlePaddle 2.6.2} kết hợp bộ lọc ngôn ngữ tiếng Anh/ký tự Latinh (\texttt{lang='en'}, tương thích cả API PaddleOCR 2.x và 3.x qua lớp bọc \texttt{PaddleOCREngine}). Mô hình tự động phát hiện các vùng chữ trong ảnh cắt, sắp xếp theo thứ tự từ trên xuống dưới và từ trái sang phải theo từng hàng (giải quyết thống nhất cho cả biển 1 dòng và biển 2 dòng).
+  \item \textbf{PaddleOCR (công cụ triển khai chính):} Sử dụng nền tảng \texttt{PaddlePaddle 2.6.2} kết hợp bộ lọc ngôn ngữ tiếng Anh/ký tự Latinh (\texttt{lang='en'}, tương thích cả API PaddleOCR 2.x và 3.x qua lớp bọc \texttt{PaddleOCREngine})~\cite{paddleocr}. Mô hình tự động phát hiện các vùng chữ trong ảnh cắt, sắp xếp theo thứ tự từ trên xuống dưới và từ trái sang phải theo từng hàng (giải quyết thống nhất cho cả biển 1 dòng và biển 2 dòng).
   \item \textbf{Hậu xử lý ngữ nghĩa định dạng Việt Nam:} Loại bỏ các token nhiễu như \texttt{VN}/\texttt{VIE}, đồng thời kiểm tra và sửa các cặp ký tự dễ nhầm lẫn dựa trên vị trí bắt buộc là số hay chữ theo định dạng biển số ô tô Việt Nam.
-  \item \textbf{CRNN + CTC / \texttt{fast-plate-ocr} (hướng nghiên cứu mở rộng):} Các kiến trúc nhận dạng chuyên biệt đọc toàn chuỗi trên bộ cắt vùng \texttt{vnlp\_ocr}~\cite{shi2017crnn,fastplateocr} được khảo sát về mặt lý thuyết để làm hướng nâng cấp so sánh trong các giai đoạn tiếp theo (chưa cài đặt hay huấn luyện thực nghiệm trong phạm vi hiện tại).
+  \item \textbf{Mô hình nhận dạng chuỗi chuyên biệt (hướng mở rộng):} Các kiến trúc đọc toàn chuỗi ký tự chuyên biệt trên bộ cắt vùng \texttt{vnlp\_ocr} có thể được huấn luyện bổ sung ở giai đoạn phát triển tiếp theo để đối sánh với PaddleOCR (chưa cài đặt hay huấn luyện thực nghiệm trong phạm vi hiện tại).
 \end{enumerate}
 
 Đầu ra của bước này là chuỗi ký tự đã chuẩn hóa kèm điểm tin cậy OCR, phục vụ bước Adaptive Voting ở Giai đoạn 4.
@@ -203,7 +203,7 @@ Với mỗi mã theo dõi, hệ thống lưu lịch sử các lần quan sát h�
 
 \subsection{Hậu xử lý theo định dạng biển Việt Nam}
 
-Chuỗi kết quả được kiểm tra theo cấu trúc biển số (Thông tư 24/2023/TT-BCA):
+Chuỗi kết quả được kiểm tra theo cấu trúc biển số (Thông tư 24/2023/TT-BCA~\cite{tt24}):
 \begin{itemize}
   \item \textbf{Vị trí 1--2:} hai chữ số mã tỉnh, thành phố.
   \item \textbf{Seri đăng ký ô tô:} gồm 1 hoặc 2 chữ cái in hoa (ví dụ: A, B, C, LD, KT,...).
