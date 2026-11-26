@@ -36,7 +36,7 @@ Tìm hiểu các kiến thức liên quan đến trí tuệ nhân tạo, thị g
 \noindent\textbf{Thứ hai, phân tích và chuẩn bị dữ liệu.}
 \nopagebreak
 
-Phân tích định lượng tập dữ liệu VNLP (37.297 ảnh), phát hiện các vấn đề về chất lượng nhãn, trùng lặp và mất cân bằng; chuyển đổi dữ liệu cho bài toán phát hiện và nhận dạng; bổ sung tập kiểm thử thực tế từ nguồn dữ liệu công khai khác.
+Phân tích định lượng tập dữ liệu VNLP (37.297 ảnh), phát hiện các vấn đề về chất lượng nhãn, trùng lặp và mất cân bằng; chuyển đổi dữ liệu cho bài toán phát hiện và nhận dạng; thiết lập tập kiểm thử độc lập (Test set) bằng phương pháp phân chia theo biển số (Group Split) chống rò rỉ dữ liệu tuyệt đối.
 
 \noindent\textbf{Thứ ba, phát hiện vị trí biển số xe.}
 \nopagebreak
@@ -56,7 +56,7 @@ Xây dựng ứng dụng web cho phép tải ảnh, tải video hoặc dùng web
 \noindent\textbf{Thứ sáu, kiểm thử và đánh giá hệ thống.}
 \nopagebreak
 
-Tiến hành thử nghiệm trên tập kiểm thử VNLP và tập kiểm thử thực tế để đánh giá khả năng phát hiện, độ chính xác đọc biển và tốc độ xử lý. Nhóm sử dụng các chỉ số Precision, Recall, mAP, tỷ lệ đọc đúng toàn biển, CER và số khung hình mỗi giây; đồng thời so sánh nhiều mô hình phát hiện và nhiều phương pháp nhận dạng.
+Tiến hành thử nghiệm trên tập kiểm thử độc lập từ VNLP và video thực nghiệm để đánh giá khả năng phát hiện, độ chính xác đọc biển và tốc độ xử lý. Nhóm sử dụng các chỉ số Precision, Recall, mAP, tỷ lệ đọc đúng toàn biển, CER và số khung hình mỗi giây; đồng thời so sánh nhiều mô hình phát hiện và nhiều phương pháp nhận dạng.
 
 Thông qua kết quả thực nghiệm, nhóm xác định những trường hợp hệ thống hoạt động tốt, những tình huống dễ xảy ra sai sót và các yếu tố ảnh hưởng đến hiệu quả nhận dạng.
 
@@ -91,7 +91,7 @@ Việc lựa chọn phiên bản thư viện, mô hình cụ thể và cấu hì
 \noindent\textbf{Về phạm vi dữ liệu và điều kiện hoạt động:}
 \nopagebreak
 
-Dữ liệu huấn luyện chủ yếu được chụp tại nhà đăng kiểm và tập trung ở một số mã tỉnh (phân tích tại Chương~2), vì vậy nhóm đánh giá thêm trên tập thực tế lấy từ nguồn công khai bên ngoài VNLP. Các trường hợp biển bị che khuất, độ phân giải thấp, góc nghiêng lớn, ánh sáng yếu hoặc biển bẩn được xem xét trong kiểm thử. Nhóm không đặt mục tiêu nhận dạng chính xác tuyệt đối trong mọi điều kiện.
+Dữ liệu huấn luyện chủ yếu được chụp tại nhà đăng kiểm và tập trung ở một số mã tỉnh (phân tích tại Chương~2), vì vậy nhóm kiểm soát chặt chẽ bằng phân chia Group Split chống rò rỉ và đánh giá độ bền vững qua luồng video thực nghiệm. Các trường hợp biển bị che khuất, độ phân giải thấp, góc nghiêng lớn, ánh sáng yếu hoặc biển bẩn được xem xét trong kiểm thử. Nhóm không đặt mục tiêu nhận dạng chính xác tuyệt đối trong mọi điều kiện.
 
 \noindent\textbf{Các nội dung chưa thuộc phạm vi chính:}
 \nopagebreak
@@ -135,7 +135,7 @@ Thứ nhất, chạy mô hình trực tiếp trong trình duyệt hoặc trên t
 
 Thứ hai, xây dựng cơ sở dữ liệu lưu trữ biển số đã nhận dạng, thời gian ghi nhận và ảnh tương ứng, đồng thời bổ sung chức năng tìm kiếm và thống kê.
 
-Thứ ba, cải thiện độ chính xác bằng cách thu thập thêm dữ liệu, tinh chỉnh mô hình phát hiện biển số và thử nghiệm các phương pháp OCR khác nhau.
+Thứ ba, cải thiện độ chính xác bằng các kỹ thuật tiền xử lý thích ứng, tăng cường dữ liệu tổng hợp (data augmentation), tinh chỉnh mô hình phát hiện biển số và thử nghiệm các phương pháp OCR chuyên sâu.
 
 Thứ tư, tối ưu tốc độ xử lý để hệ thống hoạt động ổn định trên những thiết bị có tài nguyên tính toán hạn chế.
 

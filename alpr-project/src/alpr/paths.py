@@ -5,7 +5,7 @@ Project (mã nguồn, notebook) và dữ liệu nằm ở hai ổ khác nhau:
   E:\\vietnamese-license-plate-recognition\\VNLP           <- dữ liệu gốc (không chép sang D)
 
 Thứ tự ưu tiên khi tìm đường dẫn:
-  1. Biến môi trường VNLP_ROOT, DATASETS_DIR, EXTERNAL_DIR
+  1. Biến môi trường VNLP_ROOT, DATASETS_DIR
   2. Tệp config.json ở thư mục gốc project (mỗi máy tự tạo, không đưa lên Git)
   3. Tệp config.example.json (mặc định của nhóm)
 """
@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-KEYS = ("vnlp_root", "datasets_dir", "external_dir")
+KEYS = ("vnlp_root", "datasets_dir")
 
 
 def load_paths(verbose: bool = True) -> dict:

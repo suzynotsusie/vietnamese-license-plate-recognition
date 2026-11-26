@@ -1,8 +1,9 @@
 # Báo cáo phân tích và làm sạch dữ liệu VNLP
 
 > **Cập nhật ngày:** 03/11/2026  
-> **Dữ liệu nguồn:** `E:\vietnamese-license-plate-recognition\VNLP`  
-> **Số liệu thống kê:** 37.297 ảnh ban đầu $\rightarrow$ **37.272 ảnh sạch tinh khiết** (loại 25 ảnh dọc lỗi lệch nhãn).
+> **Dữ liệu nguồn:** Kho lưu trữ chính thức VNLP: [https://github.com/fict-labs/VNLP](https://github.com/fict-labs/VNLP) (`E:\vietnamese-license-plate-recognition\VNLP`)  
+> **Cam kết phạm vi dữ liệu:** Nhóm quyết định sử dụng 100% dữ liệu từ VNLP, không thu thập hay dùng bất kỳ tập dữ liệu ngoài nào.  
+> **Số liệu thống kê:** 37.297 ảnh ban đầu $\rightarrow$ **31.679 ảnh ô tô chuẩn hóa** (loại 5.593 ảnh xe máy, loại 25 ảnh dọc lỗi lệch nhãn, sửa 37 nhãn sai chính tả).
 
 ---
 
@@ -13,8 +14,7 @@ Hệ thống được cấu hình tự động nhận diện và đọc dữ li�
 ```json
 {
   "vnlp_root": "E:/vietnamese-license-plate-recognition/VNLP",
-  "datasets_dir": "E:/vietnamese-license-plate-recognition/datasets",
-  "external_dir": "E:/vietnamese-license-plate-recognition/external"
+  "datasets_dir": "E:/vietnamese-license-plate-recognition/datasets"
 }
 ```
 
@@ -110,8 +110,7 @@ alpr-project/notebooks/
 ├── 00_quickstart_yolo_car.ipynb         # Pipeline All-in-one siêu tốc cho Ô tô (sinh data/VNLP_detection)
 ├── 01_phan_tich_va_lam_sach_nhan.ipynb   # Đọc 37.297 nhãn, sửa lỗi label_fixes.csv, chia group split
 ├── 02_kiem_tra_anh.ipynb                 # Mở kiểm tra 37.297 ảnh gốc trên ổ E:, lọc 25 ảnh dọc
-├── 03_tao_dataset.ipynb                  # Sinh dataset YOLO 2 lớp và ảnh crop OCR tại E:/.../datasets
-└── 04_du_lieu_ngoai.ipynb                # Tích hợp dữ liệu video, roboflow và lọc trùng với VNLP
+└── 03_tao_dataset.ipynb                  # Sinh dataset YOLO 2 lớp và ảnh crop OCR tại E:/.../datasets
 ```
 
 1. **Chạy `00_quickstart_yolo_car.ipynb`:**

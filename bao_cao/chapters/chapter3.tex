@@ -99,9 +99,9 @@ Kiểm thử (Test)          & 1.896  & 1.315  & 3.211  & 10,14\% & \\
 \label{tab:car_split_result}
 \end{table}
 
-\subsection{Tập kiểm thử thực tế}
+\subsection{Tập kiểm thử độc lập (Test set) từ VNLP}
 
-Để đo khả năng tổng quát hóa ra ngoài môi trường nhà đăng kiểm, nhóm xây dựng tập kiểm thử từ nguồn bên ngoài VNLP: video giao thông Việt Nam công khai có giấy phép phù hợp (camera hành trình, camera đường phố; ưu tiên ban đêm, trời mưa) và các bộ dữ liệu công khai khác. Từ đó trích 300--1.000 khung hình, gán nhãn bằng Roboflow hoặc CVAT và loại những ảnh gần trùng với VNLP (nhiều bộ dữ liệu trên mạng là bản tải lại của VNLP). Các khung hình được chia theo đoạn video (scene-level), không trộn khung hình của cùng một đoạn vào nhiều tập. Đây là tập đánh giá quan trọng nhất khi kết luận về mô hình.
+Nhóm kiên định sử dụng duy nhất nguồn dữ liệu chuẩn hóa VNLP (\url{https://github.com/fict-labs/VNLP}), không thu thập thêm hay pha trộn dữ liệu từ bất kỳ nguồn bên ngoài nào. Tập kiểm thử độc lập (Test set) gồm đúng 3.211 ảnh ô tô (1.896 ảnh biển 1 dòng và 1.315 ảnh biển 2 dòng), được tách biệt tuyệt đối thông qua thuật toán phân chia theo chuỗi biển số (Group Split by Plate ID theo 17.708 nhóm xe duy nhất). Nhờ cơ chế này, không có bất kỳ xe nào trong tập Test xuất hiện lại ở tập Train (25.332 ảnh) hay Val (3.136 ảnh), bảo đảm tỷ lệ rò rỉ ranh giới (boundary leakage) đạt mức 0,00\% tuyệt đối. Đây là tập dữ liệu chuẩn mực để đo đạc khách quan năng lực tổng quát hóa của toàn bộ các kiến trúc mô hình phát hiện và nhận dạng ký tự trong đề tài.
 
 \subsection{Tăng cường dữ liệu}
 
@@ -152,7 +152,7 @@ Các mô hình được khởi tạo từ trọng số huấn luyện trên COCO
   \mathcal{L}_{\text{detection}} = \lambda_{\text{box}} \mathcal{L}_{\text{CIoU}} + \lambda_{\text{cls}} \mathcal{L}_{\text{BCE}} + \lambda_{\text{dfl}} \mathcal{L}_{\text{DFL}}
 \]
 
-Vì ảnh VNLP chụp cận và mỗi ảnh chỉ có một biển, các mô hình dự kiến đạt mAP rất cao và chênh lệch nhỏ trên tập kiểm thử VNLP. Do đó, mô hình được chọn dựa trên: (1) kết quả trên \textbf{tập kiểm thử thực tế}, (2) độ chính xác đọc toàn biển khi ghép với bước nhận dạng, (3) tốc độ trên máy tính xách tay của nhóm. Mô hình được chọn xuất sang ONNX để tích hợp.
+Vì các mô hình YOLO đều đạt mAP@0.5 rất cao trên tập kiểm thử VNLP (xấp xỉ 99,50\%), việc lựa chọn mô hình cốt lõi được quyết định dựa trên: (1) sự cân bằng giữa độ chính xác định vị hộp bao mAP@0.50:0.95 và độ thu hồi Recall tuyệt đối 100\% trên tập Test độc lập, (2) tốc độ suy luận thời gian thực và độ gọn nhẹ của trọng số mô hình khi triển khai (ưu tiên mô hình đạt trên 200 FPS và dưới 10 MB để tối ưu tài nguyên cho tầng OCR), và (3) hiệu quả ổn định khi tích hợp vào luồng video liên tục. Mô hình được chọn xuất sang ONNX để tích hợp.
 
 \section{Giai đoạn 3: Nhận dạng ký tự}
 
@@ -236,7 +236,7 @@ Tại vị trí bắt buộc là số, các ký tự dễ nhầm được chuy�
   \item \textbf{Thời gian thực:} số khung hình/giây và độ trễ trung bình trên mỗi khung hình.
 \end{enumerate}
 
-Mọi chỉ số được báo cáo riêng trên tập kiểm thử VNLP, tập kiểm thử thực tế và theo nhóm (ô tô 1 dòng, ô tô 2 dòng; mã 36 và mã tỉnh khác).
+Mọi chỉ số được báo cáo chi tiết trên tập kiểm thử độc lập (Test set từ VNLP) và theo từng nhóm đặc trưng (ô tô 1 dòng, ô tô 2 dòng; phân bổ theo mã tỉnh thành).
 
 \section{Tóm tắt các lựa chọn thiết kế kỹ thuật}
 
@@ -247,7 +247,7 @@ Mọi chỉ số được báo cáo riêng trên tập kiểm thử VNLP, tập 
 \hline
 \textbf{Giai đoạn} & \textbf{Nhiệm vụ trọng tâm} & \textbf{Kỹ thuật \& công nghệ} \\
 \hline
-1. Dữ liệu & Chuyển đổi, làm sạch VNLP; tập kiểm thử thực tế; chia dữ liệu & Đọc nhãn từ tên tệp; regex định dạng biển; chia theo biển số; tăng cường trực tuyến \\
+1. Dữ liệu & Chuyển đổi, làm sạch VNLP; phân chia Group Split chống rò rỉ & Đọc nhãn từ tên tệp; regex định dạng biển; chia theo biển số (Zero-Leakage); tăng cường trực tuyến \\
 \hline
 2. Phát hiện & Định vị và phân loại biển 1 dòng / 2 dòng & YOLO26, YOLO11, RT-DETR; học chuyển giao; xuất ONNX \\
 \hline

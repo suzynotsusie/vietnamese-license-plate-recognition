@@ -40,7 +40,7 @@ D:\vietnamese-license-plate-recognition\
     │   ├── video_run_summary.txt           # Tổng kết hiệu năng chạy video
     │   └── figures\                        # Hình ảnh minh họa kết quả
     ├── data\samples\                       # Ảnh mẫu test nhanh
-    ├── notebooks\                          # 00 đến 04: phân tích & tiền xử lý dataset VNLP
+    ├── notebooks\                          # 00 đến 03: phân tích & tiền xử lý dataset VNLP (https://github.com/fict-labs/VNLP)
     └── requirements.txt                    # Danh sách thư viện Python
 ```
 

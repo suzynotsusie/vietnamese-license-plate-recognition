@@ -19,9 +19,7 @@ Thư mục `notebooks/` chứa toàn bộ quy trình tiền xử lý, kiểm đ�
          │       │                                  -> Xuất: reports/image_check.csv
          │       ▼
          │    03_tao_dataset.ipynb                  (Sinh YOLO 1/2 class + crop OCR có padding)
-         │       │                                  -> Xuất: E:/.../datasets/{vnlp_det, vnlp_ocr}
-         │       ▼
-         │    04_du_lieu_ngoai.ipynb                (Video -> khung hình, nhập dataset Roboflow)
+         │                                          -> Xuất: E:/.../datasets/{vnlp_det, vnlp_ocr}
          │
          └──► [LUỒNG NHANH - FAST PROTOTYPE CHO Ô TÔ]
                  │
@@ -34,14 +32,15 @@ Thư mục `notebooks/` chứa toàn bộ quy trình tiền xử lý, kiểm đ�
 
 ## 2. Chi tiết từng Notebook
 
-###  Chuỗi chính (Official Pipeline - Bắt buộc cho Đồ án & Báo cáo)
+### 🎯 Chuỗi chính (Official Pipeline - Bắt buộc cho Đồ án & Báo cáo)
+
+*Nguồn dữ liệu:* 100% sử dụng tập dữ liệu chuẩn hóa VNLP (\url{https://github.com/fict-labs/VNLP}). Không sử dụng bất kỳ dữ liệu ngoài nào.
 
 | Notebook | Tên nhiệm vụ | Đầu vào | Đầu ra | Cần ảnh gốc? |
 |---|---|---|---|:---:|
 | `01_phan_tich_va_lam_sach_nhan.ipynb` | Phân tích và làm sạch nhãn | Tên file VNLP gốc | `data/labels/vnlp_manifest.csv` | Không (chạy cực nhanh) |
 | `02_kiem_tra_anh.ipynb` | Kiểm định chất lượng ảnh | Ảnh gốc ổ E + manifest | `reports/image_check.csv` (loại 25 ảnh dọc) | Có |
 | `03_tao_dataset.ipynb` | Sinh Dataset YOLO & OCR | Manifest + image_check | `vnlp_det` (YOLO) và `vnlp_ocr` (OCR crops) | Có (dùng hard link) |
-| `04_du_lieu_ngoai.ipynb` | Dữ liệu video ngoài | Video MP4 / Zip Roboflow | `datasets/external` (đã lọc trùng với VNLP) | Có |
 
 *Lưu ý tại `03_tao_dataset.ipynb`:* Hỗ trợ cấu hình linh hoạt:
 - `VEHICLE_FILTER = 'car'` (chỉ Ô tô: 31.679 ảnh) hoặc `'all'` (cả xe máy: 37.272 ảnh).

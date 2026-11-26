@@ -27,7 +27,9 @@ Khi đầu vào là video, hai nhiệm vụ trên được bổ sung bước the
 
 \subsection{Nguồn gốc và cấu trúc}
 
-Nhóm sử dụng tập dữ liệu \textbf{VNLP (Vietnamese License Plate)} do nhóm tác giả Phạm Thế Anh và cộng sự công bố~\cite{pham2023,trinh2022}. Theo mô tả của tác giả, phần lớn ảnh được chụp tại một trung tâm đăng kiểm phương tiện ở Việt Nam. Bộ dữ liệu gốc gồm 37.297 ảnh, phân bố trong ba thư mục ban đầu:
+Nhóm sử dụng tập dữ liệu mã nguồn mở \textbf{VNLP (Vietnamese License Plate)} được phát hành chính thức tại kho lưu trữ GitHub: \url{https://github.com/fict-labs/VNLP}, do nhóm nghiên cứu của tác giả Phạm Thế Anh và cộng sự công bố~\cite{pham2023,trinh2022}. Nhóm quyết định sử dụng duy nhất nguồn dữ liệu VNLP này làm căn cứ thực nghiệm xuyên suốt toàn bộ đề tài (từ phân tích, huấn luyện mô hình phát hiện đến nhận dạng ký tự), kiên quyết không thu thập hay pha trộn thêm bất kỳ bộ dữ liệu ngoài nào nhằm bảo đảm tính nhất quán khoa học, tính minh bạch và khả năng tái lập thực nghiệm độc lập.
+
+Theo công bố của nhóm tác giả, phần lớn ảnh trong VNLP được thu thập tại các trạm đăng kiểm phương tiện cơ giới ở Việt Nam. Bộ dữ liệu gốc gồm 37.297 ảnh, phân bố trong ba thư mục ban đầu:
 
 \begin{table}[H]
 \centering
@@ -144,7 +146,7 @@ Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như
 \hline
 \textbf{Vấn đề} & \textbf{Hướng xử lý} \\
 \hline
-1 & Xây dựng thêm 300--1.000 khung hình từ nguồn bên ngoài VNLP: video giao thông Việt Nam công khai có giấy phép phù hợp (ví dụ Creative Commons) và các bộ dữ liệu công khai khác (Roboflow Universe, GreenParking), ưu tiên cảnh đường phố, ban đêm, trời mưa; gán nhãn bằng Roboflow hoặc CVAT và loại các ảnh trùng với VNLP. Bộ này dùng làm \textbf{tập kiểm thử thực tế} độc lập; một phần nhỏ có thể dùng tinh chỉnh detector. Kết quả được báo cáo riêng trên tập VNLP và trên tập thực tế. \\
+1 & Nhóm quyết định không thu thập dữ liệu ngoài mà tập trung khai thác và chuẩn hóa toàn diện kho dữ liệu chuẩn VNLP (\url{https://github.com/fict-labs/VNLP}). Nhằm khắc phục hạn chế lệch miền (domain gap) mà không phụ thuộc dữ liệu ngoài, nhóm áp dụng chiến lược tăng cường dữ liệu phong phú (data augmentation: biến đổi độ sáng, nhiễu hạt, mờ chuyển động, mô phỏng góc nghiêng) trong quá trình huấn luyện detector và tích hợp chuỗi tiền xử lý ảnh thích ứng (Adaptive Preprocessing) ở tầng OCR, bảo đảm mô hình thích ứng linh hoạt với đa dạng điều kiện môi trường. \\
 \hline
 2 & Báo cáo độ chính xác riêng cho nhóm biển mã 36 và nhóm mã tỉnh khác. Khi huấn luyện OCR, cân nhắc lấy mẫu lại (oversampling) các biển ngoài mã 36 và tạo thêm ảnh biển tổng hợp với mã tỉnh ngẫu nhiên. \\
 \hline
@@ -215,7 +217,7 @@ Hệ thống cần đáp ứng các yêu cầu chức năng cơ bản:
 \subsection{Yêu cầu phi chức năng}
 
 \begin{itemize}
-  \item \textbf{Độ chính xác:} hạn chế phát hiện nhầm và đọc sai ký tự; được đo trên cả tập VNLP và tập thực tế.
+  \item \textbf{Độ chính xác:} hạn chế tối đa phát hiện nhầm và đọc sai ký tự; được đo đạc nghiêm ngặt trên tập kiểm thử độc lập (Test set) đã chia tách chống rò rỉ dữ liệu.
   \item \textbf{Thời gian thực:} xử lý webcam ở tốc độ từ 15 khung hình/giây trở lên trên máy tính xách tay của nhóm (mục tiêu sẽ được xác nhận bằng thực nghiệm).
   \item \textbf{Khả năng sử dụng:} giao diện web đơn giản, chạy được trên trình duyệt.
   \item \textbf{Chi phí triển khai:} sử dụng hạ tầng miễn phí, phù hợp với điều kiện sinh viên.
@@ -281,4 +283,4 @@ Tỷ lệ đọc đúng toàn biển (Exact Match Accuracy) đo tỷ lệ mẫu 
   \mathrm{Exact\ Match\ Accuracy} = \frac{\text{Số chuỗi đúng hoàn toàn}}{\text{Tổng số mẫu kiểm thử}}
 \]
 
-Ngoài ra, nhóm đo tỷ lệ lỗi ký tự (CER) và tốc độ xử lý (khung hình/giây). Mọi chỉ số được tính trên tập kiểm thử độc lập và \textbf{báo cáo riêng cho tập VNLP và tập thực tế}. Báo cáo chỉ trình bày kết quả thực nghiệm thực tế, không tự đặt ra giá trị khi chưa đánh giá.
+Ngoài ra, nhóm đo tỷ lệ lỗi ký tự (CER) và tốc độ xử lý (khung hình/giây). Mọi chỉ số được tính trên tập kiểm thử độc lập (Test set gồm 3.211 ảnh ô tô được cô lập hoàn toàn từ VNLP) và trên chuỗi video thực nghiệm theo dõi chuyển động. Báo cáo chỉ trình bày số liệu thực nghiệm thu được, không tự đặt ra giá trị khi chưa đo đạc.
