@@ -10,7 +10,7 @@
 
 \noindent\textbf{Pipeline video thực tế:} Tích hợp YOLOv8n + PaddleOCR + ByteTrack (\texttt{track\_buffer}=75, \texttt{match\_thresh}=0,80) + Adaptive Voting, thử nghiệm trên 1.182 khung hình video thực tế: \textbf{13 xe xác nhận} với OCR trung bình 96\%--99,9\%; phát hiện 3 trường hợp đứt gãy Track ID để kiểm tra thủ công; tiền xử lý thích ứng đa biến thể (CLAHE, Bilateral, Gamma, Sharpen) cải thiện OCR trong 14,9\% số khung hình khó.
 
-\noindent\textbf{Giao diện triển khai:} Ứng dụng web FastAPI hỗ trợ nhận dạng từ ảnh tĩnh, video và webcam, triển khai qua Cloudflare Tunnel với giao diện trực quan theo thời gian thực.
+\noindent\textbf{Đóng gói thực nghiệm:} Bộ công cụ script dòng lệnh (CLI) hoàn chỉnh bằng Python (\texttt{demo\_single\_image.py}, \texttt{run\_video\_pipeline.py}, \texttt{batch\_analyze.py}), hỗ trợ suy luận linh hoạt trên ảnh tĩnh và xuất video trực quan hóa kết quả kèm báo cáo số liệu chi tiết.
 
 \section{Đánh giá ưu điểm và hạn chế}
 
@@ -30,4 +30,5 @@
   \item \textbf{Đánh giá mở rộng ngoại cảnh:} Khảo sát bổ sung độ bền vững của mô hình trên các điều kiện thời tiết phức tạp (mưa lớn, ban đêm, góc quay hẹp) khi ứng dụng thực tế trên diện rộng.
   \item \textbf{Cải thiện OCR:} Huấn luyện mô hình CRNN-CTC chuyên biệt trên bộ \texttt{vnlp\_ocr} để so sánh và bổ sung cho PaddleOCR.
   \item \textbf{Hợp nhất Track ID:} Nghiên cứu thuật toán re-identification để tự động gộp các đoạn track bị gián đoạn của cùng một xe.
+  \item \textbf{Phát triển ứng dụng Web/App:} Đóng gói đường ống AI thành ứng dụng web hoặc ứng dụng di động hoàn chỉnh phục vụ người dùng cuối trong bài toán quản lý bãi xe thông minh.
 \end{enumerate}

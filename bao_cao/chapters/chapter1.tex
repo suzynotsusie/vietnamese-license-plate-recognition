@@ -48,10 +48,10 @@ Sử dụng mô hình phát hiện đối tượng để xác định vùng ch�
 
 Sau khi phát hiện biển số, hệ thống trích xuất vùng ảnh tương ứng và dùng mô hình nhận dạng huấn luyện trên dữ liệu biển Việt Nam để đọc chuỗi ký tự, áp dụng cho cả biển 1 dòng và 2 dòng. Với video, hệ thống theo dõi từng phương tiện và tổng hợp kết quả qua nhiều khung hình.
 
-\noindent\textbf{Thứ năm, xây dựng giao diện ứng dụng.}
+\noindent\textbf{Thứ năm, đóng gói đường ống suy luận và kịch bản thực nghiệm.}
 \nopagebreak
 
-Xây dựng ứng dụng web cho phép tải ảnh, tải video hoặc dùng webcam để nhận dạng theo thời gian thực. Giao diện hiển thị khung hình có vùng biển số được khoanh, chuỗi biển số, lịch sử nhận dạng và liên kết đến trang tra cứu vi phạm chính thức. Ứng dụng được triển khai trên hạ tầng miễn phí.
+Tích hợp các mô-đun phát hiện, theo dõi và nhận dạng thành một đường ống suy luận (pipeline) hoàn chỉnh. Xây dựng các kịch bản dòng lệnh (CLI scripts) độc lập cho phép nhận dạng trên ảnh tĩnh và chuỗi khung hình video liên tục, trực quan hóa kết quả đầu ra kèm bounding box và thông tin biển số.
 
 \noindent\textbf{Thứ sáu, kiểm thử và đánh giá hệ thống.}
 \nopagebreak
@@ -67,7 +67,7 @@ Thông qua kết quả thực nghiệm, nhóm xác định những trường h�
 \noindent\textbf{Về dữ liệu đầu vào:}
 \nopagebreak
 
-Hệ thống nhận ảnh tĩnh, tệp video hoặc luồng webcam. Đề tài tập trung chuyên biệt vào bài toán nhận dạng biển số xe ô tô (bao gồm cả biển 1 dòng và biển 2 dòng). Mô hình được huấn luyện và đánh giá trên tập dữ liệu chuyên biệt ô tô trích xuất từ tập dữ liệu công khai VNLP sau khi đã làm sạch và sàng lọc loại bỏ toàn bộ dữ liệu xe máy để đảm bảo tính đồng nhất và độ chính xác cao nhất cho hệ thống. Nhóm không xây dựng hạ tầng camera giám sát quy mô lớn.
+Hệ thống tiếp nhận ảnh tĩnh hoặc tệp video. Đề tài tập trung chuyên biệt vào bài toán nhận dạng biển số xe ô tô (bao gồm cả biển 1 dòng và biển 2 dòng). Mô hình được huấn luyện và đánh giá trên tập dữ liệu chuyên biệt ô tô trích xuất từ tập dữ liệu công khai VNLP sau khi đã làm sạch và sàng lọc loại bỏ toàn bộ dữ liệu xe máy để đảm bảo tính đồng nhất và độ chính xác cao nhất cho hệ thống. Nhóm không xây dựng hạ tầng camera giám sát quy mô lớn.
 
 \noindent\textbf{Về chức năng nhận dạng:}
 \nopagebreak
@@ -84,7 +84,7 @@ Kết quả được hiển thị cho người dùng để kiểm tra. Nếu kh�
 \noindent\textbf{Về công nghệ:}
 \nopagebreak
 
-Nhóm sử dụng Python, PyTorch và thư viện Ultralytics (YOLO, RT-DETR, ByteTrack) cho phát hiện và theo dõi; mô hình nhận dạng ký tự tự huấn luyện trên dữ liệu biển Việt Nam; ONNX Runtime và FastAPI cho suy luận và giao diện web. Huấn luyện được thực hiện trên máy tính cá nhân có GPU và Kaggle.
+Nhóm sử dụng Python, PyTorch và thư viện Ultralytics (YOLO, RT-DETR, ByteTrack) cho phát hiện và theo dõi; PaddleOCR và các kỹ thuật tiền xử lý thích ứng cho nhận dạng ký tự; OpenCV và ONNX Runtime cho xử lý ảnh và tối ưu suy luận. Huấn luyện và thực nghiệm được thực hiện trên máy tính cá nhân có GPU và Kaggle.
 
 Việc lựa chọn phiên bản thư viện, mô hình cụ thể và cấu hình thực nghiệm sẽ được quyết định trong quá trình triển khai.
 
@@ -96,7 +96,7 @@ Dữ liệu huấn luyện chủ yếu được chụp tại nhà đăng kiểm 
 \noindent\textbf{Các nội dung chưa thuộc phạm vi chính:}
 \nopagebreak
 
-Hệ thống không xác minh chủ sở hữu phương tiện, không tự động xử lý vi phạm, không truy cập cơ sở dữ liệu đăng ký xe và không tự động truy vấn trang tra cứu vi phạm (các trang này dùng mã xác thực và không có giao diện lập trình công khai). Hệ thống chỉ cung cấp liên kết để người dùng tự tra cứu.
+Hệ thống không phát triển giao diện web hay ứng dụng di động thương mại, không xác minh chủ sở hữu phương tiện, không tự động xử lý vi phạm hay truy cập cơ sở dữ liệu đăng ký xe. Đề tài tập trung chuyên sâu vào giải quyết các bài toán cốt lõi của Trí tuệ nhân tạo (phát hiện đối tượng, nhận dạng ký tự và theo dõi đa khung hình).
 
 Việc xác định phạm vi như trên giúp nhóm tập trung vào bài toán cốt lõi, giảm độ phức tạp của sản phẩm và tạo cơ sở để đánh giá hiệu quả mô hình một cách rõ ràng.
 
@@ -131,7 +131,7 @@ Cần lưu ý rằng các ứng dụng trên là khả năng mở rộng của c
 
 Sau khi hoàn thành phiên bản nhận dạng biển số từ ảnh tĩnh, hệ thống có thể được mở rộng theo nhiều hướng.
 
-Thứ nhất, chạy mô hình trực tiếp trong trình duyệt hoặc trên thiết bị nhúng để giảm chi phí hạ tầng.
+Thứ nhất, phát triển giao diện ứng dụng web hoặc ứng dụng di động hoàn chỉnh để cung cấp trải nghiệm tương tác trực quan cho người dùng cuối.
 
 Thứ hai, xây dựng cơ sở dữ liệu lưu trữ biển số đã nhận dạng, thời gian ghi nhận và ảnh tương ứng, đồng thời bổ sung chức năng tìm kiếm và thống kê.
 

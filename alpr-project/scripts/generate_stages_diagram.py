@@ -109,18 +109,18 @@ def create_stages_diagram():
         # GIAI ĐOẠN 5
         {
             'badge': 'GIAI ĐOẠN 5',
-            'title': 'ĐÁNH GIÁ & TÍCH HỢP: ĐO LƯỜNG ĐỊNH LƯỢNG VÀ TRIỂN KHAI',
+            'title': 'ĐÁNH GIÁ & ĐÓNG GÓI: ĐO LƯỜNG ĐỊNH LƯỢNG VÀ KỊCH BẢN THỰC THI',
             'proc_title': 'Đánh giá thực nghiệm toàn diện',
             'proc_lines': [
                 ('• Đo đạc trên tập Test độc lập VNLP (3.211 ảnh):', '  Precision, Recall, mAP@0.50, mAP@0.50:0.95, FPS'),
                 ('• Thử nghiệm video thực tế (1.182 frames):', '  13 xe CONFIRMED (OCR: 96-99,9%), phân tích 3 đứt gãy'),
                 ('• Phân tích lỗi: Góc xiên, ban đêm, ngược sáng, biển bẩn', '  Đề xuất giải pháp khắc phục cho từng tình huống')
             ],
-            'tech_title': 'Hạ tầng triển khai & Ứng dụng Web',
+            'tech_title': 'Bộ công cụ thực thi & Tối ưu AI',
             'tech_lines': [
-                ('• Đóng gói Backend API đa nhiệm bằng FastAPI', '  Cơ sở dữ liệu SQLite lưu vết lịch sử nhận dạng xe'),
-                ('• Giao diện Web tương tác trực quan thời gian thực:', '  Hỗ trợ tải ảnh tĩnh, video tệp và webcam trực tiếp'),
-                ('• Triển khai trực tuyến chi phí thấp qua Cloudflare Tunnel', '  Trình diễn hệ thống mượt mà từ máy trạm cá nhân')
+                ('• Kịch bản thực thi CLI dòng lệnh độc lập:', '  demo_single_image.py và run_video_pipeline.py'),
+                ('• Đánh giá định lượng hàng loạt (batch_analyze):', '  Tự động xuất báo cáo độ đo IoU, CER, Accuracy'),
+                ('• Tối ưu hóa suy luận mô hình thời gian thực:', '  Hỗ trợ xuất định dạng ONNX Runtime tối ưu')
             ]
         }
     ]

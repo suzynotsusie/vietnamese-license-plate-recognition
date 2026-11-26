@@ -207,21 +207,22 @@ Chuỗi kết quả được kiểm tra theo cấu trúc biển số (Thông tư
 
 Tại vị trí bắt buộc là số, các ký tự dễ nhầm được chuyển thành số (O, D, Q $\to$ 0; I $\to$ 1; B $\to$ 8; S $\to$ 5; Z $\to$ 2); tại vị trí bắt buộc là chữ thực hiện chiều ngược lại. Chuỗi không khớp định dạng sau khi sửa được đánh dấu ``không chắc chắn'' thay vì bị ép thành một biển hợp lệ.
 
-\section{Giai đoạn 5: Tích hợp, đánh giá và triển khai}
+\section{Giai đoạn 5: Đóng gói đường ống và Đo lường đánh giá}
 
-\subsection{Ứng dụng trình diễn}
+\subsection{Bộ công cụ thực nghiệm dòng lệnh (CLI)}
 
+Hệ thống AI được đóng gói thành các kịch bản Python độc lập giúp dễ dàng vận hành và kiểm thử:
 \begin{itemize}
-  \item \textbf{Máy chủ:} FastAPI nhận ảnh, video hoặc khung hình webcam, chạy mô hình ONNX và trả về kết quả.
-  \item \textbf{Giao diện web:} hiển thị khung hình có hộp biển số và chuỗi ký tự theo thời gian thực, bảng lịch sử gồm mã theo dõi, thời điểm và biển số (lưu bằng SQLite).
-  \item \textbf{Tra cứu vi phạm:} hiển thị biển số đã chuẩn hóa kèm liên kết mở trang tra cứu vi phạm chính thức để người dùng tự tra cứu. Hệ thống không tự động vượt mã xác thực hay thu thập dữ liệu từ trang của cơ quan chức năng.
+  \item \textbf{Kịch bản nhận dạng ảnh đơn (\texttt{demo\_single\_image.py}):} Nhận ảnh đầu vào, thực thi suy luận qua detector YOLOv8n, cắt vùng biển số, áp dụng bộ lọc thích ứng và PaddleOCR, xuất ảnh trực quan hóa có bounding box và biển số.
+  \item \textbf{Kịch bản đường ống video (\texttt{run\_video\_pipeline.py}):} Tích hợp hoàn chỉnh YOLOv8n + ByteTrack + PaddleOCR + Bỏ phiếu đa khung hình thích ứng (Adaptive Voting), tự động chốt biển số theo vòng đời xe và xuất tệp video trực quan kèm báo cáo log (\texttt{plate\_results.csv}, \texttt{track\_fragmentation.csv}).
+  \item \textbf{Kịch bản đánh giá hàng loạt (\texttt{batch\_analyze.py}):} Tự động quét toàn bộ 3.211 ảnh của tập Test độc lập, đo đạc các chỉ số IoU, mAP, CER và độ chính xác toàn biển, tự động xuất bảng số liệu định lượng.
 \end{itemize}
 
-\subsection{Triển khai chi phí thấp}
+\subsection{Tối ưu hóa suy luận thời gian thực}
 
 \begin{itemize}
-  \item \textbf{Chạy trên máy cá nhân:} ứng dụng chạy trên máy tính xách tay của nhóm (có GPU), mở ra Internet qua Cloudflare Tunnel miễn phí khi trình diễn.
-  \item \textbf{Chạy trong trình duyệt (mở rộng):} mô hình ONNX chạy trực tiếp trên trình duyệt bằng ONNX Runtime Web, trang web tĩnh lưu trên GitHub Pages; không cần máy chủ và không gửi video ra khỏi máy người dùng.
+  \item \textbf{Chạy trên máy cá nhân:} Toàn bộ mô hình chạy trực tiếp trên GPU máy tính xách tay (RTX 3050 Ti) hoặc CPU, đảm bảo tính bảo mật cục bộ và không phụ thuộc kết nối Internet.
+  \item \textbf{Xuất mô hình ONNX:} Hỗ trợ trích xuất trọng số sang định dạng ONNX Runtime để tăng tốc độ suy luận và dễ dàng nhúng vào các hệ thống sau này.
 \end{itemize}
 
 \subsection{Đo lường và đánh giá}
@@ -255,7 +256,7 @@ Mọi chỉ số được báo cáo chi tiết trên tập kiểm thử độc l
 \hline
 4. Video & Theo dõi, tổng hợp, sửa lỗi & ByteTrack; bỏ phiếu có trọng số; luật định dạng biển Việt Nam \\
 \hline
-5. Tích hợp \& triển khai & Ứng dụng web thời gian thực, đánh giá & FastAPI, ONNX Runtime, SQLite; Cloudflare Tunnel / GitHub Pages; Precision, Recall, mAP, Full-Plate Accuracy, CER, FPS \\
+5. Đóng gói \& đánh giá & Đóng gói pipeline AI và đo lường thực nghiệm & Kịch bản thực thi CLI (ảnh/video), Batch Evaluation; Precision, Recall, mAP, Full-Plate Accuracy, CER, FPS \\
 \hline
 \end{tabularx}
 \caption{Tổng hợp thiết kế kỹ thuật trong 5 giai đoạn của hệ thống}

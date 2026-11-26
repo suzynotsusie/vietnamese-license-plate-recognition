@@ -205,23 +205,22 @@ Cần phân biệt điểm tin cậy của mô hình phát hiện với xác su�
 Hệ thống cần đáp ứng các yêu cầu chức năng cơ bản:
 
 \begin{enumerate}
-  \item Cho phép tải ảnh, tải video hoặc mở webcam.
-  \item Kiểm tra tính hợp lệ của tệp đầu vào.
-  \item Phát hiện vị trí và loại biển số.
+  \item Cho phép tải ảnh tĩnh hoặc tệp video đầu vào để thực nghiệm.
+  \item Kiểm tra tính hợp lệ của tệp dữ liệu đầu vào.
+  \item Phát hiện vị trí và phân loại loại biển số (1 dòng / 2 dòng).
   \item Nhận dạng ký tự trên biển và chuẩn hóa theo định dạng biển Việt Nam.
   \item Theo dõi phương tiện và tổng hợp kết quả qua nhiều khung hình với đầu vào video.
-  \item Hiển thị kết quả và lưu lịch sử nhận dạng.
-  \item Cung cấp liên kết đến trang tra cứu vi phạm chính thức kèm biển số đã nhận dạng để người dùng tự tra cứu.
+  \item Xuất kết quả nhận dạng ra bảng số liệu (CSV), ghi nhận nhật ký phát hiện và kết xuất video trực quan hóa.
 \end{enumerate}
 
 \subsection{Yêu cầu phi chức năng}
 
 \begin{itemize}
   \item \textbf{Độ chính xác:} hạn chế tối đa phát hiện nhầm và đọc sai ký tự; được đo đạc nghiêm ngặt trên tập kiểm thử độc lập (Test set) đã chia tách chống rò rỉ dữ liệu.
-  \item \textbf{Thời gian thực:} xử lý webcam ở tốc độ từ 15 khung hình/giây trở lên trên máy tính xách tay của nhóm (mục tiêu sẽ được xác nhận bằng thực nghiệm).
-  \item \textbf{Khả năng sử dụng:} giao diện web đơn giản, chạy được trên trình duyệt.
-  \item \textbf{Chi phí triển khai:} sử dụng hạ tầng miễn phí, phù hợp với điều kiện sinh viên.
-  \item \textbf{Bảo vệ dữ liệu:} biển số là dữ liệu liên quan đến cá nhân; hệ thống không chia sẻ ảnh, không tự động truy vấn hệ thống bên thứ ba.
+  \item \textbf{Thời gian thực:} xử lý video ở tốc độ cao (đạt trên 200 FPS cho tầng detector) trên máy tính cá nhân của nhóm.
+  \item \textbf{Khả năng mô-đun hóa:} các thành phần AI được thiết kế độc lập, dễ dàng kiểm thử và tích hợp bằng các kịch bản dòng lệnh (CLI).
+  \item \textbf{Tối ưu tài nguyên:} mô hình gọn nhẹ (YOLOv8n chỉ 6,2 MB), chạy mượt mà trên môi trường cục bộ mà không đòi hỏi hạ tầng máy chủ phức tạp.
+  \item \textbf{Bảo vệ dữ liệu:} biển số là dữ liệu liên quan đến cá nhân; hệ thống không chia sẻ ảnh hay gửi dữ liệu ra bên ngoài.
 \end{itemize}
 
 \section{Lựa chọn công nghệ và giải pháp}
@@ -242,16 +241,16 @@ Thư viện Ultralytics cung cấp cùng một giao diện huấn luyện cho c�
 
 Các công cụ OCR tổng quát như Tesseract hay EasyOCR được thiết kế cho văn bản thông thường, thường đọc kém biển số 2 dòng. Nhóm dùng chúng làm mốc so sánh (baseline) và lựa chọn hướng chính là \textbf{huấn luyện mô hình nhận dạng cả biển} trên ảnh biển cắt từ VNLP (CRNN với hàm mất mát CTC, hoặc tinh chỉnh mô hình nhẹ chuyên cho biển số như \texttt{fast-plate-ocr}). Mô hình đọc cả biển trong một lần, không cần tách từng ký tự hay tách dòng.
 
-\subsection{Giao diện và triển khai}
+\subsection{Đóng gói kịch bản thực thi và suy luận}
 
-Giao diện được xây dựng dưới dạng ứng dụng web gồm máy chủ FastAPI xử lý ảnh, video và giao diện trình duyệt hiển thị kết quả. Mô hình được xuất sang định dạng ONNX để suy luận nhanh trên CPU hoặc GPU của máy cá nhân. Streamlit có thể dùng cho bản trình diễn nhanh trong giai đoạn đầu.
+Hệ thống được đóng gói dưới dạng các kịch bản Python độc lập (CLI scripts) phục vụ kiểm thử và nghiên cứu thực nghiệm: \texttt{demo\_single\_image.py} cho nhận diện ảnh đơn, \texttt{run\_video\_pipeline.py} cho đường ống video kèm tracking và voting, \texttt{batch\_analyze.py} cho đánh giá hàng loạt trên tập test. Mô hình được hỗ trợ xuất sang định dạng ONNX Runtime để tối ưu hóa tốc độ suy luận.
 
 \subsection{Giải pháp tổng thể}
 
 Giải pháp được lựa chọn là quy trình nhiều bước:
 
 \begin{enumerate}
-  \item \textbf{Tiếp nhận đầu vào:} ảnh, video hoặc khung hình webcam.
+  \item \textbf{Tiếp nhận đầu vào:} ảnh tĩnh hoặc tệp video.
   \item \textbf{Phát hiện biển số:} mô hình phát hiện trả về hộp biển và loại biển.
   \item \textbf{Cắt và chuẩn hóa:} cắt vùng biển có thêm lề, đổi kích thước theo loại biển.
   \item \textbf{Nhận dạng ký tự:} mô hình nhận dạng trả về chuỗi và độ tin cậy.
