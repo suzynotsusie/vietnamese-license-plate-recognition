@@ -69,6 +69,7 @@ alpr-project/data/labels/
 *.mkv
 *.webm
 result_video*/
+alpr-project/reports/video_run/
 alpr-project/**/result_*.mp4
 
 # Ảnh trung gian gỡ lỗi OCR
