@@ -63,11 +63,11 @@ flowchart LR
 
 ```text
 .
-├── bao_cao/                            # Toàn bộ mã nguồn LaTeX và bản in PDF
-│   ├── chapters/                       # Nội dung các chương 1 đến 5
-│   ├── images/                         # Sơ đồ kiến trúc, logo, hình ảnh thực nghiệm
-│   ├── main.tex                        # File biên dịch chính XeLaTeX
-│   └── main.pdf                        # Bản PDF đồ án hoàn chỉnh
+├── bao_cao/                                          # Toàn bộ mã nguồn LaTeX và bản in PDF
+│   ├── chapters/                                     # Nội dung các chương 1 đến 5
+│   ├── images/                                       # Sơ đồ kiến trúc, logo, hình ảnh thực nghiệm
+│   ├── Nhóm 3 - Hệ thống nhận dạng biển số xe ô tô.tex  # File biên dịch chính XeLaTeX
+│   └── Nhóm 3 - Hệ thống nhận dạng biển số xe ô tô.pdf  # Bản PDF đồ án hoàn chỉnh
 │
 ├── alpr-project/                       # Mã nguồn và thực nghiệm kỹ thuật
 │   ├── configs/                        # Tệp cấu hình hệ thống
@@ -174,11 +174,11 @@ Báo cáo được soạn thảo bằng LaTeX và biên dịch bằng **XeLaTeX*
 
 ```bash
 cd bao_cao
-xelatex main.tex
-xelatex main.tex
+xelatex "Nhóm 3 - Hệ thống nhận dạng biển số xe ô tô.tex"
+xelatex "Nhóm 3 - Hệ thống nhận dạng biển số xe ô tô.tex"
 ```
 
-Tệp PDF xuất xưởng: [`bao_cao/main.pdf`](file:///D:/vietnamese-license-plate-recognition/bao_cao/main.pdf).
+Tệp PDF xuất xưởng: [`bao_cao/Nhóm 3 - Hệ thống nhận dạng biển số xe ô tô.pdf`](bao_cao/Nh%C3%B3m%203%20-%20H%E1%BB%87%20th%E1%BB%91ng%20nh%E1%BA%ADn%20d%E1%BA%A1ng%20bi%E1%BB%83n%20s%E1%BB%91%20xe%20%C3%B4%20t%C3%B4.pdf).
 
 ---
 

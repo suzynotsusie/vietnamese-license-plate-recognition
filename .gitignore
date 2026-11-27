@@ -2,7 +2,7 @@
 # GITIGNORE - DỰ ÁN NHẬN DIỆN BIỂN SỐ XE Ô TÔ (ALPR)
 # ==============================================================================
 
-# 1. LaTeX Build Artifacts (Bản PDF main.pdf được giữ lại để nộp/chia sẻ)
+# 1. LaTeX Build Artifacts (Bản PDF báo cáo trong bao_cao/ được giữ lại để nộp/chia sẻ)
 *.aux
 *.log
 *.out

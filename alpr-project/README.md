@@ -14,7 +14,7 @@ Project và tập dữ liệu lớn nằm ở hai ổ khác nhau (Code tại `D:
 
 ```text
 D:\vietnamese-license-plate-recognition\
-├── bao_cao\                                # Báo cáo LaTeX học thuật (main.tex, main.pdf)
+├── bao_cao\                                # Báo cáo LaTeX học thuật (Nhóm 3 - Hệ thống nhận dạng biển số xe ô tô.tex/.pdf)
 └── alpr-project\                           # Mã nguồn chính của dự án
     ├── configs\                            # Cấu hình ByteTrack, Adaptive Voting, Dataset
     │   ├── bytetrack_custom.yaml
