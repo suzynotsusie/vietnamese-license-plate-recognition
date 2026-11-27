@@ -7,8 +7,11 @@ from pathlib import Path
 plt.rcParams['font.family'] = 'Times New Roman'
 plt.rcParams['font.size'] = 12.0
 plt.rcParams['mathtext.fontset'] = 'stix'
+plt.rcParams['hatch.color'] = '#1A1A1A'
+plt.rcParams['hatch.linewidth'] = 0.85
 
 def generate_visualizations():
+    from matplotlib.patches import Patch
     project_root = Path(__file__).resolve().parents[1]
     repo_root = project_root.parent
     reports_dir = project_root / "reports"
@@ -24,6 +27,7 @@ def generate_visualizations():
     # =========================================================================
     # 1. SO SÁNH 5 MÔ HÌNH: ĐÁNH ĐỔI TỐC ĐỘ (FPS) VS mAP50-95 (SỐ LIỆU ĐO ĐẠC 3.211 ẢNH TEST)
     # =========================================================================
+    # Palette + luminance + marker + border linestyle so full color & grayscale print stay crisp
     models_data = {
         'Model': ['YOLOv8n', 'YOLOv8s', 'RT-DETR', 'YOLO11s', 'YOLO26s'],
         'mAP50_95': [78.79, 79.95, 75.57, 79.85, 79.87],
@@ -32,8 +36,9 @@ def generate_visualizations():
         'Params_M': [3.14, 11.14, 32.81, 9.43, 9.95],
         'Size_MB': [18.24, 21.47, 63.15, 18.27, 57.42],
         'Marker': ['o', 's', 'v', 'D', '^'],
-        'Color': ['#27AE60', '#2980B9', '#C0392B', '#D35400', '#8E44AD'],
-        'EdgeColor': ['#196F3D', '#1B4F72', '#78281F', '#873600', '#512E5F']
+        'Color': ['#145A32', '#2E86C1', '#922B21', '#F5B041', '#D7BDE2'],
+        'BoxBorder': ['#111111', '#1B4F72', '#78281F', '#B7950B', '#6C3483'],
+        'LineStyle': ['-', '--', (0, (5, 2)), '-.', ':']
     }
     df_m = pd.DataFrame(models_data)
 
@@ -41,9 +46,9 @@ def generate_visualizations():
     fig, ax = plt.subplots(figsize=(10.5, 7.2), dpi=300)
     fig.patch.set_facecolor('#FFFFFF')
 
-    # Shaded optimal real-time zone (>200 FPS, <5 ms/ảnh)
-    ax.axvspan(1.5, 6.8, facecolor='#EAF8F0', edgecolor='#27AE60', linestyle='--', linewidth=1.5, alpha=0.9,
-              label='Vùng tối ưu thời gian thực (>200 FPS, <5 ms/ảnh)')
+    # Shaded optimal real-time zone (>200 FPS, <5 ms/ảnh) with light tint + hatch for B&W distinction
+    ax.axvspan(1.5, 6.8, facecolor='#E8F8F5', edgecolor='#145A32', hatch='///', linestyle='--', linewidth=1.6, alpha=0.55,
+               label='Vùng tối ưu thời gian thực (>200 FPS, <5 ms/ảnh)')
 
     # Offsets đặt ở tọa độ đo thật, bảo đảm hộp chú thích không đè nhau
     text_offsets = {
@@ -60,7 +65,7 @@ def generate_visualizations():
         m_name = row['Model']
         vx, vy = float(row['Inference_ms']), float(row['mAP50_95'])
         
-        m_size = 210 if m_name == 'YOLOv8n' else (240 if m_name == 'RT-DETR' else 175)
+        m_size = 230 if m_name == 'YOLOv8n' else (240 if m_name == 'RT-DETR' else 185)
         ax.scatter(vx, vy, s=m_size,
                    marker=row['Marker'], color=row['Color'], edgecolors='#000000', linewidth=1.8,
                    zorder=6+i, label=f"{row['Model']} ({row['Size_MB']} MB)")
@@ -69,9 +74,10 @@ def generate_visualizations():
         
         is_selected = (m_name == 'YOLOv8n')
         bbox_style = dict(boxstyle='round,pad=0.42',
-                          facecolor='#FFFFFF' if not is_selected else '#FEF9E7',
-                          edgecolor=row['Color'] if not is_selected else '#D35400',
-                          lw=1.4 if not is_selected else 2.2)
+                          facecolor='#FFFFFF' if not is_selected else '#FEF5E7',
+                          edgecolor=row['BoxBorder'],
+                          linestyle=row['LineStyle'],
+                          lw=2.5 if is_selected else 1.5)
         
         prefix = "[ĐƯỢC CHỌN] " if is_selected else ""
         ax.annotate(f"{prefix}{m_name}\n({row['FPS']:.0f} FPS | {row['Size_MB']} MB)",
@@ -79,7 +85,7 @@ def generate_visualizations():
                     xytext=(vx + dx, vy + dy),
                     fontsize=11.5, fontweight='bold', color='#000000',
                     bbox=bbox_style,
-                    arrowprops=dict(arrowstyle="->", color=row['Color'], lw=1.8),
+                    arrowprops=dict(arrowstyle="->", color=row['BoxBorder'], lw=2.0 if is_selected else 1.7, ls=row['LineStyle']),
                     zorder=12)
 
     ax.set_title('ĐÁNH ĐỔI HIỆU NĂNG 5 MÔ HÌNH PHÁT HIỆN BIỂN SỐ (3.211 ẢNH TEST)\n(Thời gian suy luận vs Độ khớp hộp bao mAP50-95)',
@@ -125,23 +131,27 @@ def generate_visualizations():
         y_positions = range(len(df_conf))
         labels = [f"Track {row['track_id']} ({row['plate_text']})" for _, row in df_conf.iterrows()]
 
-        frag_track_colors = {
-            17: '#E67E22', 19: '#E67E22',
-            39: '#C0392B', 44: '#C0392B',
-            45: '#8E44AD', 47: '#8E44AD'
+        # Distinct color + luminance + hatch per group so both color and B&W print are readable
+        frag_track_styles = {
+            17: ('#F5B041', '///', '#B7950B'),  # Bright Amber + /// (lum ~70%)
+            19: ('#F5B041', '///', '#B7950B'),
+            39: ('#C0392B', 'xxx', '#78281F'),  # Crimson Red + xxx (lum ~39%)
+            44: ('#C0392B', 'xxx', '#78281F'),
+            45: ('#A569BD', '...', '#5B2C6F'),  # Medium Purple + ... (lum ~50%)
+            47: ('#A569BD', '...', '#5B2C6F'),
         }
-        default_bar_color = '#2980B9'
+        default_bar_style = ('#D6EAF8', '', '#1B4F72')  # Very pale sky blue + solid (lum ~89%)
 
         for idx, row in df_conf.iterrows():
             f_start = row['first_frame']
             f_end = row['last_frame']
             duration = max(2, f_end - f_start)
             tid = row['track_id']
-            bar_color = frag_track_colors.get(tid, default_bar_color)
+            bar_color, bar_hatch, _ = frag_track_styles.get(tid, default_bar_style)
 
             # Thicker bars: height=0.68
             ax.barh(idx, duration, left=f_start, height=0.68,
-                    color=bar_color, edgecolor='#000000', linewidth=1.3, alpha=0.9, zorder=3)
+                    color=bar_color, hatch=bar_hatch, edgecolor='#111111', linewidth=1.3, alpha=0.95, zorder=3)
             
             # Text annotation with generous font (11.2pt bold)
             ax.text(f_end + 16, idx, f"{row['observations']} frames (OCR: {row['ocr_average']*100:.1f}%)",
@@ -151,7 +161,9 @@ def generate_visualizations():
         if frag_path.exists():
             df_frag = pd.read_csv(frag_path)
             box_x_offsets = [-185, -200, -190]
-            box_border_colors = ['#E67E22', '#C0392B', '#8E44AD']
+            box_border_colors = ['#B7950B', '#922B21', '#5B2C6F']
+            box_face_colors = ['#FEF9E7', '#FDEDEC', '#F4ECF7']
+            arrow_linestyles = ['--', '-.', ':']
 
             for f_i, f_row in df_frag.iterrows():
                 id_a = f_row['track_id_a']
@@ -165,17 +177,28 @@ def generate_visualizations():
                     f_gap_end = f_row['closest_frame_b']
 
                     b_color = box_border_colors[f_i % len(box_border_colors)]
+                    f_color = box_face_colors[f_i % len(box_face_colors)]
+                    ls_style = arrow_linestyles[f_i % len(arrow_linestyles)]
 
-                    # Connect with dashed line
+                    # Connect with distinct styled line
                     ax.annotate('', xy=(f_gap_end, y_b), xytext=(f_gap_start, y_a),
-                                arrowprops=dict(arrowstyle="<->", color=b_color, lw=2.2, ls='--'), zorder=5)
+                                arrowprops=dict(arrowstyle="<->", color=b_color, lw=2.2, ls=ls_style), zorder=5)
 
                     box_x = min(f_gap_start, f_gap_end) + box_x_offsets[f_i]
                     box_y = (y_a + y_b) / 2
                     ax.text(box_x, box_y, f"Đứt gãy {f_row['frame_gap']} frames\n(cùng biển: {f_row['plate_text']})",
                             fontsize=10.8, fontweight='bold', color='#000000', ha='center', va='center',
-                            bbox=dict(boxstyle='square,pad=0.38', facecolor='#FEF9E7', edgecolor=b_color, lw=1.5),
+                            bbox=dict(boxstyle='square,pad=0.38', facecolor=f_color, edgecolor=b_color, ls=ls_style, lw=1.6),
                             zorder=6)
+
+        legend_items = [
+            Patch(facecolor='#D6EAF8', edgecolor='#111111', hatch='', lw=1.2, label='Track liên tục (không đứt gãy)'),
+            Patch(facecolor='#F5B041', edgecolor='#111111', hatch='///', lw=1.2, label='Cặp đứt gãy 1: Track 17 & 19 (30E-668.68)'),
+            Patch(facecolor='#C0392B', edgecolor='#111111', hatch='xxx', lw=1.2, label='Cặp đứt gãy 2: Track 39 & 44 (30A-567.89)'),
+            Patch(facecolor='#A569BD', edgecolor='#111111', hatch='...', lw=1.2, label='Cặp đứt gãy 3: Track 45 & 47 (51A-899.99)'),
+        ]
+        ax.legend(handles=legend_items, loc='lower left', frameon=True, facecolor='#FFFFFF',
+                  edgecolor='#333333', fontsize=10.2, handlelength=2.2, handleheight=1.2)
 
         ax.set_yticks(y_positions)
         ax.set_yticklabels(labels, fontsize=12.2, fontweight='bold', color='#000000')
