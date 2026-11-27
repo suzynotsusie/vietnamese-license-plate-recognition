@@ -74,7 +74,7 @@ VNLP không có tệp nhãn riêng; toàn bộ thông tin nhãn được mã hó
 
 Tài liệu đi kèm bộ dữ liệu ghi bốn số cuối là ``góc trên trái và chiều rộng, chiều cao''. Khi vẽ lại nhãn lên ảnh (Hình~\ref{fig:vnlp_samples}), nhóm xác nhận bốn số này thực chất là \textbf{tọa độ hai góc} $(x_{\min}, y_{\min}, x_{\max}, y_{\max})$: cách hiểu theo chiều rộng, chiều cao làm hộp vượt ra ngoài ảnh rộng 640 điểm ảnh. Đây là chi tiết bắt buộc phải xử lý đúng khi chuyển sang định dạng YOLO.
 
-Khi rà soát toàn bộ 37.297 ảnh của tập dữ liệu, đa số ảnh có chiều rộng lớn hơn chiều cao ($W > H$, gồm 31.676 ảnh $640 \times 480$, 3.715 ảnh $640 \times 352$, 1.878 ảnh $640 \times 360$, 1 ảnh $611 \times 437$, 1 ảnh $622 \times 437$ và 1 ảnh $5152 \times 3864$). Đặc biệt, nhóm phát hiện có đúng 25 ảnh chụp dọc dị biệt ($480 \times 640$, $H > W$) nằm ở thư mục \texttt{one\_row} bị lỗi nghiêm trọng về tọa độ nhãn (chi tiết tại Mục~\ref{sec:vnlp_issues}).
+Khi rà soát toàn bộ 37.297 ảnh của tập dữ liệu, đa số ảnh có chiều rộng lớn hơn chiều cao ($W > H$, gồm 31.676 ảnh $640 \times 480$, 3.715 ảnh $640 \times 352$, 1.878 ảnh $640 \times 360$, 1 ảnh $611 \times 437$, 1 ảnh $622 \times 437$ và 1 ảnh $5152 \times 3864$). Đặc biệt, nhóm phát hiện có đúng 25 ảnh chụp dọc dị biệt ($480 \times 640$, $H > W$) nằm ở thư mục \texttt{one\_row} bị lỗi nghiêm trọng về tọa độ nhãn (chi tiết tại Mục~\ref{sec:vnlp_issues} và minh họa tại Hình~\ref{fig:vnlp_vertical_outliers}).
 
 \subsection{Thống kê phân bố}
 
@@ -186,7 +186,12 @@ Từ các vấn đề trên, nhóm đề ra quy trình xử lý dữ liệu như
 \label{fig:vnlp_label_fixes}
 \end{figure}
 
-\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/dataset/vnlp_vertical_outliers.pdf}
+\caption{Minh họa các ảnh chụp dọc dị biệt ( \times 640$) trong tập VNLP: hộp nhãn gốc (khung đỏ) bị kéo dãn kịch mép phải ({\max} = 480$) cắt ngang thân xe do lỗi lệch trục tọa độ}
+\label{fig:vnlp_vertical_outliers}
+\end{figure}
 
 Sau khi xử lý làm sạch, loại bỏ 25 ảnh chụp dọc dị biệt và sàng lọc tách bỏ hoàn toàn 5.593 ảnh xe máy, tập dữ liệu chuẩn mực phục vụ huấn luyện và đánh giá của đề tài gồm đúng \textbf{31.679 ảnh xe ô tô} (19.061 ảnh biển 1 dòng và 12.618 ảnh biển 2 dòng, tương ứng với 17.704 biển số gốc độc lập). Dữ liệu được phân chia theo danh tính từng chiếc xe (Zero-Leakage Group Split) để đảm bảo 0\% rò rỉ dữ liệu giữa các tập, từ đó sinh ra hai bộ dữ liệu dùng chung một cách chia:
 \begin{enumerate}

@@ -399,18 +399,87 @@ def main() -> int:
                 res_eval = voter.evaluate_track(tid)
                 disp_str = res_eval["plate_text"] if res_eval else "DETECTING"
                 st = res_eval["status"] if res_eval else "SEARCHING"
-                color = (0, 255, 0) if "CONFIRMED" in st else (0, 165, 255)
 
-                cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+                # Xác định mã trạng thái ngắn gọn và màu sắc
+                if st == "CONFIRMED_MULTI_FRAME":
+                    st_code = "[MF]"
+                    box_color = (0, 255, 0)      # Xanh lá cây (Confirmed)
+                elif st == "CONFIRMED_SINGLE_FRAME":
+                    st_code = "[SF]"
+                    box_color = (0, 255, 0)      # Xanh lá cây
+                elif "PROVISIONAL" in st:
+                    st_code = "[PSF]"
+                    box_color = (0, 215, 255)    # Vàng cam (Provisional)
+                else:
+                    st_code = "[UC]" if res_eval else "[DET]"
+                    box_color = (0, 165, 255)    # Cam (Unconfirmed / Detecting)
+
+                # Điểm số hiển thị (trung bình OCR hoặc YOLO confidence)
+                if res_eval and res_eval.get("ocr_average", 0) > 0:
+                    score_val = res_eval["ocr_average"]
+                elif final_score > 0:
+                    score_val = final_score
+                else:
+                    score_val = yolo_c
+
+                # Chuỗi nhãn đầy đủ: ID:<track_id> <biển số> [<trạng thái>] <điểm số>
+                # Ví dụ: "ID:4 99C-012.34 [MF] 0.86"
+                label_text = f"ID:{tid} {disp_str} {st_code} {score_val:.2f}"
+
+                # 1. Vẽ khung viền bao quanh biển số
+                cv2.rectangle(frame, (x1, y1), (x2, y2), box_color, 2)
+
+                # 2. Vẽ badge nền đặc (filled rectangle) phía trên viền biển số
+                font = cv2.FONT_HERSHEY_SIMPLEX
+                font_scale = 0.55
+                font_thick = 2
+                (tw, th), baseline = cv2.getTextSize(label_text, font, font_scale, font_thick)
+
+                badge_h = th + baseline + 6
+                badge_w = tw + 8
+
+                if y1 - badge_h >= 0:
+                    bx1 = x1
+                    by1 = y1 - badge_h
+                    bx2 = x1 + badge_w
+                    by2 = y1
+                    ty = by2 - baseline - 2
+                else:
+                    bx1 = x1
+                    by1 = y2
+                    bx2 = x1 + badge_w
+                    by2 = y2 + badge_h
+                    ty = by2 - baseline - 2
+
+                # Vẽ nền badge cùng màu với viền
+                cv2.rectangle(frame, (bx1, by1), (bx2, by2), box_color, cv2.FILLED)
+                # Chữ màu đen sắc nét bên trong badge nền đặc
                 cv2.putText(
                     frame,
-                    f"ID:{tid} | {disp_str}",
-                    (x1, max(20, y1 - 8)),
-                    cv2.FONT_HERSHEY_SIMPLEX,
-                    0.6,
-                    color,
-                    2,
+                    label_text,
+                    (bx1 + 4, ty),
+                    font,
+                    font_scale,
+                    (0, 0, 0),
+                    font_thick,
+                    cv2.LINE_AA,
                 )
+
+        # 3. Vẽ thanh trạng thái trên cùng: CPU/GPU | YOLO imgsz=(w, h) | Proc FPS=...
+        elapsed_now = time.time() - start_time
+        proc_fps = frame_idx / elapsed_now if elapsed_now > 0 else 0.0
+        dev_display = "CPU" if str(device).lower() == "cpu" else f"GPU:{device}"
+        if isinstance(imgsz, (list, tuple)):
+            imgsz_display = f"({imgsz[0]}, {imgsz[1]})"
+        else:
+            imgsz_display = f"({imgsz}, {imgsz})"
+
+        banner_text = f"{dev_display} | YOLO imgsz={imgsz_display} | Proc FPS={proc_fps:.2f}"
+        
+        # Viền đen dày để chữ vàng nổi bật trên mọi cảnh nền
+        cv2.putText(frame, banner_text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 0), 3, cv2.LINE_AA)
+        # Chữ vàng sáng chuẩn màu
+        cv2.putText(frame, banner_text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 255, 255), 2, cv2.LINE_AA)
 
         if out_writer:
             out_writer.write(frame)
